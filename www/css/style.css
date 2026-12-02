@@ -838,3 +838,23 @@ body[data-mode="light"] .chip-hol {
   background: rgba(200, 90, 70, 0.12) !important;
   color: #b54a3a !important;
 }
+
+
+/* Update 1.8.5 feature screens */
+.weather-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0}
+.weather-card>div{display:flex;flex-direction:column;gap:4px}
+.weather-card small{color:var(--muted);font-size:.76rem;line-height:1.6}
+.weather-temp{font-size:1.8rem;color:var(--amber);font-variant-numeric:tabular-nums}
+.feature-card{padding:14px;margin:10px 0}
+.quran-ayah{padding:14px 10px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.quran-save{border:0;border-radius:10px;padding:6px 10px;background:var(--amber-soft);color:var(--text);font:inherit;font-size:.78rem}
+.quran-ar{font-family:serif;font-size:1.55rem;line-height:2.1;text-align:justify;margin:12px 0;color:var(--text)}
+.quran-fa{font-size:.96rem;line-height:2;color:var(--muted);margin:8px 0}
+.mosque-item{display:flex;flex-direction:column;gap:5px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.mosque-item small{color:var(--muted);font-size:.8rem}
+.mosque-item a{color:var(--amber);font-size:.86rem;text-decoration:none}
+.ramadan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ramadan-grid>div{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.ramadan-grid small{color:var(--muted)}
+.ramadan-grid b{font-size:1.35rem;color:var(--amber);font-variant-numeric:tabular-nums}
+.ramadan-plan{line-height:2.1;padding-inline-start:22px;color:var(--muted)}
