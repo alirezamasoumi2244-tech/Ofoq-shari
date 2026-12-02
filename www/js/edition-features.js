@@ -106,10 +106,11 @@
     }catch(_){if(m)m.textContent='ذخیره آفلاین کامل نشد. فضای ذخیره‌سازی و اتصال اینترنت را بررسی کنید.';}
     finally{if(btn)btn.disabled=false;}
   }
-  async function playSurah() {
+    async function playSurah() {
     try {
       const edition=(document.getElementById('quranReciter')||{}).value||'ar.alafasy';
       const cached=await cachedAudioList(currentSurah,edition).catch(()=>null);
+      const offline=!!cached;
       if(cached) {audioList=cached;activeObjectUrls=cached.slice();}
       else {const d=await request(API+'/surah/'+currentSurah+'/'+edition);audioList=(d.data.ayahs||[]).map(x=>x.audio).filter(Boolean);}
       audioIndex=0;
@@ -166,7 +167,7 @@
       const all=[...(ev.items||[]),...(hol.items||[])];
       const map={};
       all.forEach(x=>{
-                const m=String(x.date||'').match(/^\d{4}-\d{2}-\d{2}$/);
+                        const m=String(x.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if(!m)return;
         const key=Number(m[2])+'/'+Number(m[3]);
         (map[key]||(map[key]=[])).push({text:x.title&&x.title.fa||'مناسبت',holiday:!!x.isHoliday,type:(x.categories||[]).join('، ')});
