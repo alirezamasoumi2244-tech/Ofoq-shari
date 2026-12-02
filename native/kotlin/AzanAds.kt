@@ -197,7 +197,14 @@ object AzanAds {
                 azan = value.optJSONArray("azan")
             }
         } catch (e: Exception) { Log.w(TAG, "rect parse failed: ${e.message}") }
-        if (home != null && refreshHomeOnNextLayout) {\n            if (homeSlot.loaded) {\n                homeSlot.loaded = false\n                homeSlot.adView?.visibility = View.GONE\n            }\n            refreshHomeOnNextLayout = false\n        }\n        place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        if (home != null && refreshHomeOnNextLayout) {
+            if (homeSlot.loaded) {
+                homeSlot.loaded = false
+                homeSlot.adView?.visibility = View.GONE
+            }
+            refreshHomeOnNextLayout = false
+        }
+        place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
         }
