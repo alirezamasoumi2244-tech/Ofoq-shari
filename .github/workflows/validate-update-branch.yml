@@ -39,6 +39,20 @@ jobs:
           python3 tools/patch_android.py
           npx cap sync android
           python3 tools/patch_android.py
+      - name: Set Android version metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          source = path.read_text(encoding="utf-8")
+          source, code_count = re.subn(r"(?m)^(\\s*versionCode\\s+)\\d+", r"\\g<1>185", source, count=1)
+          source, name_count = re.subn(r'(?m)^(\\s*versionName\\s+)["\\'][^"\\']*["\\']', r'\\g<1>"1.8.5"', source, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not safely set Android versionCode/versionName")
+          path.write_text(source, encoding="utf-8")
+          print("Android versionCode=185, versionName=1.8.5")
+          PY
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
