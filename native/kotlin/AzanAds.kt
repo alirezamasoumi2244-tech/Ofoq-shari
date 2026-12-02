@@ -262,7 +262,13 @@ object AzanAds {
         if (page == "home") homeSlot.visible = true
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
-            if (azanActive) slot.visible = true
+            if (azanActive) {
+                // Refresh every azan placement while the azan page is open,
+                // including slots currently outside the visible scroll area.
+                slot.visible = true
+                if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
+                if (slot.loaded) scheduleRefresh(slot)
+            }
         }
     }
     private fun rectOf(a: JSONArray?): IntArray? {
@@ -346,12 +352,12 @@ object AzanAds {
         Log.w(TAG, "[" + slot.name + "] ad request failed at " + stage + ": " + reason + "; retry in " + RETRY_MS + "ms")
     }
 
-    /** Refresh a visible placement every 30 seconds without changing its DOM/native slot size. */
+    /** Refresh each azan placement every 30 seconds while its page is open, even off-screen. */
     private fun scheduleRefresh(slot: Slot) {
-        if (slot.refresh != null || !active || !slot.visible || !slot.pageVisible || !slot.loaded) return
+        if (slot.refresh != null || !active || !slot.pageVisible || !slot.loaded) return
         val r = Runnable {
             slot.refresh = null
-            if (!active || !slot.visible || !slot.pageVisible || !slot.loaded || slot.loading) return@Runnable
+            if (!active || !slot.pageVisible || !slot.loaded || slot.loading) return@Runnable
             val ad = slot.adView ?: return@Runnable
             slot.loading = true
             try {
