@@ -1,4 +1,4 @@
-name: Validate update branch and build APKs
+name: Validate update branch and build signed Release APK only
 
 on:
   pull_request:
