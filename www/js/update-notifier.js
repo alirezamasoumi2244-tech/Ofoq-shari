@@ -21,7 +21,7 @@
   }
   function show(data) {
     const key = 'ofoq_update_dismissed_' + data.version;
-    try { if (localStorage.getItem(key) === '1') return; } catch (_) {}
+    try { const dismissed = Number(localStorage.getItem(key) || 0); if (dismissed && Date.now() - dismissed < 24 * 60 * 60 * 1000) return; } catch (_) {}
     if (document.getElementById('ofoq-update-dialog')) return;
 
     const overlay = document.createElement('div');
@@ -48,14 +48,14 @@
     later.type = 'button'; later.textContent = 'بعداً';
     later.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#8882;color:inherit;font:inherit';
     later.addEventListener('click', function () {
-      try { localStorage.setItem(key, '1'); } catch (_) {}
+      try { localStorage.setItem(key, String(Date.now())); } catch (_) {}
       overlay.remove();
     });
     const install = document.createElement('button');
     install.type = 'button'; install.textContent = 'دریافت از مایکت';
     install.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#18794e;color:white;font:inherit;font-weight:700';
     install.addEventListener('click', function () {
-      window.open(data.storeUrl, '_system');
+      if (window.Native && typeof window.Native.openUrl === 'function') window.Native.openUrl(data.storeUrl);\n      else window.location.href = data.storeUrl;
     });
     actions.append(later, install);
     panel.append(title, version, message, actions);
