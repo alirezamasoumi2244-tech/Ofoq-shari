@@ -243,7 +243,7 @@
       lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
     }
     const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
-    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(c);
+    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }).formatToParts(c);
     const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
     const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
     const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
