@@ -87,7 +87,7 @@
   }
   async function audioGet(id){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readonly').objectStore('audio').get(id);r.onsuccess=()=>resolve(r.result&&r.result.blob||null);r.onerror=()=>reject(r.error);});}
   async function audioPut(id,blob){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readwrite').objectStore('audio').put({id,blob});r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
-  async async function cachedAudioList(surah,edition){const key=surah+'-'+edition;let count=state.audioCache&&state.audioCache[key];if(!count){const d=await request(API+'/surah/'+surah+'/'+edition);count=(d.data.ayahs||[]).length;}const out=[];for(let i=0;i<count;i++){const blob=await audioGet(surah+'-'+edition+'-'+(i+1));if(!blob)return null;out.push(URL.createObjectURL(blob));}return out;}
+  async function cachedAudioList(surah,edition){const key=surah+'-'+edition;let count=state.audioCache&&state.audioCache[key];if(!count){const d=await request(API+'/surah/'+surah+'/'+edition);count=(d.data.ayahs||[]).length;}const out=[];for(let i=0;i<count;i++){const blob=await audioGet(surah+'-'+edition+'-'+(i+1));if(!blob)return null;out.push(URL.createObjectURL(blob));}return out;}
   async function downloadSurahAudio(){
     const m=document.getElementById('quranMsg');const btn=document.getElementById('quranDownload');
     if(btn)btn.disabled=true;if(m)m.textContent='در حال آماده‌سازی فهرست صوت…';
