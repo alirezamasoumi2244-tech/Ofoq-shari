@@ -41,7 +41,7 @@
     } catch (_) { if(el.isConnected) el.innerHTML='<span class="hint">اطلاعات آب‌وهوا فعلاً در دسترس نیست.</span>'; }
   }
   async function renderQuran(app) {
-    app.innerHTML=head('قرآن کریم')+card('<p class="hint">متن عربی و ترجمه فارسی از سرویس آنلاین دریافت می‌شود. آخرین سوره و آیه مطالعه‌شده روی همین دستگاه ذخیره می‌شود.</p><div class="form"><label>جست‌وجو در متن سوره بارگذاری‌شده<input id="quranSearch" placeholder="عبارت عربی یا فارسی"></label><label>انتخاب سوره<select id="quranSurah"><option>در حال دریافت فهرست سوره‌ها…</option></select></label></div><div id="quranProgress" class="hint"></div><div id="quranVerses"></div><div class="quick"><button class="btn alt" id="quranResume">ادامه مطالعه</button><button class="btn alt" id="quranPlay">پخش صوت سوره</button><button class="btn alt" id="quranStop">توقف</button></div><div id="quranMsg" class="hint"></div>');
+    app.innerHTML=head('قرآن کریم')+card('<p class="hint">متن عربی و ترجمه فارسی از سرویس آنلاین دریافت می‌شود. آخرین سوره و آیه مطالعه‌شده روی همین دستگاه ذخیره می‌شود.</p><div class="form"><label>جست‌وجو در متن سوره بارگذاری‌شده<input id="quranSearch" placeholder="عبارت عربی یا فارسی"></label><label>انتخاب سوره<select id="quranSurah"><option>در حال دریافت فهرست سوره‌ها…</option></select></label><label>انتخاب قاری<select id="quranReciter"><option value="ar.alafasy">مشاری العفاسی</option><option value="ar.abdurrahmaansudais">عبدالرحمن السدیس</option><option value="ar.husary">محمود خلیل الحصری</option><option value="ar.minshawi">محمد صدیق منشاوی</option><option value="ar.mahermuaiqly">ماهر المعیقلی</option></select></label></div><div id="quranProgress" class="hint"></div><div id="quranVerses"></div><div class="quick"><button class="btn alt" id="quranResume">ادامه مطالعه</button><button class="btn alt" id="quranPlay">پخش صوت سوره</button><button class="btn alt" id="quranStop">توقف</button></div><div id="quranMsg" class="hint"></div>');
     try {
       const data=await request(API+'/surah');
       const sel=document.getElementById('quranSurah'); if(!sel) return;
@@ -71,7 +71,7 @@
   }
   async function playSurah() {
     try {
-      const d=await request(API+'/surah/'+currentSurah+'/ar.alafasy');
+      const edition=(document.getElementById('quranReciter')||{}).value||'ar.alafasy';\n      const d=await request(API+'/surah/'+currentSurah+'/'+edition);
       const url=d.data.ayahs[0].audio;
       if(audio){audio.pause();audio=null;}
       audio=new Audio(url); audio.play();
@@ -90,9 +90,9 @@
         const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query)});
         if(!res.ok)throw new Error('network');
         const d=await res.json();
-        const items=(d.elements||[]).filter(x=>x.tags&&(x.tags.religion==='muslim'||x.tags.name)).map(x=>({name:x.tags.name||'محل عبادت',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,kind:x.tags.amenity}));
+        const items=(d.elements||[]).filter(x=>x.tags&&(x.tags.religion==='muslim'||/مسجد|mosque/i.test(x.tags.name||''))).map(x=>({name:x.tags.name||'مسجد',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,address:[x.tags['addr:street'],x.tags['addr:city']].filter(Boolean).join('،')})).filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon))).map(x=>{const r=Math.PI/180,dl=(Number(x.lat)-lat)*r,dg=(Number(x.lon)-lon)*r,a=Math.sin(dl/2)**2+Math.cos(lat*r)*Math.cos(Number(x.lat)*r)*Math.sin(dg/2)**2;x.distance=Math.round(6371*2*Math.asin(Math.sqrt(a))*10)/10;return x;}).sort((a,b)=>a.distance-b.distance);
         if(!items.length){out.textContent='موردی در محدوده جست‌وجو پیدا نشد.';return;}
-        out.innerHTML=items.slice(0,30).map(x=>'<div class="mosque-item"><b>'+esc(x.name)+'</b><small>موقعیت: '+Number(x.lat).toFixed(4)+', '+Number(x.lon).toFixed(4)+'</small><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+x.lat+'&mlon='+x.lon+'#map=17/'+x.lat+'/'+x.lon+'">نمایش روی نقشه</a></div>').join('');
+        out.innerHTML=items.slice(0,30).map(x=>'<div class="mosque-item"><b>'+esc(x.name)+'</b><small>فاصله تقریبی: '+fa(x.distance)+' کیلومتر</small><small>'+esc(x.address||'نشانی ثبت نشده')+'</small><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+x.lat+'&mlon='+x.lon+'#map=17/'+x.lat+'/'+x.lon+'">نمایش روی نقشه</a></div>').join('');
       }catch(_){out.textContent='سرویس نقشه فعلاً پاسخ نمی‌دهد. بعداً دوباره تلاش کنید.';}
     });
   }
@@ -108,7 +108,7 @@
     document.getElementById('ramStatus').textContent='شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR');
   }
   function render(page, app, ctx) {
-    if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از Open-Meteo دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';loadWeather(ctx.city,'ofoq-weather-home');}
+    if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از سرویس هواشناسی دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';}
     if(page==='quran')renderQuran(app);
     if(page==='mosques')renderMosques(app,ctx.city);
     if(page==='ramadan')renderRamadan(app,{city:ctx.city,times:ctx.times});
