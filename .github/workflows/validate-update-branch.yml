@@ -42,11 +42,17 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            ./gradlew assembleDebug --max-workers=1 && exit 0
-            echo "Gradle build attempt $attempt failed; retrying after Maven rate limit/backoff"
-            sleep 25
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew assembleDebug --max-workers=1 --no-parallel; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              delay=$((attempt * 90))
+              echo "Gradle build attempt $attempt failed; waiting ${delay}s before retry (temporary Maven Central throttling may clear)"
+              sleep "$delay"
+            fi
           done
+          echo "Gradle build failed after 5 attempts."
           exit 1
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
