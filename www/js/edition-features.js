@@ -121,6 +121,34 @@
     document.getElementById('ramFastToggle').onclick=()=>{if(localStorage.getItem(key)==='1')localStorage.removeItem(key);else localStorage.setItem(key,'1');update();};update();
     document.getElementById('ramStatus').textContent='شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR');
   }
+  const calendarYears = {};
+  async function loadCalendarYear(year) {
+    if(calendarYears[year]) return calendarYears[year];
+    const base='https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/'+year+'/';
+    try {
+      const [ev,hol]=await Promise.all([request(base+'events.json'),request(base+'holidays.json')]);
+      const all=[...(ev.items||[]),...(hol.items||[])];
+      const map={};
+      all.forEach(x=>{
+        const m=String(x.date||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+        if(!m)return;
+        const key=Number(m[2])+'/'+Number(m[3]);
+        (map[key]||(map[key]=[])).push({text:x.title&&x.title.fa||'مناسبت',holiday:!!x.isHoliday,type:(x.categories||[]).join('، ')});
+      });
+      calendarYears[year]=map;
+      if(typeof window.refreshCalendarEvents==='function')window.refreshCalendarEvents();
+      return map;
+    } catch (_) { calendarYears[year]={}; return calendarYears[year]; }
+  }
+  function getCalendarEvents(year,month,day) {
+    const y=Number(year),key=Number(month)+'/'+Number(day);
+    if(!calendarYears[y]) { loadCalendarYear(y); return []; }
+    return calendarYears[y][key]||[];
+  }
+  try {
+    const y=Number(new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric'}).format(new Date()));
+    loadCalendarYear(y);
+  } catch (_) {}
   function render(page, app, ctx) {
     if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از سرویس هواشناسی دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';}
     if(page==='quran')renderQuran(app);
@@ -136,5 +164,5 @@
     if(b.id==='quranPlay')playSurah();
     if(b.id==='quranStop'&&audio){audio.pause();audio=null;audioList=[];audioIndex=0;}
   });
-  window.OfoqFeatures={weatherCard,render};
+  window.OfoqFeatures={weatherCard,render,getCalendarEvents,loadCalendarYear};
 })();
