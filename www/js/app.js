@@ -1258,6 +1258,15 @@ function renderFaq() {
     }).join('');
     return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
+  window.OfoqAdsBridge = {
+    setLoaded: function (name, loaded) {
+      const slot = document.querySelector('[data-ad-name="' + String(name).replace(/[^a-z0-9]/gi, '') + '"]');
+      if (!slot) return;
+      slot.classList.toggle('loaded', !!loaded);
+      if (window.requestAnimationFrame) window.requestAnimationFrame(pushAdRects);
+      else setTimeout(pushAdRects, 16);
+    }
+  };
   function syncAds() {
     if (!Native.available()) return;
     Native.adsShow();          // فقط یک‌بار راه‌اندازی می‌کند؛ جای تبلیغ‌ها را کد بومی مدیریت می‌کند
