@@ -146,6 +146,7 @@ object AzanAds {
                             slot.loading = false
                             slot.status?.visibility = View.GONE
                             slot.adView?.visibility = View.VISIBLE
+                            notifySlotState(slot, true)
                             Log.i(TAG, "[${slot.name}] Native ad loaded placement=${slot.placementId}")
                         }
                     }
@@ -184,32 +185,60 @@ object AzanAds {
         catch (e: Exception) { Log.w(TAG, "evaluateJavascript failed: ${e.message}") }
     }
 
+    private fun notifySlotState(slot: Slot, loaded: Boolean) {
+        val name = JSONObject.quote(slot.name)
+        val script = "window.OfoqAdsBridge && window.OfoqAdsBridge.setLoaded(" + name + "," + loaded + ");"
+        try { webView?.evaluateJavascript(script) { readRectsViaJs() } }
+        catch (_: Exception) { Log.w(TAG, "slot visibility bridge failed") }
+    }
+
     private fun applyRects(result: String?) {
         if (!active) return
         val wv = webView ?: return
         var home: IntArray? = null
         var azan: JSONArray? = null
+        var page = ""
+        var azanActive = false
         try {
             var value: Any? = JSONTokener(result ?: "null").nextValue()
             if (value is String) value = JSONTokener(value).nextValue()
             if (value is JSONObject) {
                 home = rectOf(value.optJSONArray("home"))
                 azan = value.optJSONArray("azan")
+                page = value.optString("page", "")
+                azanActive = azan != null
             }
-        } catch (e: Exception) { Log.w(TAG, "rect parse failed: ${e.message}") }
-        if (home != null && refreshHomeOnNextLayout) {
-            if (homeSlot.loaded) {
+        } catch (e: Exception) { Log.w(TAG, "rect parse failed: " + e.message) }
+
+        if (page == "home") {
+            if (refreshHomeOnNextLayout && homeSlot.loaded) {
                 homeSlot.loaded = false
                 homeSlot.adView?.visibility = View.GONE
+                notifySlotState(homeSlot, false)
             }
             refreshHomeOnNextLayout = false
+            homeSlot.visible = true
+            if (!homeSlot.loaded && !homeSlot.loading) load(homeSlot)
+        } else {
+            homeSlot.visible = false
         }
+
+        if (azanActive) {
+            azanSlots.forEach { slot ->
+                slot.visible = true
+                if (!slot.loaded && !slot.loading) load(slot)
+            }
+        } else {
+            azanSlots.forEach { slot -> slot.visible = false; slot.wrap?.visibility = View.GONE }
+        }
+
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        if (page == "home") homeSlot.visible = true
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
+            if (azanActive) slot.visible = true
         }
     }
-
     private fun rectOf(a: JSONArray?): IntArray? {
         if (a == null || a.length() != 4) return null
         val l=a.optDouble(0); val t=a.optDouble(1); val w=a.optDouble(2); val h=a.optDouble(3)
