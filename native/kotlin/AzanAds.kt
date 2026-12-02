@@ -32,6 +32,7 @@ object AzanAds {
         "ca80369f-f3ef-4e91-91d4-a514706cfb9d"
     )
     private const val RETRY_MS = 30_000L
+    private const val REFRESH_MS = 30_000L
     private const val JS_RECTS = "window.__azanAdRects ? window.__azanAdRects() : 'null'"
 
     private class Slot(val name: String, val placementId: String) {
@@ -44,6 +45,7 @@ object AzanAds {
         var adView: AdiveryNativeAdView? = null
         var status: TextView? = null
         var retry: Runnable? = null
+        var refresh: Runnable? = null
         var lastRect: IntArray? = null
         var broughtToFront = false
     }
@@ -80,7 +82,12 @@ object AzanAds {
 
     fun hide() {
         active = false
-        allSlots.forEach { it.visible = false; it.wrap?.visibility = View.GONE }
+        allSlots.forEach {
+            it.visible = false
+            it.refresh?.let(main::removeCallbacks)
+            it.refresh = null
+            it.wrap?.visibility = View.GONE
+        }
     }
 
     fun destroy() {
@@ -89,6 +96,8 @@ object AzanAds {
         allSlots.forEach {
             it.retry?.let(main::removeCallbacks)
             it.retry = null
+            it.refresh?.let(main::removeCallbacks)
+            it.refresh = null
             it.adView = null
             it.wrap = null
             it.status = null
@@ -148,6 +157,7 @@ object AzanAds {
                             slot.status?.visibility = View.GONE
                             slot.adView?.visibility = View.VISIBLE
                             notifySlotState(slot, true)
+                            scheduleRefresh(slot)
                             Log.i(TAG, "[${slot.name}] Native ad loaded placement=${slot.placementId}")
                         }
                     }
@@ -161,6 +171,8 @@ object AzanAds {
                         main.post {
                             slot.loaded = false
                             slot.loading = false
+                            slot.refresh?.let(main::removeCallbacks)
+                            slot.refresh = null
                             slot.adView?.visibility = View.GONE
                             showError(slot, reason, "callback onError")
                             scheduleRetry(slot)
@@ -214,6 +226,7 @@ object AzanAds {
         if (page == "home") {
             if (!homeSlot.pageVisible && homeSlot.loaded) notifySlotState(homeSlot, true)
             homeSlot.pageVisible = true
+            if (homeSlot.loaded) scheduleRefresh(homeSlot)
             if (refreshHomeOnNextLayout && homeSlot.loaded) {
                 homeSlot.loaded = false
                 homeSlot.adView?.visibility = View.GONE
@@ -225,6 +238,7 @@ object AzanAds {
         } else {
             homeSlot.pageVisible = false
             homeSlot.visible = false
+            cancelRefresh(homeSlot)
         }
 
         if (azanActive) {
@@ -232,10 +246,16 @@ object AzanAds {
                 if (!slot.pageVisible && slot.loaded) notifySlotState(slot, true)
                 slot.pageVisible = true
                 slot.visible = true
+                if (slot.loaded) scheduleRefresh(slot)
                 if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
             }
         } else {
-            azanSlots.forEach { slot -> slot.pageVisible = false; slot.visible = false; slot.wrap?.visibility = View.GONE }
+            azanSlots.forEach { slot ->
+                slot.pageVisible = false
+                slot.visible = false
+                cancelRefresh(slot)
+                slot.wrap?.visibility = View.GONE
+            }
         }
 
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
@@ -324,6 +344,34 @@ object AzanAds {
         slot.status?.visibility = View.GONE
         slot.lastError = reason
         Log.w(TAG, "[" + slot.name + "] ad request failed at " + stage + ": " + reason + "; retry in " + RETRY_MS + "ms")
+    }
+
+    /** Refresh a visible placement every 30 seconds without changing its DOM/native slot size. */
+    private fun scheduleRefresh(slot: Slot) {
+        if (slot.refresh != null || !active || !slot.visible || !slot.pageVisible || !slot.loaded) return
+        val r = Runnable {
+            slot.refresh = null
+            if (!active || !slot.visible || !slot.pageVisible || !slot.loaded || slot.loading) return@Runnable
+            val ad = slot.adView ?: return@Runnable
+            slot.loading = true
+            try {
+                ad.loadAd()
+            } catch (e: Exception) {
+                slot.loading = false
+                slot.loaded = false
+                ad.visibility = View.GONE
+                notifySlotState(slot, false)
+                showError(slot, "${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}", "رفرش تبلیغ")
+                scheduleRetry(slot)
+            }
+        }
+        slot.refresh = r
+        main.postDelayed(r, REFRESH_MS)
+    }
+
+    private fun cancelRefresh(slot: Slot) {
+        slot.refresh?.let(main::removeCallbacks)
+        slot.refresh = null
     }
 
     private fun scheduleRetry(slot: Slot) {
