@@ -525,7 +525,7 @@
         '<div id="cd" class="focus-cd">--:--:--</div>' +
         (S.showProgress !== false ? '<div class="prog-wrap"><div class="prog-bar" id="progBar"></div><div class="prog-lbl" id="progLbl"></div></div>' : '') +
       '</section>' +
-      '<div class="quick home-actions"><button class="btn alt mosque-home-btn" onclick="go('mosques')">' + ic('pin') + ' مسجد‌یاب و نقشه مسجدها</button></div><div class="qrow">' + q('namazMode', ic('check'), 'نماز', true) + q('dhikr', ic('moon'), 'ذکر') + q('duas', ic('mic'), 'ادعیه') + q('week', ic('clock'), 'اوقات هفته') + '</div>' +
+      '<div class="quick home-actions"><button class="btn alt mosque-home-btn" onclick="go(&quot;mosques&quot;)">' + ic('pin') + ' مسجد‌یاب و نقشه مسجدها</button></div><div class="qrow">' + q('namazMode', ic('check'), 'نماز', true) + q('dhikr', ic('moon'), 'ذکر') + q('duas', ic('mic'), 'ادعیه') + q('week', ic('clock'), 'اوقات هفته') + '</div>' +
       goalHtml +
       '<h2>اوقات امروز</h2><section class="tlist">' + rows + '</section>' +
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
