@@ -55,7 +55,8 @@
     install.type = 'button'; install.textContent = 'دریافت از مایکت';
     install.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#18794e;color:white;font:inherit;font-weight:700';
     install.addEventListener('click', function () {
-      if (window.Native && typeof window.Native.openUrl === 'function') window.Native.openUrl(data.storeUrl);\n      else window.location.href = data.storeUrl;
+      if (window.Native && typeof window.Native.openUrl === 'function') window.Native.openUrl(data.storeUrl);
+      else window.location.href = data.storeUrl;
     });
     actions.append(later, install);
     panel.append(title, version, message, actions);
@@ -64,6 +65,7 @@
   }
 
   function check() {
+    try { const last = Number(localStorage.getItem('ofoq_update_check_at') || 0); if (last && Date.now() - last < 6 * 60 * 60 * 1000) return; localStorage.setItem('ofoq_update_check_at', String(Date.now())); } catch (_) {}
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeout = setTimeout(function () { if (controller) controller.abort(); }, 7000);
     fetch(MANIFEST_URL + '?_=' + Date.now(), {
@@ -81,6 +83,7 @@
       if (url.protocol !== 'https:' || url.hostname !== 'myket.ir') return;
       show(Object.assign({}, data, { storeUrl: url.href }));
     }).catch(function () {
+      try { localStorage.removeItem('ofoq_update_check_at'); } catch (_) {}
       // Update checks are best-effort; never interrupt normal app usage.
     }).finally(function () { clearTimeout(timeout); });
   }
