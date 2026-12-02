@@ -229,7 +229,8 @@
     const c = cityNow(p.tz);
     const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
     const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);
-    const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';\n    const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
+    const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';
+    const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
     // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
     // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
     const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
