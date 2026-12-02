@@ -154,7 +154,7 @@
     const key=day;
     const update=()=>{const on=!!(state.fastDays&&state.fastDays[key]);document.getElementById('ramFastToggle').textContent=on?'روزه امروز ثبت شده':'ثبت روزه امروز';document.getElementById('ramFastInfo').textContent=on?'وضعیت روزه امروز در همین دستگاه ذخیره شده است.':'ثبت وضعیت اختیاری است.';};
     document.getElementById('ramFastToggle').onclick=()=>{state.fastDays=state.fastDays||{};if(state.fastDays[key])delete state.fastDays[key];else state.fastDays[key]=true;save();update();};update();
-    document.getElementById('ramStatus').textContent='شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR');
+    document.getElementById('ramStatus').insertAdjacentText('afterbegin','شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR')+' · ');
   }
   const calendarYears = {}, calendarLoading = {};
   async function loadCalendarYear(year) {
@@ -176,7 +176,7 @@
       calendarLoading[year] = false;
       if(typeof window.refreshCalendarEvents==='function')window.refreshCalendarEvents();
       return map;
-    } catch (_) { calendarYears[year]={}; calendarLoading[year] = false; return calendarYears[year]; }
+    } catch (_) { calendarLoading[year] = false; return {}; }
   }
   function getCalendarEvents(year,month,day) {
     const y=Number(year),key=Number(month)+'/'+Number(day);
