@@ -219,7 +219,7 @@ object AzanAds {
             refreshHomeOnNextLayout = false
             homeSlot.visible = true
             if (homeSlot.loaded) notifySlotState(homeSlot, true)
-            else if (!homeSlot.loading) load(homeSlot)
+            else if (!homeSlot.loading && homeSlot.retry == null) load(homeSlot)
         } else {
             homeSlot.visible = false
         }
@@ -228,7 +228,7 @@ object AzanAds {
             azanSlots.forEach { slot ->
                 slot.visible = true
                 if (slot.loaded) notifySlotState(slot, true)
-                else if (!slot.loading) load(slot)
+                else if (!slot.loading && slot.retry == null) load(slot)
             }
         } else {
             azanSlots.forEach { slot -> slot.visible = false; slot.wrap?.visibility = View.GONE }
