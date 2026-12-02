@@ -83,7 +83,18 @@ jobs:
           }
           GRADLE
 
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 185/; s/versionName[[:space:]]+"[^"]*"/versionName "1.8.5"/' android/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          source = path.read_text(encoding="utf-8")
+          source, code_count = re.subn(r"(?m)^(\\s*versionCode\\s+)\\d+", r"\\g<1>185", source, count=1)
+          source, name_count = re.subn(r"(?m)^(\\s*versionName\\s+)(['\\\"])[^'\\\"]*\\2", r'\\g<1>"1.8.5"', source, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit(f"Could not set version metadata (versionCode matches={code_count}, versionName matches={name_count})")
+          path.write_text(source, encoding="utf-8")
+          print("Release metadata set: versionCode=185, versionName=1.8.5")
+          PY
 
           grep -n "versionCode\|versionName" android/app/build.gradle
 
