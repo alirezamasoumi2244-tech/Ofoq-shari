@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "published": false,
-  "version": "1.8.5",
-  "versionCode": 185,
-  "minimumVersion": "1.0.0",
-  "title": "نسخه جدید افق شرعی",
-  "message": "نسخه جدید افق شرعی منتشر شده است. برای دریافت آن وارد مایکت شوید.",
+  "published": true,
+  "version": "1.8.6",
+  "versionCode": 186,
+  "minimumVersion": "1.8.5",
+  "title": "اعلان آزمایشی افق شرعی",
+  "message": "این یک پیام آزمایشی برای بررسی سیستم اعلان به‌روزرسانی افق شرعی است. هنوز نسخهٔ ۱.۸.۶ برای انتشار عمومی آماده نشده است.",
   "storeUrl": "https://myket.ir/app/com.ofoqshari.bz",
   "releasedAt": null
 }
