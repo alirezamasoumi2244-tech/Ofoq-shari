@@ -3,13 +3,12 @@
 (function () {
   'use strict';
   const MANIFEST_URL = 'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/official-release/release/update.json';
-  const MYKET_ORIGIN = 'https://myket.ir';
   const current = document.querySelector('meta[name="app-version"]');
   const currentVersion = current ? current.content.trim() : '';
   if (!currentVersion) return;
 
   function parts(v) {
-    if (typeof v !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(v)) return null;
+    if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return null;
     return v.split('.').map(Number);
   }
   function newer(remote, local) {
