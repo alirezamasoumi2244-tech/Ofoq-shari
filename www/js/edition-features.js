@@ -146,18 +146,17 @@
       navigator.geolocation.getCurrentPosition(
         p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,source:'gps'}),
         ()=>resolve(null),
-        {enableHighAccuracy:true,timeout:12000,maximumAge:0}
+        {enableHighAccuracy:true,timeout:8000,maximumAge:60000}
       );
     });
     const cityPoint={lat:Number(city.lat),lon:Number(city.lng),source:'city'};
     const runSearch=async()=>{
       out.textContent='در حال دریافت موقعیت دقیق GPS…';
-      const gps=await getPosition();
-      const point=gps||cityPoint;
-      const lat=point.lat,lon=point.lon;
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را در تنظیمات انتخاب کنید.';return;}
       try{
-        await loadLeaflet();
+        const [gps]=await Promise.all([getPosition(),loadLeaflet()]);
+        const point=gps||cityPoint;
+        const lat=point.lat,lon=point.lon;
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را در تنظیمات انتخاب کنید.';return;}
         if(!mapEl.isConnected)return;
         if(mosqueMap){mosqueMap.remove();mosqueMap=null;}
         mosqueMap=L.map(mapEl,{zoomControl:true}).setView([lat,lon],14);
@@ -170,7 +169,7 @@
         });
         L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
         out.textContent='در حال جست‌وجوی مسجدهای نزدیک…';
-        const query='[out:json][timeout:25];(node["amenity"="place_of_worship"](around:15000,'+lat+','+lon+');way["amenity"="place_of_worship"](around:15000,'+lat+','+lon+');relation["amenity"="place_of_worship"](around:15000,'+lat+','+lon+'););out center tags;';
+        const query='[out:json][timeout:18];(node["amenity"="place_of_worship"]["religion"="muslim"](around:15000,'+lat+','+lon+');way["amenity"="place_of_worship"]["religion"="muslim"](around:15000,'+lat+','+lon+');relation["amenity"="place_of_worship"]["religion"="muslim"](around:15000,'+lat+','+lon+');node["building"="mosque"](around:15000,'+lat+','+lon+');way["building"="mosque"](around:15000,'+lat+','+lon+');node["amenity"="mosque"](around:15000,'+lat+','+lon+');way["amenity"="mosque"](around:15000,'+lat+','+lon+'););out center tags;';
         const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
         let data=null;
         for(const endpoint of endpoints){
