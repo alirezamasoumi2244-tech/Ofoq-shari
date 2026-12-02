@@ -228,7 +228,8 @@
   function dates(p) {
     const c = cityNow(p.tz);
     const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
-    const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);\n    const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';\n    const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
+    const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);
+    const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';\n    const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
     // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
     // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
     const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
@@ -478,7 +479,8 @@
   function renderHome() {
     const p = place(), d = dates(p), tms = timesFor(dayStart(p, 0), p), nx = nextPrayer(p), now = Date.now();
     const occ = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : [];
-    const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';\n    const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
+    const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';
+    const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
     let ramadan = '';
     if (S.ramadanMode && tms.imsak && tms.maghrib) {
       let focus = null;
@@ -988,7 +990,8 @@
   function renderTools() {
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
-      ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش']]],\n      ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان']]],
+      ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش'] ]],
+      ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
@@ -1194,7 +1197,8 @@
       '<p class="hint">اختلاف چند دقیقه‌ای بین روش‌ها طبیعی است. روش تهران معمولاً برای ایران مناسب‌تر است.</p>';
   }
 function renderFaq() {
-    const faqs = [\n      ['چرا بعضی امکانات به اینترنت نیاز دارند؟', 'آب‌وهوا، قرآن آنلاین، صوت قرآن و جست‌وجوی مسجدهای اطراف برای دریافت اطلاعات به اینترنت نیاز دارند. اگر اینترنت در دسترس نباشد، بخش‌های آفلاین برنامه همچنان کار می‌کنند.'],
+    const faqs = [
+      ['چرا بعضی امکانات به اینترنت نیاز دارند؟', 'آب‌وهوا، قرآن آنلاین، صوت قرآن و جست‌وجوی مسجدهای اطراف برای دریافت اطلاعات به اینترنت نیاز دارند. اگر اینترنت در دسترس نباشد، بخش‌های آفلاین برنامه همچنان کار می‌کنند.'],
       ['اذان پخش نمی‌شود؟', '۱) اعلان‌ها را در تنظیمات گوشی مجاز کنید. ۲) محدودیت باتری را برای افق شرعی بردارید. ۳) در شیائومی، هواوی و سامسونگ گزینه «شروع خودکار» یا Auto-start را روشن کنید. ۴) برنامه را Force Stop نکنید. ۵) صدای گوشی را چک کنید و حالت بی‌صدا را خاموش کنید.'],
       ['اوقات شرعی چند دقیقه با تقویم رسمی فرق دارد؟', 'روش محاسبه را در تنظیمات عوض کنید (پیش‌فرض: مؤسسه ژئوفیزیک تهران). از «اصلاح دقیقه» برای هر وقت استفاده کنید. ارتفاع محل، افق و جداول رسمی گاهی ۱ تا ۳ دقیقه اختلاف طبیعی دارند.'],
       ['قبله‌نما دقیق نیست یا می‌لرزد؟', 'گوشی را به شکل عدد ۸ در هوا بچرخانید تا قطب‌نما کالیبره شود. از اجسام فلزی، آهنربا و بلندگو دور شوید. موقعیت دقیق‌تر با GPS به‌دست می‌آید. در تنظیمات می‌توانید آفست دستی وارد کنید.'],
@@ -1222,7 +1226,8 @@ function renderFaq() {
   }
 
 
-  function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }\n  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
+  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
