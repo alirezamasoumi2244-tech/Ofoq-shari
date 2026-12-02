@@ -1251,9 +1251,12 @@ function renderFaq() {
      آن متعلق به محتوای صفحه است و همراه اسکرول همان فهرست حرکت می‌کند. */
   function adSlotHtml(id, count) {
     if (!Native.available()) return '';
-    const slot = '<div class="ad-slot"><span>محل نمایش تبلیغ</span></div>';
-    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' +
-      new Array(count || 1).fill(slot).join('') + '</div>';
+    const total = count || 1;
+    const slots = Array.from({ length: total }, (_, i) => {
+      const name = id === 'adSlotHome' ? 'home' : 'azan' + (i + 1);
+      return '<div class="ad-slot" data-ad-name="' + name + '"></div>';
+    }).join('');
+    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
   function syncAds() {
     if (!Native.available()) return;
