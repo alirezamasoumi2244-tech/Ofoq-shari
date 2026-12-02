@@ -101,7 +101,8 @@
         await audioPut(id,await response.blob());
         if(m)m.textContent='ذخیره آفلاین: '+fa(i+1)+' از '+fa(ayahs.length)+' آیه';
       }
-      state.audioCache=state.audioCache||{};state.audioCache[currentSurah+'-'+edition]=ayahs.length;save();\n      if(m)m.textContent='صوت کامل این سوره برای پخش آفلاین ذخیره شد.';
+      state.audioCache=state.audioCache||{};state.audioCache[currentSurah+'-'+edition]=ayahs.length;save();
+      if(m)m.textContent='صوت کامل این سوره برای پخش آفلاین ذخیره شد.';
     }catch(_){if(m)m.textContent='ذخیره آفلاین کامل نشد. فضای ذخیره‌سازی و اتصال اینترنت را بررسی کنید.';}
     finally{if(btn)btn.disabled=false;}
   }
