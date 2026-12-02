@@ -148,8 +148,11 @@
     const times=ctx.times;
     if(times){document.getElementById('ramImsak').textContent=times.imsak||'—';document.getElementById('ramIftar').textContent=times.maghrib||'—';}
     const hijriFmt=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{timeZone:'UTC',month:'numeric',day:'numeric'});
-    let remain=0; for(let n=0;n<370;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));const mo=Number((parts.find(x=>x.type==='month')||{}).value);const dy=Number((parts.find(x=>x.type==='day')||{}).value);if(mo===9&&dy===1){remain=n;break;}}
-    const countdown=document.createElement('p');countdown.className='hint';countdown.textContent=remain===0?'ماه رمضان آغاز شده است.':'تا آغاز ماه رمضان: '+fa(remain)+' روز';document.getElementById('ramStatus').appendChild(countdown);
+    const hp=hijriFmt.formatToParts(now),currentMonth=Number((hp.find(x=>x.type==='month')||{}).value);
+    let remain=0,label='تا آغاز ماه رمضان';
+    if(currentMonth===9){label='تا پایان ماه رمضان';for(let n=1;n<31;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));if(Number((parts.find(x=>x.type==='month')||{}).value)!==9){remain=n;break;}}}
+    else{for(let n=0;n<370;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));const mo=Number((parts.find(x=>x.type==='month')||{}).value);const dy=Number((parts.find(x=>x.type==='day')||{}).value);if(mo===9&&dy===1){remain=n;break;}}}
+    const countdown=document.createElement('p');countdown.className='hint';countdown.textContent=(remain===0&&currentMonth===9?'امروز آخرین روز ماه رمضان است.':label+': '+fa(remain)+' روز');document.getElementById('ramStatus').appendChild(countdown);
     const day=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
     const key=day;
     const update=()=>{const on=!!(state.fastDays&&state.fastDays[key]);document.getElementById('ramFastToggle').textContent=on?'روزه امروز ثبت شده':'ثبت روزه امروز';document.getElementById('ramFastInfo').textContent=on?'وضعیت روزه امروز در همین دستگاه ذخیره شده است.':'ثبت وضعیت اختیاری است.';};
@@ -187,11 +190,24 @@
     const y=Number(new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric'}).format(new Date()));
     loadCalendarYear(y);
   } catch (_) {}
+  function renderWidgets(app) {
+    const rows=[
+      ['اذان بعدی','نمایش اذان بعدی و زمان باقی‌مانده'],
+      ['اوقات کامل امروز','نمایش همه اوقات شرعی روز'],
+      ['ابزارک جمع‌وجور','نمایش فشرده اذان بعدی'],
+      ['شمارش معکوس پیشرفته','نمایش زمان باقی‌مانده و نوار پیشرفت'],
+      ['شبکه اوقات شرعی','نمایش اوقات در قالب جدول'],
+      ['تاریخ قمری و شمسی','نمایش تاریخ و مناسبت‌ها'],
+      ['تقویم عریض','نمایش تاریخ و مناسبت‌ها در اندازه بزرگ‌تر']
+    ];
+    app.innerHTML=head('ابزارک‌های افق شرعی')+card('<p class="hint">هفت طرح ابزارک اندرویدی در برنامه وجود دارد. برای افزودن، روی فضای خالی صفحه اصلی گوشی چند لحظه نگه دارید، بخش ابزارک‌ها را باز کنید و «افق شرعی» را انتخاب کنید. اندازه بعضی ابزارک‌ها را می‌توانید از لانچر تغییر دهید.</p>'+rows.map((x,i)=>'<div class="mosque-item"><b>'+fa(i+1)+'. '+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'<p class="hint">ابزارک‌ها پس از بازشدن برنامه و به‌روزرسانی اوقات، اطلاعات تازه را دریافت می‌کنند.</p>');
+  }
   function render(page, app, ctx) {
     if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از سرویس هواشناسی دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';}
     if(page==='quran')renderQuran(app);
     if(page==='mosques')renderMosques(app,ctx.city);
     if(page==='ramadan')renderRamadan(app,{city:ctx.city,times:ctx.times});
+    if(page==='widgets')renderWidgets(app);
   }
   document.addEventListener('change',e=>{if(e.target.id==='quranSurah')loadSurah(Number(e.target.value));});
   document.addEventListener('input',e=>{if(e.target.id==='quranSearch')renderVerses(state.ayah||1);});
