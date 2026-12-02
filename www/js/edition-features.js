@@ -124,7 +124,7 @@
       const m=document.getElementById('quranMsg');if(m)m.textContent=offline?'پخش آفلاین سوره آغاز شد.':'پخش کامل سوره آغاز شد؛ برای این قاری اتصال اینترنت لازم است.';
     } catch (_) { const m=document.getElementById('quranMsg');if(m)m.textContent='پخش صوت در دسترس نیست.'; }
   }
-  let mosqueMap = null, mosqueLayer = null;
+  let mosqueMap = null, mosqueLayer = null, mosqueSearchRun = 0;
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
     if (window.__ofoqLeafletPromise) return window.__ofoqLeafletPromise;
@@ -133,12 +133,12 @@
         const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; css.dataset.ofoqLeaflet='1'; document.head.appendChild(css);
       }
       const script=document.createElement('script'); script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.onload=resolve; script.onerror=reject; document.head.appendChild(script);
+      script.onload=resolve; script.onerror=()=>{window.__ofoqLeafletPromise=null;reject(new Error('Leaflet load failed'));}; document.head.appendChild(script);
     });
     return window.__ofoqLeafletPromise;
   }
   async function renderMosques(app, city) {
-    app.innerHTML=head('مسجد‌یاب')+card('<p class="hint">با بازشدن این صفحه، GPS فوراً موقعیت شما را می‌گیرد و نزدیک‌ترین ۲۰ مسجد ثبت‌شده در OpenStreetMap را در شعاع ۳۰ کیلومتری نمایش می‌دهد. اگر GPS در دسترس نباشد، از مختصات شهر انتخاب‌شده استفاده می‌شود.</p><div id="mosqueMap" class="mosque-map" role="application" aria-label="نقشه ۲۰ مسجد نزدیک"></div><div class="quick"><button class="btn" id="mosqueSearch">به‌روزرسانی موقعیت و جست‌وجو</button></div><div id="mosqueResults" class="hint">در حال دریافت موقعیت GPS…</div>');
+    app.innerHTML=head('مسجد‌یاب')+card('<p class="hint">موقعیت شما با GPS دریافت می‌شود و نزدیک‌ترین ۲۰ مسجد ثبت‌شده نمایش داده می‌شوند.</p><div id="mosqueMap" class="mosque-map" role="application" aria-label="نقشه مسجدهای نزدیک"></div><div class="quick"><button class="btn" id="mosqueSearch">به‌روزرسانی موقعیت و جست‌وجو</button></div><div id="mosqueResults" class="hint">در حال دریافت موقعیت…</div>');
     const out=document.getElementById('mosqueResults'), mapEl=document.getElementById('mosqueMap');
     if(!out||!mapEl)return;
     const getPosition=()=>new Promise(resolve=>{
@@ -146,56 +146,64 @@
       navigator.geolocation.getCurrentPosition(
         p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,source:'gps'}),
         ()=>resolve(null),
-        {enableHighAccuracy:true,timeout:8000,maximumAge:60000}
+        {enableHighAccuracy:true,timeout:3500,maximumAge:120000}
       );
     });
     const cityPoint={lat:Number(city.lat),lon:Number(city.lng),source:'city'};
     const runSearch=async()=>{
-      out.textContent='در حال دریافت موقعیت دقیق GPS…';
+      const run=++mosqueSearchRun;
+      out.textContent='در حال تعیین موقعیت…';
       try{
         const [gps]=await Promise.all([getPosition(),loadLeaflet()]);
-        const point=gps||cityPoint;
-        const lat=point.lat,lon=point.lon;
-        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را در تنظیمات انتخاب کنید.';return;}
-        if(!mapEl.isConnected)return;
+        if(run!==mosqueSearchRun||!mapEl.isConnected)return;
+        const point=gps||cityPoint,lat=point.lat,lon=point.lon;
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را انتخاب کنید.';return;}
         if(mosqueMap){mosqueMap.remove();mosqueMap=null;}
         mosqueMap=L.map(mapEl,{zoomControl:true}).setView([lat,lon],14);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqueMap);
         mosqueLayer=L.layerGroup().addTo(mosqueMap);
-        const mosqueIcon=L.divIcon({
-          className:'mosque-marker',
-          html:'<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid white;border-radius:50%;background:#087f5b;color:white;box-shadow:0 2px 7px #0006;font-size:21px">🕌</span>',
-          iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]
-        });
+        const mosqueIcon=L.divIcon({className:'mosque-marker',html:'<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid white;border-radius:50%;background:#087f5b;color:white;box-shadow:0 2px 7px #0006;font-size:21px">🕌</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]});
+        const showItems=(items)=>{
+          mosqueLayer.clearLayers();
+          L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
+          items.forEach(x=>L.marker([x.lat,x.lon],{icon:mosqueIcon}).addTo(mosqueLayer).bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.address||'نشانی ثبت نشده')+'<br>فاصله تقریبی: '+fa(x.distance)+' کیلومتر'));
+          const bounds=mosqueLayer.getBounds();if(bounds.isValid())mosqueMap.fitBounds(bounds.pad(0.15),{maxZoom:15});
+        };
         L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
-        out.textContent='در حال جست‌وجوی مسجدهای نزدیک…';
-        const query='[out:json][timeout:18];(node["amenity"="place_of_worship"]["religion"="muslim"](around:30000,'+lat+','+lon+');way["amenity"="place_of_worship"]["religion"="muslim"](around:15000,'+lat+','+lon+');relation["amenity"="place_of_worship"]["religion"="muslim"](around:15000,'+lat+','+lon+');node["building"="mosque"](around:15000,'+lat+','+lon+');way["building"="mosque"](around:15000,'+lat+','+lon+');node["amenity"="mosque"](around:15000,'+lat+','+lon+');way["amenity"="mosque"](around:15000,'+lat+','+lon+'););out center tags;';
-        const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-        let data=null;
-        for(const endpoint of endpoints){
+        const cacheKey='ofoq_mosques_v2_'+lat.toFixed(2)+'_'+lon.toFixed(2);
+        let cached=null;
+        try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(_){}
+        if(cached&&Array.isArray(cached.items)&&Date.now()-cached.savedAt<6*60*60*1000){
+          showItems(cached.items);
+          out.textContent=fa(cached.items.length)+' مسجد از حافظه ذخیره‌شده نمایش داده شد؛ در حال بررسی به‌روزرسانی…';
+        }else out.textContent='در حال جست‌وجوی مسجدهای نزدیک…';
+        const query='[out:json][timeout:6];(nwr["amenity"="mosque"](around:10000,'+lat+','+lon+');nwr["amenity"="place_of_worship"]["religion"="muslim"](around:10000,'+lat+','+lon+'););out center tags;';
+        const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+        const data=await Promise.any(endpoints.map(async endpoint=>{
+          const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),7000);
           try{
-            const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query)});
-            if(!res.ok)continue;
-            data=await res.json();break;
-          }catch(_){}
-        }
-        if(!data)throw new Error('overpass unavailable');
+            const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query),signal:ctl.signal});
+            if(!res.ok)throw new Error('HTTP '+res.status);
+            return await res.json();
+          }finally{clearTimeout(timer);}
+        }));
+        if(run!==mosqueSearchRun||!mapEl.isConnected)return;
         const items=(data.elements||[])
-          .filter(x=>x.tags&&(x.tags.religion==='muslim'||x.tags.building==='mosque'||x.tags.amenity==='mosque'||/مسجد|mosque/i.test(x.tags.name||'')))
+          .filter(x=>x.tags&&(x.tags.religion==='muslim'||x.tags.amenity==='mosque'||x.tags.building==='mosque'))
           .map(x=>({name:x.tags.name||'مسجد',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,address:[x.tags['addr:street'],x.tags['addr:city']].filter(Boolean).join('،')}))
           .filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)))
           .map(x=>{const rad=Math.PI/180,dl=(Number(x.lat)-lat)*rad,dg=(Number(x.lon)-lon)*rad,a=Math.sin(dl/2)**2+Math.cos(lat*rad)*Math.cos(Number(x.lat)*rad)*Math.sin(dg/2)**2;x.distance=Math.round(6371*2*Math.asin(Math.sqrt(a))*10)/10;return x;})
           .sort((a,b)=>a.distance-b.distance);
         const nearest=items.slice(0,20);
-        if(!nearest.length){out.textContent='در شعاع ۳۰ کیلومتری مسجد ثبت‌شده‌ای پیدا نشد. ممکن است اطلاعات این محدوده در OpenStreetMap کامل نباشد.';return;}
-        nearest.forEach(x=>L.marker([x.lat,x.lon],{icon:mosqueIcon}).addTo(mosqueLayer).bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.address||'نشانی ثبت نشده')+'<br>فاصله تقریبی: '+fa(x.distance)+' کیلومتر'));
-        const bounds=mosqueLayer.getBounds();
-        if(bounds.isValid())mosqueMap.fitBounds(bounds.pad(0.15),{maxZoom:15});
-        out.textContent=fa(nearest.length)+' مسجد نزدیک روی نقشه نمایش داده شد. '+(point.source==='gps'?'موقعیت‌یابی با GPS انجام شد.':'GPS در دسترس نبود؛ از شهر انتخاب‌شده استفاده شد.');
+        if(!nearest.length){if(!cached)out.textContent='در شعاع ۱۰ کیلومتری مسجد ثبت‌شده‌ای پیدا نشد؛ اطلاعات OpenStreetMap ممکن است کامل نباشد.';return;}
+        showItems(nearest);
+        try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:nearest}));}catch(_){}
+        out.textContent=fa(nearest.length)+' مسجد نزدیک نمایش داده شد. '+(point.source==='gps'?'موقعیت با GPS تعیین شد.':'از مختصات شهر انتخاب‌شده استفاده شد.');
       }catch(_){
-        out.textContent='دریافت اطلاعات مسجدها موقتاً ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
+        if(run!==mosqueSearchRun)return;
+        out.textContent='پاسخ سرویس نقشه دریافت نشد. '+(cached?'نتایج ذخیره‌شده همچنان روی نقشه هستند.':'لطفاً چند لحظه بعد دوباره تلاش کنید.');
       }
-      setTimeout(()=>{if(mosqueMap&&mapEl.isConnected)mosqueMap.invalidateSize();},250);
+      setTimeout(()=>{if(mosqueMap&&mapEl.isConnected)mosqueMap.invalidateSize();},150);
     };
     document.getElementById('mosqueSearch').onclick=runSearch;
     runSearch();
