@@ -858,3 +858,10 @@ body[data-mode="light"] .chip-hol {
 .ramadan-grid small{color:var(--muted)}
 .ramadan-grid b{font-size:1.35rem;color:var(--amber);font-variant-numeric:tabular-nums}
 .ramadan-plan{line-height:2.1;padding-inline-start:22px;color:var(--muted)}
+
+
+/* Collapse ad placeholders until the native SDK reports a loaded creative. */
+.ad-box{margin:0;height:auto;min-height:0}
+.ad-slot{height:0!important;min-height:0!important;max-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;overflow:hidden}
+.ad-slot.loaded{height:88px!important;min-height:88px!important;max-height:88px!important;border:1px solid var(--line)!important;border-radius:14px;background:var(--card)!important}
+#adSlotHome .ad-slot.loaded{height:44px!important;min-height:44px!important;max-height:44px!important;border-radius:10px}
