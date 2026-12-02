@@ -36,6 +36,7 @@ object AzanAds {
 
     private class Slot(val name: String, val placementId: String) {
         var visible = false
+        var pageVisible = false
         var loaded = false
         var loading = false
         var lastError: String? = null
@@ -188,7 +189,7 @@ object AzanAds {
     private fun notifySlotState(slot: Slot, loaded: Boolean) {
         val name = JSONObject.quote(slot.name)
         val script = "window.OfoqAdsBridge && window.OfoqAdsBridge.setLoaded(" + name + "," + loaded + ");"
-        try { webView?.evaluateJavascript(script) { readRectsViaJs() } }
+        try { webView?.evaluateJavascript(script, null) }
         catch (_: Exception) { Log.w(TAG, "slot visibility bridge failed") }
     }
 
@@ -211,6 +212,8 @@ object AzanAds {
         } catch (e: Exception) { Log.w(TAG, "rect parse failed: " + e.message) }
 
         if (page == "home") {
+            if (!homeSlot.pageVisible && homeSlot.loaded) notifySlotState(homeSlot, true)
+            homeSlot.pageVisible = true
             if (refreshHomeOnNextLayout && homeSlot.loaded) {
                 homeSlot.loaded = false
                 homeSlot.adView?.visibility = View.GONE
@@ -221,17 +224,19 @@ object AzanAds {
             if (homeSlot.loaded) notifySlotState(homeSlot, true)
             else if (!homeSlot.loading && homeSlot.retry == null) load(homeSlot)
         } else {
+            homeSlot.pageVisible = false
             homeSlot.visible = false
         }
 
         if (azanActive) {
             azanSlots.forEach { slot ->
+                if (!slot.pageVisible && slot.loaded) notifySlotState(slot, true)
+                slot.pageVisible = true
                 slot.visible = true
-                if (slot.loaded) notifySlotState(slot, true)
                 else if (!slot.loading && slot.retry == null) load(slot)
             }
         } else {
-            azanSlots.forEach { slot -> slot.visible = false; slot.wrap?.visibility = View.GONE }
+            azanSlots.forEach { slot -> slot.pageVisible = false; slot.visible = false; slot.wrap?.visibility = View.GONE }
         }
 
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
