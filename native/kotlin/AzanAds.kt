@@ -221,8 +221,7 @@ object AzanAds {
             }
             refreshHomeOnNextLayout = false
             homeSlot.visible = true
-            if (homeSlot.loaded) notifySlotState(homeSlot, true)
-            else if (!homeSlot.loading && homeSlot.retry == null) load(homeSlot)
+            if (!homeSlot.loaded && !homeSlot.loading && homeSlot.retry == null) load(homeSlot)
         } else {
             homeSlot.pageVisible = false
             homeSlot.visible = false
@@ -233,7 +232,7 @@ object AzanAds {
                 if (!slot.pageVisible && slot.loaded) notifySlotState(slot, true)
                 slot.pageVisible = true
                 slot.visible = true
-                else if (!slot.loading && slot.retry == null) load(slot)
+                if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
             }
         } else {
             azanSlots.forEach { slot -> slot.pageVisible = false; slot.visible = false; slot.wrap?.visibility = View.GONE }
