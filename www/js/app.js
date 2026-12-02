@@ -1738,11 +1738,16 @@ function renderFaq() {
       reader.onload = () => {
         try {
           const o = JSON.parse(reader.result);
-          if (!o || typeof o !== 'object') throw new Error('فرمت نامعتبر');
-          const m = Object.assign({}, DEF, o, { enabled: Object.assign({}, DEF.enabled, o.enabled || {}), offsets: Object.assign({}, o.offsets || {}) });
+          if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('فرمت نامعتبر');
+          const payload = o.app === 'ofoq-shari' ? o.settings : o;
+          if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('ساختار پشتیبان معتبر نیست');
+          if (o.app === 'ofoq-shari' && o.schema !== 1) throw new Error('نسخه فایل پشتیبان پشتیبانی نمی‌شود');
+          const m = Object.assign({}, DEF, payload, { enabled: Object.assign({}, DEF.enabled, payload.enabled || {}), offsets: Object.assign({}, payload.offsets || {}) });
           if (m.muezzins) m.muezzins = m.muezzins.map(x => (x.id === 'afasy' && !x.path) ? Object.assign({}, x, { name: 'اذان پیش‌فرض' }) : x);
-          S = m; save(); applyUiPrefs();
-          document.getElementById('bkMsg').textContent = 'تنظیمات با موفقیت بازیابی شد.';
+          S = m; save();
+          if (o.app === 'ofoq-shari' && typeof o.featureState === 'string') { try { JSON.parse(o.featureState); localStorage.setItem('ofoq_feature_state_v1', o.featureState); } catch (_) {} }
+          applyUiPrefs();
+          document.getElementById('bkMsg').textContent = 'اطلاعات و تنظیمات با موفقیت بازیابی شد.';
           setTimeout(() => go('settings'), 800);
         } catch (err) {
           document.getElementById('bkMsg').textContent = 'بازیابی ناموفق: ' + (err.message || err);
