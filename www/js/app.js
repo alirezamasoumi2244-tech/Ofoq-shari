@@ -971,12 +971,16 @@
         setupLocationRequested = true;
         const doGps = () => {
           if (!navigator.geolocation) return;
+          const gpsMsg = document.getElementById('gpsMsg');
+          const apply = pos => applyGpsPosition(pos.coords.latitude, pos.coords.longitude, gpsMsg);
+          const precise = () => navigator.geolocation.getCurrentPosition(apply, () => {
+            if (gpsMsg) gpsMsg.textContent = 'موقعیت تقریبی دریافت شد؛ در صورت نیاز شهر را دستی تغییر دهید.';
+          }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+          // ابتدا موقعیت سریع/ذخیره‌شده برای تشخیص شهر؛ GPS دقیق فقط در صورت نیاز.
           navigator.geolocation.getCurrentPosition(pos => {
-            applyGpsPosition(pos.coords.latitude, pos.coords.longitude, document.getElementById('gpsMsg'));
-          }, err => {
-            const gpsMsg = document.getElementById('gpsMsg');
-            if (gpsMsg) gpsMsg.textContent = 'موقعیت دریافت نشد؛ شهر را دستی انتخاب کنید یا دوباره GPS را امتحان کنید.';
-          }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+            apply(pos);
+            if (pos.coords.accuracy > 15000) precise();
+          }, precise, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
         };
         try {
           if (Native.askLocation) Native.askLocation().then(result => {
