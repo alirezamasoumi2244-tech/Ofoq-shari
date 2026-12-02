@@ -151,9 +151,9 @@
     let remain=0; for(let n=0;n<370;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));const mo=Number((parts.find(x=>x.type==='month')||{}).value);const dy=Number((parts.find(x=>x.type==='day')||{}).value);if(mo===9&&dy===1){remain=n;break;}}
     const countdown=document.createElement('p');countdown.className='hint';countdown.textContent=remain===0?'ماه رمضان آغاز شده است.':'تا آغاز ماه رمضان: '+fa(remain)+' روز';document.getElementById('ramStatus').appendChild(countdown);
     const day=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
-    const key='ofoq_fast_'+day;
-    const update=()=>{const on=localStorage.getItem(key)==='1';document.getElementById('ramFastToggle').textContent=on?'روزه امروز ثبت شده':'ثبت روزه امروز';document.getElementById('ramFastInfo').textContent=on?'وضعیت روزه امروز در همین دستگاه ذخیره شده است.':'ثبت وضعیت اختیاری است.';};
-    document.getElementById('ramFastToggle').onclick=()=>{if(localStorage.getItem(key)==='1')localStorage.removeItem(key);else localStorage.setItem(key,'1');update();};update();
+    const key=day;
+    const update=()=>{const on=!!(state.fastDays&&state.fastDays[key]);document.getElementById('ramFastToggle').textContent=on?'روزه امروز ثبت شده':'ثبت روزه امروز';document.getElementById('ramFastInfo').textContent=on?'وضعیت روزه امروز در همین دستگاه ذخیره شده است.':'ثبت وضعیت اختیاری است.';};
+    document.getElementById('ramFastToggle').onclick=()=>{state.fastDays=state.fastDays||{};if(state.fastDays[key])delete state.fastDays[key];else state.fastDays[key]=true;save();update();};update();
     document.getElementById('ramStatus').textContent='شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR');
   }
   const calendarYears = {}, calendarLoading = {};
