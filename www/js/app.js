@@ -993,7 +993,7 @@
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
       ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش'] ]],
-      ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان']]],
+      ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان'], ['widgets', 'grid', 'ابزارک‌ها']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
@@ -1229,7 +1229,7 @@ function renderFaq() {
 
 
   function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
-  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
@@ -1239,7 +1239,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
