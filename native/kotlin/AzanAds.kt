@@ -32,10 +32,12 @@ object AzanAds {
         "ca80369f-f3ef-4e91-91d4-a514706cfb9d"
     )
     private const val RETRY_MS = 30_000L
+    private const val REFRESH_MS = 30_000L
     private const val JS_RECTS = "window.__azanAdRects ? window.__azanAdRects() : 'null'"
 
     private class Slot(val name: String, val placementId: String) {
         var visible = false
+        var pageVisible = false
         var loaded = false
         var loading = false
         var lastError: String? = null
@@ -43,6 +45,7 @@ object AzanAds {
         var adView: AdiveryNativeAdView? = null
         var status: TextView? = null
         var retry: Runnable? = null
+        var refresh: Runnable? = null
         var lastRect: IntArray? = null
         var broughtToFront = false
     }
@@ -56,6 +59,7 @@ object AzanAds {
     private var attached = false
     private var bridgeAttached = false
     private var active = false
+    private var refreshHomeOnNextLayout = false
     @Volatile private var sdkState = "وضعیت SDK هنوز ثبت نشده"
 
     fun setSdkState(value: String) { sdkState = value }
@@ -72,12 +76,18 @@ object AzanAds {
         webView = wv ?: findWebView(act)
         ensureViews(act)
         active = true
+        refreshHomeOnNextLayout = true
         readRectsViaJs()
     }
 
     fun hide() {
         active = false
-        allSlots.forEach { it.visible = false; it.wrap?.visibility = View.GONE }
+        allSlots.forEach {
+            it.visible = false
+            it.refresh?.let(main::removeCallbacks)
+            it.refresh = null
+            it.wrap?.visibility = View.GONE
+        }
     }
 
     fun destroy() {
@@ -86,6 +96,8 @@ object AzanAds {
         allSlots.forEach {
             it.retry?.let(main::removeCallbacks)
             it.retry = null
+            it.refresh?.let(main::removeCallbacks)
+            it.refresh = null
             it.adView = null
             it.wrap = null
             it.status = null
@@ -117,7 +129,7 @@ object AzanAds {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         Gravity.CENTER
                     )
-                    text = "در حال دریافت تبلیغ…"
+                    text = ""
                     textSize = 10f
                     maxLines = 8
                     setTextIsSelectable(true)
@@ -144,6 +156,8 @@ object AzanAds {
                             slot.loading = false
                             slot.status?.visibility = View.GONE
                             slot.adView?.visibility = View.VISIBLE
+                            notifySlotState(slot, true)
+                            scheduleRefresh(slot)
                             Log.i(TAG, "[${slot.name}] Native ad loaded placement=${slot.placementId}")
                         }
                     }
@@ -157,6 +171,8 @@ object AzanAds {
                         main.post {
                             slot.loaded = false
                             slot.loading = false
+                            slot.refresh?.let(main::removeCallbacks)
+                            slot.refresh = null
                             slot.adView?.visibility = View.GONE
                             showError(slot, reason, "callback onError")
                             scheduleRetry(slot)
@@ -182,25 +198,79 @@ object AzanAds {
         catch (e: Exception) { Log.w(TAG, "evaluateJavascript failed: ${e.message}") }
     }
 
+    private fun notifySlotState(slot: Slot, loaded: Boolean) {
+        val name = JSONObject.quote(slot.name)
+        val script = "window.OfoqAdsBridge && window.OfoqAdsBridge.setLoaded(" + name + "," + loaded + ");"
+        try { webView?.evaluateJavascript(script, null) }
+        catch (_: Exception) { Log.w(TAG, "slot visibility bridge failed") }
+    }
+
     private fun applyRects(result: String?) {
         if (!active) return
         val wv = webView ?: return
         var home: IntArray? = null
         var azan: JSONArray? = null
+        var page = ""
+        var azanActive = false
         try {
             var value: Any? = JSONTokener(result ?: "null").nextValue()
             if (value is String) value = JSONTokener(value).nextValue()
             if (value is JSONObject) {
                 home = rectOf(value.optJSONArray("home"))
                 azan = value.optJSONArray("azan")
+                page = value.optString("page", "")
+                azanActive = azan != null
             }
-        } catch (e: Exception) { Log.w(TAG, "rect parse failed: ${e.message}") }
+        } catch (e: Exception) { Log.w(TAG, "rect parse failed: " + e.message) }
+
+        if (page == "home") {
+            if (!homeSlot.pageVisible && homeSlot.loaded) notifySlotState(homeSlot, true)
+            homeSlot.pageVisible = true
+            if (homeSlot.loaded) scheduleRefresh(homeSlot)
+            if (refreshHomeOnNextLayout && homeSlot.loaded) {
+                homeSlot.loaded = false
+                homeSlot.adView?.visibility = View.GONE
+                notifySlotState(homeSlot, false)
+            }
+            refreshHomeOnNextLayout = false
+            homeSlot.visible = true
+            if (!homeSlot.loaded && !homeSlot.loading && homeSlot.retry == null) load(homeSlot)
+        } else {
+            homeSlot.pageVisible = false
+            homeSlot.visible = false
+            cancelRefresh(homeSlot)
+        }
+
+        if (azanActive) {
+            azanSlots.forEach { slot ->
+                if (!slot.pageVisible && slot.loaded) notifySlotState(slot, true)
+                slot.pageVisible = true
+                slot.visible = true
+                if (slot.loaded) scheduleRefresh(slot)
+                if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
+            }
+        } else {
+            azanSlots.forEach { slot ->
+                slot.pageVisible = false
+                slot.visible = false
+                cancelRefresh(slot)
+                slot.wrap?.visibility = View.GONE
+            }
+        }
+
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        if (page == "home") homeSlot.visible = true
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
+            if (azanActive) {
+                // Refresh every azan placement while the azan page is open,
+                // including slots currently outside the visible scroll area.
+                slot.visible = true
+                if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
+                if (slot.loaded) scheduleRefresh(slot)
+            }
         }
     }
-
     private fun rectOf(a: JSONArray?): IntArray? {
         if (a == null || a.length() != 4) return null
         val l=a.optDouble(0); val t=a.optDouble(1); val w=a.optDouble(2); val h=a.optDouble(3)
@@ -264,33 +334,50 @@ object AzanAds {
         slot.retry?.let(main::removeCallbacks); slot.retry=null
         val ad=slot.adView ?: return
         slot.loading=true
-        slot.status?.text="در حال دریافت تبلیغ…"
-        slot.status?.visibility=View.VISIBLE
+        // Keep the ad area visually silent while the SDK request is pending.
+        slot.status?.visibility=View.GONE
         try { ad.loadAd() }
         catch (e: Exception) {
             slot.loading=false
+            notifySlotState(slot, false)
             showError(slot, "${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}", "فراخوانی loadAd")
             scheduleRetry(slot)
         }
     }
 
     private fun showError(slot: Slot, reason: String, stage: String) {
-        val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
-            .format(java.util.Date())
-        val report = """
-            خطای دریافت تبلیغ
-            جایگاه: ${slot.name}
-            مرحله: $stage
-            خطا: $reason
-            شناسه جایگاه: ${slot.placementId}
-            وضعیت SDK: $sdkState
-            زمان: $time
-
-            برای ارسال گزارش، متن را لمس طولانی کن و کپی را بزن.
-        """.trimIndent()
-        slot.status?.text = report
-        slot.status?.visibility = View.VISIBLE
+        // Diagnostics stay in Logcat; never expose SDK errors or loading text to users.
+        slot.status?.visibility = View.GONE
         slot.lastError = reason
+        Log.w(TAG, "[" + slot.name + "] ad request failed at " + stage + ": " + reason + "; retry in " + RETRY_MS + "ms")
+    }
+
+    /** Refresh each azan placement every 30 seconds while its page is open, even off-screen. */
+    private fun scheduleRefresh(slot: Slot) {
+        if (slot.refresh != null || !active || !slot.pageVisible || !slot.loaded) return
+        val r = Runnable {
+            slot.refresh = null
+            if (!active || !slot.pageVisible || !slot.loaded || slot.loading) return@Runnable
+            val ad = slot.adView ?: return@Runnable
+            slot.loading = true
+            try {
+                ad.loadAd()
+            } catch (e: Exception) {
+                slot.loading = false
+                slot.loaded = false
+                ad.visibility = View.GONE
+                notifySlotState(slot, false)
+                showError(slot, "${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}", "رفرش تبلیغ")
+                scheduleRetry(slot)
+            }
+        }
+        slot.refresh = r
+        main.postDelayed(r, REFRESH_MS)
+    }
+
+    private fun cancelRefresh(slot: Slot) {
+        slot.refresh?.let(main::removeCallbacks)
+        slot.refresh = null
     }
 
     private fun scheduleRetry(slot: Slot) {

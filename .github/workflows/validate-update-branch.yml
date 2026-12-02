@@ -1,0 +1,137 @@
+name: Validate update branch and build APKs
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/update-notifier-1.8.5]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check www/js/app.js
+          node --check www/js/content.js
+          node --check www/js/edition-features.js
+          node --check www/js/update-notifier.js
+          node --check www/js/native.js
+      - name: Run prayer-time tests
+        run: npm test
+      - name: Prepare Android project
+        run: |
+          npx cap add android
+          python3 tools/patch_android.py
+          npx cap sync android
+          python3 tools/patch_android.py
+      - name: Set Android version metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          source = path.read_text(encoding="utf-8")
+          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>185", source, count=1)
+          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(["'][^"']*["'])""", r'\g<1>"1.8.5"', source, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not safely set Android versionCode/versionName")
+          path.write_text(source, encoding="utf-8")
+          print("Android versionCode=185, versionName=1.8.5")
+          PY
+      - name: Configure Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew assembleDebug --max-workers=1 --no-parallel; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "Debug build failed after 5 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 90))
+            echo "Gradle debug build attempt $attempt failed; waiting ${delay}s before retry"
+            sleep "$delay"
+          done
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$RELEASE_KEYSTORE_BASE64"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          test -s android/app/release.keystore
+      - name: Configure release signing
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: python3 tools/configure_release_signing.py
+      - name: Build signed release APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          cd android
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew assembleRelease --max-workers=1 --no-parallel; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "Release build failed after 5 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 90))
+            echo "Gradle release build attempt $attempt failed; waiting ${delay}s before retry"
+            sleep "$delay"
+          done
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f android/app/release.keystore
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ofoq-Shari-1.8.5-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ofoq-Shari-1.8.5-release-signed
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - name: Publish direct APK download on GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.8.5-test
+          name: Ofoq Shari 1.8.5 — Experimental APK
+          body: |
+            نسخه آزمایشی افق شرعی ۱.۸.۵
+            فایل APK امضاشده را مستقیماً از بخش Assets دریافت کنید.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: android/app/build/outputs/apk/release/app-release.apk

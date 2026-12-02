@@ -93,7 +93,7 @@
     vibratePre: true,        // vibrate on pre-azan notification
     preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
   };
-  const APP_VERSION = '2.2.6';
+  const APP_VERSION = '1.8.5';
   const METHOD_LABELS = {
     tehran: 'مؤسسه ژئوفیزیک تهران',
     mwl: 'لیگ جهانی مسلمانان',
@@ -228,7 +228,9 @@
   function dates(p) {
     const c = cityNow(p.tz);
     const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
-    const shamsi = fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, c);
+    const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);
+    const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';
+    const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
     // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
     // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
     const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
@@ -241,11 +243,11 @@
       lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
     }
     const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
-    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(c);
+    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }).formatToParts(c);
     const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
     const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
     const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
-    return { shamsi, qamari, greg, shamsiMD, lunarMD };
+    return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(get(sp, 'year')), lunarMD };
   }
 
 
@@ -343,7 +345,7 @@
     const today = {};
     PRAYERS.forEach(([k]) => { today[k] = hm(tms[k].min); });
     if (tms.imsak) today.imsak = hm(tms.imsak.min);
-    const occ = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : [];
+    const occ = ((typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : []).concat(window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(d.shamsiYear, ...d.shamsiMD.split('/')) : []);
     Native.schedule(buildEvents(), {
       path: muezzin().path || '',
       volume: S.volume,
@@ -430,7 +432,7 @@
   const _fP = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fH = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const parts = (f, ms) => { const o = {}; f.formatToParts(new Date(ms)).forEach(x => { if (x.type === 'year' || x.type === 'month' || x.type === 'day') o[x.type] = parseInt(x.value, 10); }); return o; };
-  const occOf = (sp, hp) => (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : [];
+  const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
@@ -469,6 +471,7 @@
       ((monthFirst(today) !== first || sel !== today) ? '<button class="btn alt wide" data-cal-today="1" style="margin-top:10px">برگشت به امروز</button>' : '');
   }
   function refreshCal() { const h = document.getElementById('calHost'); if (h) h.innerHTML = calHtml(); }
+  window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
       '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>';
@@ -479,6 +482,7 @@
     const p = place(), d = dates(p), tms = timesFor(dayStart(p, 0), p), nx = nextPrayer(p), now = Date.now();
     const occ = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : [];
     const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';
+    const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
     let ramadan = '';
     if (S.ramadanMode && tms.imsak && tms.maghrib) {
       let focus = null;
@@ -502,8 +506,8 @@
       const check = AZAN.includes(k) ? '<button class="pray-check' + (done ? ' on' : '') + '" data-pray="' + k + '" aria-label="علامت نماز">' + (done ? '✓' : '○') + '</button>' : '';
       return '<div class="trow' + cls + '"><i>' + ICON[k] + '</i><span>' + SHORT[k] + '</span>' + check + '<b>' + hm(tms[k].min) + '</b></div>';
     });
-    /* بنر تپسل «بین اوقات نماز» — بعد از ردیف سوم (اذان ظهر) درج می‌شود */
-    const rows = rowHtml.slice(0, 3).join('') + adSlotHtml('adSlotHome') + rowHtml.slice(3).join('') +
+    /* تبلیغ صفحه اصلی در بالای فهرست و بلافاصله پس از تاریخ قرار می‌گیرد تا بدون اسکرول دیده شود. */
+    const rows = rowHtml.join('') +
       extra.map(([n, min]) => '<div class="trow dim"><span>' + n + '</span><b>' + hm(min) + '</b></div>').join('');
     const goalHtml = S.dailyGoal !== false ? '<div class="goal-bar"><span>امروز ' + fa(pc) + ' از ۵ نماز</span><div class="goal-track"><div class="goal-fill" style="width:' + (pc*20) + '%"></div></div></div>' : '';
     const q = (id, icn, t, main) => '<button class="qbtn' + (main ? ' main' : '') + '"' + (id === 'namazMode' ? ' id="namazMode"' : ' onclick="go(\'' + id + '\')"') + '><i>' + icn + '</i><span>' + t + '</span></button>';
@@ -514,14 +518,14 @@
         '<button class="ibtn" onclick="go(\'settings\')" aria-label="تنظیمات">' + ic('gear') + '</button>' +
       '</header>' +
       '<div class="date-line"><span>' + esc(d.shamsi) + '</span><span class="sep">·</span><span>' + esc(d.qamari) + '</span></div>' +
-      occHtml + ramadan +
+      adSlotHtml('adSlotHome') + occHtml + weatherHtml + ramadan +
       '<section class="hero2">' +
         '<div><div class="focus-label">اذان بعدی</div><div class="focus-name" id="nxName">' + (nx ? SHORT[nx.key] : '—') + '</div>' +
         (streak ? '<div class="focus-streak">پیوستگی ' + fa(streak) + ' روز</div>' : '') + '</div>' +
         '<div id="cd" class="focus-cd">--:--:--</div>' +
         (S.showProgress !== false ? '<div class="prog-wrap"><div class="prog-bar" id="progBar"></div><div class="prog-lbl" id="progLbl"></div></div>' : '') +
       '</section>' +
-      '<div class="qrow">' + q('namazMode', ic('check'), 'نماز', true) + q('dhikr', ic('moon'), 'ذکر') + q('duas', ic('mic'), 'ادعیه') + q('week', ic('clock'), 'اوقات هفته') + '</div>' +
+      '<div class="quick home-actions"><button class="btn alt mosque-home-btn" onclick="go(&quot;mosques&quot;)">' + ic('pin') + ' مسجد‌یاب و نقشه مسجدها</button><button class="btn alt quran-home-btn" onclick="go(&quot;quran&quot;)">' + ic('book-open') + ' قرآن کریم</button></div><div class="qrow">' + q('namazMode', ic('check'), 'نماز', true) + q('dhikr', ic('moon'), 'ذکر') + q('duas', ic('mic'), 'ادعیه') + q('week', ic('clock'), 'اوقات هفته') + '</div>' +
       goalHtml +
       '<h2>اوقات امروز</h2><section class="tlist">' + rows + '</section>' +
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
@@ -678,7 +682,7 @@
   }
   function renderAbout() {
     app.innerHTML = header('درباره برنامه', 'settings') +
-      '<section class="card"><h3>افق شرعی</h3>' +
+      '<section class="card"><h3>افق شرعی</h3><p class="hint">نسخه ' + APP_VERSION + '</p>' +
       '' +
       '<p>افق شرعی یک برنامه کاملاً فارسی و راست‌چین برای نمایش اوقات شرعی، پخش اذان، قبله‌نما و ابزارهای عبادی است. رابط کاربری بزرگ، ساده و مناسب سالمندان طراحی شده تا همه بتوانند به راحتی از آن استفاده کنند.</p>' +
       '<p>روش پیش‌فرض محاسبه اوقات، <b>مؤسسه ژئوفیزیک دانشگاه تهران</b> است که برای شهرهای ایران دقیق‌ترین نتیجه را می‌دهد. در تنظیمات می‌توانید روش‌های دیگر (MWL، ISNA، مصر، کراچی، ام‌القرى، جعفری و …) را انتخاب کنید.</p>' +
@@ -693,7 +697,7 @@
       '<li>اذکار صبح و شام، دعاهای کوتاه و اسماء الحسنی</li>' +
       '<li>ویجت صفحه اصلی، پشتیبان‌گیری و حالت رمضان</li>' +
       '</ul>' +
-      '<p class="hint">برنامه کاملاً آفلاین کار می‌کند و هیچ داده‌ای به سرور ارسال نمی‌شود. همه تنظیمات و اطلاعات فقط روی گوشی شما ذخیره می‌گردند.</p>' +
+      '<p class="hint">تنظیمات و داده‌های شخصی برنامه روی دستگاه ذخیره می‌شوند. امکانات آنلاین فقط داده‌های ضروری هر درخواست مانند مختصات شهر را برای ارائه سرویس دریافت می‌کنند.</p>' +
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
@@ -867,7 +871,7 @@
 
   function renderBackup() {
     app.innerHTML = header('پشتیبان‌گیری تنظیمات', 'settings') +
-      '<p class="hint">می‌توانید تمام تنظیمات (شهر، اذان‌ها، اصلاحات و …) را در یک فایل ذخیره کنید و بعداً بازیابی کنید. فایل صوتی اذان در این پشتیبان نیست.</p>' +
+      '<p class="hint">تنظیمات، شهر، یادداشت‌ها، آمار نماز و وضعیت مطالعه قرآن در یک فایل نسخه‌بندی‌شده ذخیره می‌شوند. فایل‌های صوتی واردشده و فایل‌های حجیم قرآن در این پشتیبان قرار نمی‌گیرند.</p>' +
       '<section class="form"><button class="btn" id="bkExport">خروجی تنظیمات (دانلود JSON)</button>' +
       '<button class="btn alt" id="bkImport">بازیابی از فایل</button><input type="file" id="bkFile" accept="application/json,.json" style="display:none">' +
       '<div id="bkMsg" class="hint"></div></section>';
@@ -875,17 +879,17 @@
   function renderPrivacy() {
     app.innerHTML = header('حریم خصوصی', 'settings') +
       '<section class="card"><h3>' + ic('shield') + ' سیاست حفظ حریم خصوصی — افق شرعی</h3>' +
-      '<p>تمام اطلاعات شخصی شما — شهر، اذان‌های انتخابی، تنظیمات، فایل صوتی، قضاها و ذکرها — <b>صددرصد محلی (لوکال)</b> و فقط در حافظه داخلی همین دستگاه ذخیره می‌شود. هیچ سرور و حساب کاربری وجود ندارد و این داده‌ها هرگز از گوشی شما خارج نمی‌شوند.</p>' +
-      '<p>چون داده‌های شما هیچ‌وقت به هیچ سروری نمی‌رود، <b>احتمال هک شدن و افشای اطلاعات شخصی عملاً به صفر می‌رسد</b>. تنها راه دسترسی به داده‌های شما، دسترسی فیزیکی به خود گوشی است.</p>' +
-      '<p>موقعیت GPS فقط وقتی خودتان دکمه «موقعیت فعلی» را بزنید خوانده می‌شود و همان لحظه روی دستگاه به نزدیک‌ترین شهر تبدیل می‌شود؛ هرگز ذخیره یا ارسال نمی‌شود.</p>' +
+      '<p>تنظیمات، یادداشت‌ها، شمارنده‌ها و اطلاعات عبادی شما در حافظه داخلی برنامه ذخیره می‌شوند. برای نمایش آب‌وهوا، مختصات شهر انتخاب‌شده و برای جست‌وجوی مسجدهای اطراف، در صورت اجازه شما مختصات GPS یا در غیر این صورت مختصات شهر انتخاب‌شده به سرویس‌های آنلاین مربوط ارسال می‌شود. دریافت متن و صوت قرآن و مناسبت‌های سال نیز به اینترنت نیاز دارد.</p>' +
+      '<p>اطلاعات شخصی مانند یادداشت‌ها و سوابق نماز به‌صورت عادی برای این سرویس‌ها ارسال نمی‌شوند. بااین‌حال، هر سرویس آنلاین فقط برای انجام درخواست خود داده‌های لازم را دریافت می‌کند و امنیت دستگاه نیز به تنظیمات گوشی وابسته است.</p>' +
+      '<p>دسترسی GPS فقط پس از انتخاب قابلیت موقعیت فعلی درخواست می‌شود. برای جست‌وجوی مسجدهای نزدیک، در صورت اجازه شما موقعیت GPS و در غیر این صورت مختصات شهر انتخاب‌شده به سرویس OpenStreetMap ارسال می‌شود.</p>' +
       '<p>اعلان‌ها و سرویس پخش اذان فقط برای عملکرد برنامه لازم هستند و هیچ آمار، آنالیتیکس یا ردیابی از شما جمع‌آوری نمی‌شود.</p>' +
       '<p>فایل‌های صوتی اذان که وارد می‌کنید فقط در حافظه خصوصی برنامه کپی می‌شوند.</p>' +
       '<p>حذف برنامه، پاک شدن کامل و همیشگی تمام داده‌هاست.</p>' +
       '</section>' +
-      '<section class="card"><h3>' + ic('info') + ' تبلیغات تپسل و اینترنت</h3>' +
-      '<p>قابلیت‌های اصلی برنامه (اوقات شرعی، اذان، قبله‌نما، تقویم و ابزارها) مثل قبل <b>کاملاً آفلاین</b> کار می‌کنند؛ بدون اینترنت هیچ چیز از دست نمی‌رود.</p>' +
-      '<p>تنها بخش متصل به اینترنت، <b>بنر تبلیغاتی تپسل در پایین صفحه اذان</b> است. این بنر از شبکه تبلیغاتی تپسل بارگذاری می‌شود و ممکن است شبکه تبلیغاتی از «شناسه تبلیغاتی گوگل» (GAID) برای انتخاب تبلیغ متناسب استفاده کند.</p>' +
-      '<p>برنامه هیچ اطلاعات شخصی، مذهبی یا موقعیتی به تپسل نمی‌فرستد؛ تبلیغ فقط یک تصویر است که از اینترنت می‌آید. اگر اینترنت قطع باشد فقط جای تبلیغ خالی می‌ماند و بقیه برنامه بدون مشکل کار می‌کند.</p>' +
+      '<section class="card"><h3>' + ic('info') + ' خدمات آنلاین و تبلیغات</h3>' +
+      '<p>محاسبه اوقات شرعی، اذان، قبله‌نما و ابزارهای پایه آفلاین هستند. آب‌وهوا، متن و صوت قرآن، مسجد‌یاب، دریافت مناسبت‌های سال و تبلیغات به اینترنت نیاز دارند.</p>' +
+      '<p>تبلیغات از ارائه‌دهنده خدمات تبلیغاتی بارگذاری می‌شوند. این ارائه‌دهنده ممکن است طبق سیاست حریم خصوصی خود از شناسه تبلیغاتی دستگاه برای انتخاب و سنجش تبلیغ استفاده کند.</p>' +
+      '<p>برنامه برای نمایش تبلیغ، سوابق نماز، یادداشت‌ها یا اطلاعات عبادی را عمداً به ارائه‌دهنده تبلیغات ارسال نمی‌کند. اگر اینترنت قطع باشد، امکانات آفلاین همچنان قابل استفاده‌اند و محتوای آنلاین در دسترس نخواهد بود.</p>' +
       '</section>' +
       '<section class="card"><h3>' + ic('info') + ' هشدار مهم — نسخه رسمی</h3>' +
       '<p>حتماً <b>نسخه رسمی افق شرعی را فقط از مایکت</b> نصب کنید. نصب فایل APK از گروه‌ها، کانال‌ها و سایت‌های ناشناس خطرناک است.</p>' +
@@ -967,12 +971,16 @@
         setupLocationRequested = true;
         const doGps = () => {
           if (!navigator.geolocation) return;
+          const gpsMsg = document.getElementById('gpsMsg');
+          const apply = pos => applyGpsPosition(pos.coords.latitude, pos.coords.longitude, gpsMsg);
+          const precise = () => navigator.geolocation.getCurrentPosition(apply, () => {
+            if (gpsMsg) gpsMsg.textContent = 'موقعیت تقریبی دریافت شد؛ در صورت نیاز شهر را دستی تغییر دهید.';
+          }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+          // ابتدا موقعیت سریع/ذخیره‌شده برای تشخیص شهر؛ GPS دقیق فقط در صورت نیاز.
           navigator.geolocation.getCurrentPosition(pos => {
-            applyGpsPosition(pos.coords.latitude, pos.coords.longitude, document.getElementById('gpsMsg'));
-          }, err => {
-            const gpsMsg = document.getElementById('gpsMsg');
-            if (gpsMsg) gpsMsg.textContent = 'موقعیت دریافت نشد؛ شهر را دستی انتخاب کنید یا دوباره GPS را امتحان کنید.';
-          }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+            apply(pos);
+            if (pos.coords.accuracy > 15000) precise();
+          }, precise, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
         };
         try {
           if (Native.askLocation) Native.askLocation().then(result => {
@@ -988,7 +996,8 @@
   function renderTools() {
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
-      ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش']]],
+      ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش'] ]],
+      ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان'], ['widgets', 'grid', 'ابزارک‌ها']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
@@ -1195,10 +1204,11 @@
   }
 function renderFaq() {
     const faqs = [
+      ['چرا بعضی امکانات به اینترنت نیاز دارند؟', 'آب‌وهوا، قرآن آنلاین، صوت قرآن و جست‌وجوی مسجدهای اطراف برای دریافت اطلاعات به اینترنت نیاز دارند. اگر اینترنت در دسترس نباشد، بخش‌های آفلاین برنامه همچنان کار می‌کنند.'],
       ['اذان پخش نمی‌شود؟', '۱) اعلان‌ها را در تنظیمات گوشی مجاز کنید. ۲) محدودیت باتری را برای افق شرعی بردارید. ۳) در شیائومی، هواوی و سامسونگ گزینه «شروع خودکار» یا Auto-start را روشن کنید. ۴) برنامه را Force Stop نکنید. ۵) صدای گوشی را چک کنید و حالت بی‌صدا را خاموش کنید.'],
       ['اوقات شرعی چند دقیقه با تقویم رسمی فرق دارد؟', 'روش محاسبه را در تنظیمات عوض کنید (پیش‌فرض: مؤسسه ژئوفیزیک تهران). از «اصلاح دقیقه» برای هر وقت استفاده کنید. ارتفاع محل، افق و جداول رسمی گاهی ۱ تا ۳ دقیقه اختلاف طبیعی دارند.'],
       ['قبله‌نما دقیق نیست یا می‌لرزد؟', 'گوشی را به شکل عدد ۸ در هوا بچرخانید تا قطب‌نما کالیبره شود. از اجسام فلزی، آهنربا و بلندگو دور شوید. موقعیت دقیق‌تر با GPS به‌دست می‌آید. در تنظیمات می‌توانید آفست دستی وارد کنید.'],
-      ['حریم خصوصی چگونه است؟', 'تمام داده‌ها (شهر، تنظیمات، قضاها، ذکرها) فقط روی گوشی شما ذخیره می‌شوند. هیچ سروری، حساب کاربری یا ارسال داده به اینترنت وجود ندارد؛ پس احتمال هک شدن و افشای اطلاعات عملاً صفر است.'],
+      ['حریم خصوصی چگونه است؟', 'تنظیمات، یادداشت‌ها و سوابق عبادی در دستگاه ذخیره می‌شوند. برای آب‌وهوا و مسجد‌یاب، مختصات شهر به سرویس مربوط ارسال می‌شود؛ امکانات آنلاین نیز به اینترنت نیاز دارند.'],
       ['نسخه رسمی را از کجا نصب کنم؟', 'حتماً نسخه رسمی افق شرعی را فقط از مایکت نصب کنید. نسخه‌های غیررسمی ممکن است دستکاری‌شده یا آلوده به ویروس باشند و تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد.'],
       ['چطور شهر را عوض کنم؟', 'از صفحه اصلی روی نام شهر بزنید یا از تنظیمات > شهر و موقعیت. می‌توانید استان را فیلتر کنید، به علاقه‌مندی‌ها اضافه کنید یا با GPS شهر نزدیک را پیدا کنید.'],
       ['روش محاسبه چیست و کدام را انتخاب کنم؟', 'پیش‌فرض برای ایران «مؤسسه ژئوفیزیک دانشگاه تهران» است. روش‌های دیگر مثل MWL، ISNA، مصر، کراچی، ام‌القرى و جعفری هم موجودند. برای ایران معمولاً همان تهران بهترین است.'],
@@ -1215,14 +1225,15 @@ function renderFaq() {
       ['چطور تم و اندازه فونت را عوض کنم؟', 'از تنظیمات > نمایش و حالت: اندازه فونت، کنتراست بالا، تم‌های رنگی و حالت سالمندپسند در دسترس است.'],
       ['GPS کار نمی‌کند یا شهر اشتباه پیدا می‌کند؟', 'مجوز موقعیت را بدهید. در فضای باز امتحان کنید. اگر GPS دقیق نبود، شهر را دستی از لیست انتخاب کنید.'],
       ['صدا در حالت بی‌صدا یا Do Not Disturb پخش می‌شود؟', 'بسته به تنظیمات اندروید، اعلان‌های اولویت‌دار ممکن است در DND پخش شوند. حجم اذان را در تنظیمات برنامه و گوشی بررسی کنید.'],
-      ['برنامه اینترنت لازم دارد؟', 'محاسبه اوقات، اذان، قبله، تقویم، اذکار و همه قابلیت‌های اصلی کاملاً آفلاین هستند. اینترنت فقط برای بارگذاری بنر تبلیغ تپسل در پایین صفحه اذان لازم است؛ اگر اینترنت نباشد فقط جای تبلیغ خالی می‌ماند و بقیه برنامه بدون مشکل کار می‌کند.']
+      ['برنامه اینترنت لازم دارد؟', 'محاسبه اوقات، اذان، قبله، تقویم و ابزارهای پایه آفلاین هستند. آب‌وهوا، قرآن و صوت آن، مسجد‌یاب و بارگذاری تبلیغات به اینترنت نیاز دارند.']
     ];
     app.innerHTML = header('راهنما و سوالات پرتکرار', 'tools') +
       faqs.map(([q, a]) => '<section class="card"><h3>' + q + '</h3><p class="hint">' + a + '</p></section>').join('');
   }
 
 
-  const R = { home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
+  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
@@ -1232,7 +1243,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
@@ -1244,10 +1255,22 @@ function renderFaq() {
      آن متعلق به محتوای صفحه است و همراه اسکرول همان فهرست حرکت می‌کند. */
   function adSlotHtml(id, count) {
     if (!Native.available()) return '';
-    const slot = '<div class="ad-slot"><span>محل نمایش تبلیغ</span></div>';
-    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' +
-      new Array(count || 1).fill(slot).join('') + '</div>';
+    const total = count || 1;
+    const slots = Array.from({ length: total }, (_, i) => {
+      const name = id === 'adSlotHome' ? 'home' : 'azan' + (i + 1);
+      return '<div class="ad-slot" data-ad-name="' + name + '"></div>';
+    }).join('');
+    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
+  window.OfoqAdsBridge = {
+    setLoaded: function (name, loaded) {
+      const slot = document.querySelector('[data-ad-name="' + String(name).replace(/[^a-z0-9]/gi, '') + '"]');
+      if (!slot) return;
+      slot.classList.toggle('loaded', !!loaded);
+      if (window.requestAnimationFrame) window.requestAnimationFrame(pushAdRects);
+      else setTimeout(pushAdRects, 16);
+    }
+  };
   function syncAds() {
     if (!Native.available()) return;
     Native.adsShow();          // فقط یک‌بار راه‌اندازی می‌کند؛ جای تبلیغ‌ها را کد بومی مدیریت می‌کند
@@ -1614,11 +1637,11 @@ function renderFaq() {
     }
     if (el.id === 'bkExport') {
       try {
-        const data = JSON.stringify(S, null, 2);
+        const data = JSON.stringify({ app: 'ofoq-shari', schema: 1, createdAt: new Date().toISOString(), settings: S, featureState: localStorage.getItem('ofoq_feature_state_v1') || null }, null, 2);
         const blob = new Blob([data], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'azango-settings-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.download = 'ofoq-shari-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click();
         URL.revokeObjectURL(a.href);
         document.getElementById('bkMsg').textContent = 'فایل تنظیمات دانلود شد.';
@@ -1738,11 +1761,16 @@ function renderFaq() {
       reader.onload = () => {
         try {
           const o = JSON.parse(reader.result);
-          if (!o || typeof o !== 'object') throw new Error('فرمت نامعتبر');
-          const m = Object.assign({}, DEF, o, { enabled: Object.assign({}, DEF.enabled, o.enabled || {}), offsets: Object.assign({}, o.offsets || {}) });
+          if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('فرمت نامعتبر');
+          const payload = o.app === 'ofoq-shari' ? o.settings : o;
+          if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('ساختار پشتیبان معتبر نیست');
+          if (o.app === 'ofoq-shari' && o.schema !== 1) throw new Error('نسخه فایل پشتیبان پشتیبانی نمی‌شود');
+          const m = Object.assign({}, DEF, payload, { enabled: Object.assign({}, DEF.enabled, payload.enabled || {}), offsets: Object.assign({}, payload.offsets || {}) });
           if (m.muezzins) m.muezzins = m.muezzins.map(x => (x.id === 'afasy' && !x.path) ? Object.assign({}, x, { name: 'اذان پیش‌فرض' }) : x);
-          S = m; save(); applyUiPrefs();
-          document.getElementById('bkMsg').textContent = 'تنظیمات با موفقیت بازیابی شد.';
+          S = m; save();
+          if (o.app === 'ofoq-shari' && typeof o.featureState === 'string') { try { JSON.parse(o.featureState); localStorage.setItem('ofoq_feature_state_v1', o.featureState); } catch (_) {} }
+          applyUiPrefs();
+          document.getElementById('bkMsg').textContent = 'اطلاعات و تنظیمات با موفقیت بازیابی شد.';
           setTimeout(() => go('settings'), 800);
         } catch (err) {
           document.getElementById('bkMsg').textContent = 'بازیابی ناموفق: ' + (err.message || err);

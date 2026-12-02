@@ -1,0 +1,289 @@
+(function () {
+  'use strict';
+  const API = 'https://api.alquran.cloud/v1';
+  const STORE = 'ofoq_feature_state_v1';
+  const state = (() => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } })();
+  let currentSurah = 1, currentVerses = [], audio = null, audioList = [], audioIndex = 0;
+  const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
+  const card = (x) => '<section class="card feature-card">' + x + '</section>';
+  const head = (title) => '<header class="top"><button class="back" onclick="goBack(\'tools\')">‹ بازگشت</button><h1>' + title + '</h1></header>';
+  const request = async (url, timeout=10000) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+    try { const r = await fetch(url, {signal:ctl.signal, cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+    finally { clearTimeout(timer); }
+  };
+  function weatherText(code) {
+    if(code===0) return 'آسمان صاف';
+    if([1,2,3].includes(code)) return 'کمی تا نیمه‌ابری';
+    if([45,48].includes(code)) return 'مه‌آلود';
+    if([51,53,55,56,57].includes(code)) return 'نم‌نم باران';
+    if([61,63,65,66,67,80,81,82].includes(code)) return 'بارانی';
+    if([71,73,75,77,85,86].includes(code)) return 'برفی';
+    if([95,96,99].includes(code)) return 'رعدوبرق';
+    return 'وضعیت نامشخص';
+  }
+  function weatherCard(city) {
+    const id='ofoq-weather-home';
+    setTimeout(() => loadWeather(city, id), 0);
+    return '<section class="card weather-card" id="'+id+'"><span class="hint">آب‌وهوای '+esc(city.name)+'</span><b>در حال دریافت اطلاعات هواشناسی…</b></section>';
+  }
+  async function loadWeather(city, id) {
+    const el=document.getElementById(id); if(!el) return;
+    if(!city || !Number.isFinite(Number(city.lat)) || !Number.isFinite(Number(city.lng))) { el.innerHTML='<span class="hint">برای نمایش آب‌وهوا، شهر دارای مختصات انتخاب کنید.</span>'; return; }
+    try {
+      const q=new URLSearchParams({latitude:city.lat,longitude:city.lng,current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m',timezone:'auto'});
+      const cache=state.weatherCache;
+      if(cache&&cache.city===city.id&&Date.now()-cache.savedAt<30*60*1000){showWeather(el,city,cache.current);return;}
+      const data=await request('https://api.open-meteo.com/v1/forecast?'+q.toString());
+      if(!el.isConnected) return;
+      const c=data.current;
+      state.weatherCache={city:city.id,savedAt:Date.now(),current:c};save();
+      showWeather(el,city,c);
+    } catch (_) { if(el.isConnected) el.innerHTML='<span class="hint">اطلاعات آب‌وهوا فعلاً در دسترس نیست.</span>'; }
+  }
+  function showWeather(el,city,c){el.innerHTML='<div><span class="hint">'+esc(city.name)+'</span><b class="weather-temp">'+fa(Math.round(c.temperature_2m))+'°</b></div><div><b>'+weatherText(c.weather_code)+'</b><small>حسّی '+fa(Math.round(c.apparent_temperature))+'° · رطوبت '+fa(c.relative_humidity_2m)+'٪ · باد '+fa(Math.round(c.wind_speed_10m))+' کیلومتر/ساعت</small></div>'; }
+  async function renderQuran(app) {
+    app.innerHTML=head('قرآن کریم')+card('<p class="hint">متن عربی و ترجمه فارسی از سرویس آنلاین دریافت می‌شود. آخرین سوره و آیه مطالعه‌شده روی همین دستگاه ذخیره می‌شود.</p><div class="form"><label>جست‌وجو در متن سوره بارگذاری‌شده<input id="quranSearch" placeholder="عبارت عربی یا فارسی"></label><label>انتخاب سوره<select id="quranSurah"><option>در حال دریافت فهرست سوره‌ها…</option></select></label><label>انتخاب قاری<select id="quranReciter"><option value="ar.alafasy">مشاری العفاسی</option><option value="ar.abdurrahmaansudais">عبدالرحمن السدیس</option><option value="ar.husary">محمود خلیل الحصری</option><option value="ar.minshawi">محمد صدیق منشاوی</option><option value="ar.mahermuaiqly">ماهر المعیقلی</option></select></label></div><div id="quranProgress" class="hint"></div><div id="quranVerses"></div><div class="quick"><button class="btn alt" id="quranResume">ادامه مطالعه</button><button class="btn alt" id="quranPlay">پخش صوت سوره</button><button class="btn alt" id="quranDownload">ذخیره آفلاین سوره</button><button class="btn alt" id="quranStop">توقف</button></div><div id="quranMsg" class="hint"></div>');
+    try {
+      const data=await request(API+'/surah');
+      const sel=document.getElementById('quranSurah'); if(!sel) return;
+      sel.innerHTML=data.data.map(x=>'<option value="'+x.number+'">'+fa(x.number)+'. '+esc(x.name)+' — '+esc(x.englishName)+'</option>').join('');
+      sel.value=String(state.surah||1); currentSurah=Number(sel.value); await loadSurah(currentSurah);
+    } catch (_) { const m=document.getElementById('quranMsg'); if(m)m.textContent='دریافت فهرست قرآن ممکن نشد. اتصال اینترنت را بررسی کنید.'; }
+  }
+  async function loadSurah(n) {
+    currentSurah=n;
+    const host=document.getElementById('quranVerses'); if(host) host.innerHTML='<p class="hint">در حال دریافت آیات…</p>';
+    try {
+      const data=await request(API+'/surah/'+n+'/editions/quran-uthmani,fa.makarem',15000);
+      const arabic=data.data[0].ayahs, persian=data.data[1].ayahs;
+      currentVerses=arabic.map((a,i)=>({number:a.numberInSurah,ar:a.text,fa:persian[i]&&persian[i].text||''}));
+      const last=state.surah===n?Number(state.ayah||1):1;
+      renderVerses(last);
+      const sel=document.getElementById('quranSurah'); if(sel)sel.value=String(n);
+    } catch (_) { if(host)host.innerHTML='<p class="hint">متن این سوره دریافت نشد. بعداً دوباره تلاش کنید.</p>'; }
+  }
+  function renderVerses(focus) {
+    const host=document.getElementById('quranVerses'); if(!host)return;
+    const q=(document.getElementById('quranSearch')||{}).value||'';
+    const filtered=currentVerses.filter(v=>!q || (v.ar+' '+v.fa).includes(q));
+    host.innerHTML=filtered.map(v=>'<article class="quran-ayah" id="ayah-'+v.number+'"><button class="quran-save" data-ayah="'+v.number+'">آیه '+fa(v.number)+' · ذخیره موقعیت</button><p class="quran-ar">'+esc(v.ar)+'</p><p class="quran-fa">'+esc(v.fa)+'</p></article>').join('') || '<p class="hint">موردی پیدا نشد.</p>';
+    const msg=document.getElementById('quranProgress'); if(msg)msg.textContent='آخرین موقعیت: سوره '+fa(currentSurah)+'، آیه '+fa(state.ayah||1);
+    if(focus) setTimeout(()=>{const el=document.getElementById('ayah-'+focus);if(el)el.scrollIntoView({block:'start'});},100);
+    if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible){const n=Number(visible.target.dataset.ayah);if(n&& (state.surah!==currentSurah||state.ayah!==n)){state.surah=currentSurah;state.ayah=n;save();const p=document.getElementById('quranProgress');if(p)p.textContent='آخرین موقعیت: سوره '+fa(currentSurah)+'، آیه '+fa(n);}}},{threshold:[0.6]});host.querySelectorAll('.quran-ayah').forEach(el=>{el.dataset.ayah=el.id.split('-')[1];observer.observe(el);});}
+  }
+  let audioDbPromise = null, activeObjectUrls = [];
+  function audioDb() {
+    if(audioDbPromise)return audioDbPromise;
+    audioDbPromise=new Promise((resolve,reject)=>{
+      if(!('indexedDB' in window)){reject(new Error('ذخیره‌سازی آفلاین پشتیبانی نمی‌شود'));return;}
+      const req=indexedDB.open('OfoqQuranAudio',1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('audio'))db.createObjectStore('audio',{keyPath:'id'});};
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('db'));
+    });
+    return audioDbPromise;
+  }
+  async function audioGet(id){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readonly').objectStore('audio').get(id);r.onsuccess=()=>resolve(r.result&&r.result.blob||null);r.onerror=()=>reject(r.error);});}
+  async function audioPut(id,blob){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readwrite').objectStore('audio').put({id,blob});r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+  async function cachedAudioList(surah,edition){const key=surah+'-'+edition;let count=state.audioCache&&state.audioCache[key];if(!count){const d=await request(API+'/surah/'+surah+'/'+edition);count=(d.data.ayahs||[]).length;}const out=[];for(let i=0;i<count;i++){const blob=await audioGet(surah+'-'+edition+'-'+(i+1));if(!blob)return null;out.push(URL.createObjectURL(blob));}return out;}
+  async function downloadSurahAudio(){
+    const m=document.getElementById('quranMsg');const btn=document.getElementById('quranDownload');
+    if(btn)btn.disabled=true;if(m)m.textContent='در حال آماده‌سازی فهرست صوت…';
+    try{
+      const edition=(document.getElementById('quranReciter')||{}).value||'ar.alafasy';
+      const d=await request(API+'/surah/'+currentSurah+'/'+edition,15000), ayahs=d.data.ayahs||[];
+      for(let i=0;i<ayahs.length;i++){
+        const id=currentSurah+'-'+edition+'-'+(i+1);
+        if(await audioGet(id))continue;
+        const response=await fetch(ayahs[i].audio);if(!response.ok)throw new Error('audio');
+        await audioPut(id,await response.blob());
+        if(m)m.textContent='ذخیره آفلاین: '+fa(i+1)+' از '+fa(ayahs.length)+' آیه';
+      }
+      state.audioCache=state.audioCache||{};state.audioCache[currentSurah+'-'+edition]=ayahs.length;save();
+      if(m)m.textContent='صوت کامل این سوره برای پخش آفلاین ذخیره شد.';
+    }catch(_){if(m)m.textContent='ذخیره آفلاین کامل نشد. فضای ذخیره‌سازی و اتصال اینترنت را بررسی کنید.';}
+    finally{if(btn)btn.disabled=false;}
+  }
+    async function playSurah() {
+    try {
+      const edition=(document.getElementById('quranReciter')||{}).value||'ar.alafasy';
+      const cached=await cachedAudioList(currentSurah,edition).catch(()=>null);
+      const offline=!!cached;
+      if(cached) {audioList=cached;activeObjectUrls=cached.slice();}
+      else {const d=await request(API+'/surah/'+currentSurah+'/'+edition);audioList=(d.data.ayahs||[]).map(x=>x.audio).filter(Boolean);}
+      audioIndex=0;
+      if(audio){audio.pause();audio=null;}
+      const playNext=()=>{
+        if(audioIndex>=audioList.length){const m=document.getElementById('quranMsg');if(m)m.textContent='پخش سوره به پایان رسید.';audio=null;activeObjectUrls.forEach(u=>URL.revokeObjectURL(u));activeObjectUrls=[];return;}
+        audio=new Audio(audioList[audioIndex++]);audio.onended=playNext;audio.onerror=playNext;
+        audio.play().catch(()=>{const m=document.getElementById('quranMsg');if(m)m.textContent='پخش صوت شروع نشد؛ اتصال اینترنت را بررسی کنید.';});
+      };
+      playNext();
+      const m=document.getElementById('quranMsg');if(m)m.textContent=offline?'پخش آفلاین سوره آغاز شد.':'پخش کامل سوره آغاز شد؛ برای این قاری اتصال اینترنت لازم است.';
+    } catch (_) { const m=document.getElementById('quranMsg');if(m)m.textContent='پخش صوت در دسترس نیست.'; }
+  }
+  let mosqueMap = null, mosqueLayer = null, mosqueSearchRun = 0;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (window.__ofoqLeafletPromise) return window.__ofoqLeafletPromise;
+    window.__ofoqLeafletPromise = new Promise((resolve,reject) => {
+      if (!document.querySelector('link[data-ofoq-leaflet]')) {
+        const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; css.dataset.ofoqLeaflet='1'; document.head.appendChild(css);
+      }
+      const script=document.createElement('script'); script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.onload=resolve; script.onerror=()=>{window.__ofoqLeafletPromise=null;reject(new Error('Leaflet load failed'));}; document.head.appendChild(script);
+    });
+    return window.__ofoqLeafletPromise;
+  }
+  async function renderMosques(app, city) {
+    app.innerHTML=head('مسجد‌یاب')+card('<p class="hint">موقعیت شما با GPS دریافت می‌شود و نزدیک‌ترین ۲۰ مسجد ثبت‌شده نمایش داده می‌شوند.</p><div id="mosqueMap" class="mosque-map" role="application" aria-label="نقشه مسجدهای نزدیک"></div><div class="quick"><button class="btn" id="mosqueSearch">به‌روزرسانی موقعیت و جست‌وجو</button></div><div id="mosqueResults" class="hint">در حال دریافت موقعیت…</div>');
+    const out=document.getElementById('mosqueResults'), mapEl=document.getElementById('mosqueMap');
+    if(!out||!mapEl)return;
+    const getPosition=()=>new Promise(resolve=>{
+      if(!navigator.geolocation){resolve(null);return;}
+      navigator.geolocation.getCurrentPosition(
+        p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,source:'gps'}),
+        ()=>resolve(null),
+        {enableHighAccuracy:true,timeout:3500,maximumAge:120000}
+      );
+    });
+    const cityPoint={lat:Number(city.lat),lon:Number(city.lng),source:'city'};
+    const runSearch=async()=>{
+      const run=++mosqueSearchRun;
+      out.textContent='در حال تعیین موقعیت…';
+      try{
+        const [gps]=await Promise.all([getPosition(),loadLeaflet()]);
+        if(run!==mosqueSearchRun||!mapEl.isConnected)return;
+        const point=gps||cityPoint,lat=point.lat,lon=point.lon;
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را انتخاب کنید.';return;}
+        if(mosqueMap){mosqueMap.remove();mosqueMap=null;}
+        mosqueMap=L.map(mapEl,{zoomControl:true}).setView([lat,lon],14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqueMap);
+        mosqueLayer=L.layerGroup().addTo(mosqueMap);
+        const mosqueIcon=L.divIcon({className:'mosque-marker',html:'<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid white;border-radius:50%;background:#087f5b;color:white;box-shadow:0 2px 7px #0006;font-size:21px">🕌</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]});
+        const showItems=(items)=>{
+          mosqueLayer.clearLayers();
+          L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
+          items.forEach(x=>L.marker([x.lat,x.lon],{icon:mosqueIcon}).addTo(mosqueLayer).bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.address||'نشانی ثبت نشده')+'<br>فاصله تقریبی: '+fa(x.distance)+' کیلومتر'));
+          const bounds=mosqueLayer.getBounds();if(bounds.isValid())mosqueMap.fitBounds(bounds.pad(0.15),{maxZoom:15});
+        };
+        L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
+        const cacheKey='ofoq_mosques_v2_'+lat.toFixed(2)+'_'+lon.toFixed(2);
+        let cached=null;
+        try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(_){}
+        if(cached&&Array.isArray(cached.items)&&Date.now()-cached.savedAt<6*60*60*1000){
+          showItems(cached.items);
+          out.textContent=fa(cached.items.length)+' مسجد از حافظه ذخیره‌شده نمایش داده شد؛ در حال بررسی به‌روزرسانی…';
+        }else out.textContent='در حال جست‌وجوی مسجدهای نزدیک…';
+        const query='[out:json][timeout:6];(nwr["amenity"="mosque"](around:10000,'+lat+','+lon+');nwr["amenity"="place_of_worship"]["religion"="muslim"](around:10000,'+lat+','+lon+'););out center tags;';
+        const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+        const data=await Promise.any(endpoints.map(async endpoint=>{
+          const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),7000);
+          try{
+            const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query),signal:ctl.signal});
+            if(!res.ok)throw new Error('HTTP '+res.status);
+            return await res.json();
+          }finally{clearTimeout(timer);}
+        }));
+        if(run!==mosqueSearchRun||!mapEl.isConnected)return;
+        const items=(data.elements||[])
+          .filter(x=>x.tags&&(x.tags.religion==='muslim'||x.tags.amenity==='mosque'||x.tags.building==='mosque'))
+          .map(x=>({name:x.tags.name||'مسجد',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,address:[x.tags['addr:street'],x.tags['addr:city']].filter(Boolean).join('،')}))
+          .filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)))
+          .map(x=>{const rad=Math.PI/180,dl=(Number(x.lat)-lat)*rad,dg=(Number(x.lon)-lon)*rad,a=Math.sin(dl/2)**2+Math.cos(lat*rad)*Math.cos(Number(x.lat)*rad)*Math.sin(dg/2)**2;x.distance=Math.round(6371*2*Math.asin(Math.sqrt(a))*10)/10;return x;})
+          .sort((a,b)=>a.distance-b.distance);
+        const nearest=items.slice(0,20);
+        if(!nearest.length){if(!cached)out.textContent='در شعاع ۱۰ کیلومتری مسجد ثبت‌شده‌ای پیدا نشد؛ اطلاعات OpenStreetMap ممکن است کامل نباشد.';return;}
+        showItems(nearest);
+        try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:nearest}));}catch(_){}
+        out.textContent=fa(nearest.length)+' مسجد نزدیک نمایش داده شد. '+(point.source==='gps'?'موقعیت با GPS تعیین شد.':'از مختصات شهر انتخاب‌شده استفاده شد.');
+      }catch(_){
+        if(run!==mosqueSearchRun)return;
+        out.textContent='پاسخ سرویس نقشه دریافت نشد. '+(cached?'نتایج ذخیره‌شده همچنان روی نقشه هستند.':'لطفاً چند لحظه بعد دوباره تلاش کنید.');
+      }
+      setTimeout(()=>{if(mosqueMap&&mapEl.isConnected)mosqueMap.invalidateSize();},150);
+    };
+    document.getElementById('mosqueSearch').onclick=runSearch;
+    runSearch();
+  }
+  function renderRamadan(app, ctx) {
+    const now=new Date(), p=ctx.city;
+    app.innerHTML=head('حالت ماه رمضان')+card('<p class="hint">برنامه روزانه رمضان بر اساس زمان‌های شرعی شهر انتخاب‌شده.</p><div class="ramadan-grid"><div><small>سحر / امساک</small><b id="ramImsak">—</b></div><div><small>افطار</small><b id="ramIftar">—</b></div></div><div class="ramadan-status" id="ramStatus"></div><button class="btn" id="ramFastToggle">ثبت روزه امروز</button><div class="hint" id="ramFastInfo"></div><h3>برنامه پیشنهادی روزانه</h3><ul class="ramadan-plan"><li>سحر و نیت روزه</li><li>قرائت قرآن و ذکر روزانه</li><li>نمازهای واجب در وقت خود</li><li>استراحت و رسیدگی به امور روزانه</li><li>آمادگی برای افطار و دعای پیش از آن</li></ul>');
+    const times=ctx.times;
+    if(times){document.getElementById('ramImsak').textContent=times.imsak||'—';document.getElementById('ramIftar').textContent=times.maghrib||'—';}
+    const hijriFmt=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{timeZone:'UTC',month:'numeric',day:'numeric'});
+    const hp=hijriFmt.formatToParts(now),currentMonth=Number((hp.find(x=>x.type==='month')||{}).value);
+    let remain=0,label='تا آغاز ماه رمضان';
+    if(currentMonth===9){label='تا پایان ماه رمضان';for(let n=1;n<31;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));if(Number((parts.find(x=>x.type==='month')||{}).value)!==9){remain=n;break;}}}
+    else{for(let n=0;n<370;n++){const parts=hijriFmt.formatToParts(new Date(now.getTime()+n*86400000));const mo=Number((parts.find(x=>x.type==='month')||{}).value);const dy=Number((parts.find(x=>x.type==='day')||{}).value);if(mo===9&&dy===1){remain=n;break;}}}
+    const countdown=document.createElement('p');countdown.className='hint';countdown.textContent=(remain===0&&currentMonth===9?'امروز آخرین روز ماه رمضان است.':label+': '+fa(remain)+' روز');document.getElementById('ramStatus').appendChild(countdown);
+    const day=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+    const key=day;
+    const update=()=>{const on=!!(state.fastDays&&state.fastDays[key]);document.getElementById('ramFastToggle').textContent=on?'روزه امروز ثبت شده':'ثبت روزه امروز';document.getElementById('ramFastInfo').textContent=on?'وضعیت روزه امروز در همین دستگاه ذخیره شده است.':'ثبت وضعیت اختیاری است.';};
+    document.getElementById('ramFastToggle').onclick=()=>{state.fastDays=state.fastDays||{};if(state.fastDays[key])delete state.fastDays[key];else state.fastDays[key]=true;save();update();};update();
+    document.getElementById('ramStatus').insertAdjacentText('afterbegin','شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR')+' · ');
+  }
+  const calendarYears = {}, calendarLoading = {};
+  async function loadCalendarYear(year) {
+    if(calendarYears[year]) return calendarYears[year];
+    if(calendarLoading[year]) return calendarLoading[year];
+    calendarLoading[year] = true;
+    const base='https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/'+year+'/';
+    try {
+      const [ev,hol]=await Promise.all([request(base+'events.json'),request(base+'holidays.json')]);
+      const all=[...(ev.items||[]),...(hol.items||[])];
+      const map={};
+      all.forEach(x=>{
+                        const m=String(x.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if(!m)return;
+        const key=Number(m[2])+'/'+Number(m[3]);
+        (map[key]||(map[key]=[])).push({text:x.title&&x.title.fa||'مناسبت',holiday:!!x.isHoliday,type:(x.categories||[]).join('، ')});
+      });
+      calendarYears[year]=map;
+      calendarLoading[year] = false;
+      if(typeof window.refreshCalendarEvents==='function')window.refreshCalendarEvents();
+      return map;
+    } catch (_) { calendarLoading[year] = false; return {}; }
+  }
+  function getCalendarEvents(year,month,day) {
+    const y=Number(year),key=Number(month)+'/'+Number(day);
+    if(!calendarYears[y]) { loadCalendarYear(y); return []; }
+    return calendarYears[y][key]||[];
+  }
+  try {
+    const y=Number(new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric'}).format(new Date()));
+    loadCalendarYear(y);
+  } catch (_) {}
+  function renderWidgets(app) {
+    const rows=[
+      ['اذان بعدی','نمایش اذان بعدی و زمان باقی‌مانده'],
+      ['اوقات کامل امروز','نمایش همه اوقات شرعی روز'],
+      ['ابزارک جمع‌وجور','نمایش فشرده اذان بعدی'],
+      ['شمارش معکوس پیشرفته','نمایش زمان باقی‌مانده و نوار پیشرفت'],
+      ['شبکه اوقات شرعی','نمایش اوقات در قالب جدول'],
+      ['تاریخ قمری و شمسی','نمایش تاریخ و مناسبت‌ها'],
+      ['تقویم عریض','نمایش تاریخ و مناسبت‌ها در اندازه بزرگ‌تر']
+    ];
+    app.innerHTML=head('ابزارک‌های افق شرعی')+card('<p class="hint">هفت طرح ابزارک اندرویدی در برنامه وجود دارد. برای افزودن، روی فضای خالی صفحه اصلی گوشی چند لحظه نگه دارید، بخش ابزارک‌ها را باز کنید و «افق شرعی» را انتخاب کنید. اندازه بعضی ابزارک‌ها را می‌توانید از لانچر تغییر دهید.</p>'+rows.map((x,i)=>'<div class="mosque-item"><b>'+fa(i+1)+'. '+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'<p class="hint">ابزارک‌ها پس از بازشدن برنامه و به‌روزرسانی اوقات، اطلاعات تازه را دریافت می‌کنند.</p>');
+  }
+  function render(page, app, ctx) {
+    if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از سرویس هواشناسی دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';}
+    if(page==='quran')renderQuran(app);
+    if(page==='mosques')renderMosques(app,ctx.city);
+    if(page==='ramadan')renderRamadan(app,{city:ctx.city,times:ctx.times});
+    if(page==='widgets')renderWidgets(app);
+  }
+  document.addEventListener('change',e=>{if(e.target.id==='quranSurah')loadSurah(Number(e.target.value));});
+  document.addEventListener('input',e=>{if(e.target.id==='quranSearch')renderVerses(state.ayah||1);});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ayah){state.surah=currentSurah;state.ayah=Number(b.dataset.ayah);save();const m=document.getElementById('quranProgress');if(m)m.textContent='موقعیت ذخیره شد: سوره '+fa(state.surah)+'، آیه '+fa(state.ayah);}
+    if(b.id==='quranResume'){const sel=document.getElementById('quranSurah');if(sel){sel.value=String(state.surah||1);loadSurah(Number(sel.value)).then(()=>renderVerses(state.ayah||1));}}
+    if(b.id==='quranPlay')playSurah();
+    if(b.id==='quranDownload')downloadSurahAudio();
+    if(b.id==='quranStop'&&audio){audio.pause();audio=null;audioList=[];audioIndex=0;activeObjectUrls.forEach(u=>URL.revokeObjectURL(u));activeObjectUrls=[];}
+  });
+  window.OfoqFeatures={weatherCard,render,getCalendarEvents,loadCalendarYear};
+})();
