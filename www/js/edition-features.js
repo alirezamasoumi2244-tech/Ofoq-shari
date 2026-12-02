@@ -87,7 +87,7 @@
   }
   async function audioGet(id){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readonly').objectStore('audio').get(id);r.onsuccess=()=>resolve(r.result&&r.result.blob||null);r.onerror=()=>reject(r.error);});}
   async function audioPut(id,blob){const db=await audioDb();return new Promise((resolve,reject)=>{const r=db.transaction('audio','readwrite').objectStore('audio').put({id,blob});r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
-  async function cachedAudioList(surah,edition){const d=await request(API+'/surah/'+surah+'/'+edition);const out=[];for(let i=0;i<d.data.ayahs.length;i++){const blob=await audioGet(surah+'-'+edition+'-'+(i+1));if(!blob)return null;out.push(URL.createObjectURL(blob));}return out;}
+  async function cachedAudioList(surah,edition){const key=surah+'-'+edition;let count=state.audioCache&&state.audioCache[key];if(!count){const d=await request(API+'/surah/'+surah+'/'+edition);count=(d.data.ayahs||[]).length;}const out=[];for(let i=0;i<count;i++){const blob=await audioGet(surah+'-'+edition+'-'+(i+1));if(!blob)return null;out.push(URL.createObjectURL(blob));}return out;}
   async function downloadSurahAudio(){
     const m=document.getElementById('quranMsg');const btn=document.getElementById('quranDownload');
     if(btn)btn.disabled=true;if(m)m.textContent='در حال آماده‌سازی فهرست صوت…';
@@ -101,7 +101,7 @@
         await audioPut(id,await response.blob());
         if(m)m.textContent='ذخیره آفلاین: '+fa(i+1)+' از '+fa(ayahs.length)+' آیه';
       }
-      if(m)m.textContent='صوت کامل این سوره برای پخش آفلاین ذخیره شد.';
+      state.audioCache=state.audioCache||{};state.audioCache[currentSurah+'-'+edition]=ayahs.length;save();\n      if(m)m.textContent='صوت کامل این سوره برای پخش آفلاین ذخیره شد.';
     }catch(_){if(m)m.textContent='ذخیره آفلاین کامل نشد. فضای ذخیره‌سازی و اتصال اینترنت را بررسی کنید.';}
     finally{if(btn)btn.disabled=false;}
   }
@@ -109,12 +109,12 @@
     try {
       const edition=(document.getElementById('quranReciter')||{}).value||'ar.alafasy';
       const cached=await cachedAudioList(currentSurah,edition).catch(()=>null);
-      if(cached) audioList=cached;
+      if(cached) {audioList=cached;activeObjectUrls=cached.slice();}
       else {const d=await request(API+'/surah/'+currentSurah+'/'+edition);audioList=(d.data.ayahs||[]).map(x=>x.audio).filter(Boolean);}
       audioIndex=0;
       if(audio){audio.pause();audio=null;}
       const playNext=()=>{
-        if(audioIndex>=audioList.length){const m=document.getElementById('quranMsg');if(m)m.textContent='پخش سوره به پایان رسید.';audio=null;return;}
+        if(audioIndex>=audioList.length){const m=document.getElementById('quranMsg');if(m)m.textContent='پخش سوره به پایان رسید.';audio=null;activeObjectUrls.forEach(u=>URL.revokeObjectURL(u));activeObjectUrls=[];return;}
         audio=new Audio(audioList[audioIndex++]);audio.onended=playNext;audio.onerror=playNext;
         audio.play().catch(()=>{const m=document.getElementById('quranMsg');if(m)m.textContent='پخش صوت شروع نشد؛ اتصال اینترنت را بررسی کنید.';});
       };
@@ -197,8 +197,9 @@
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.ayah){state.surah=currentSurah;state.ayah=Number(b.dataset.ayah);save();const m=document.getElementById('quranProgress');if(m)m.textContent='موقعیت ذخیره شد: سوره '+fa(state.surah)+'، آیه '+fa(state.ayah);}
     if(b.id==='quranResume'){const sel=document.getElementById('quranSurah');if(sel){sel.value=String(state.surah||1);loadSurah(Number(sel.value)).then(()=>renderVerses(state.ayah||1));}}
-    if(b.id==='quranPlay')playSurah();\n    if(b.id==='quranDownload')downloadSurahAudio();
-    if(b.id==='quranStop'&&audio){audio.pause();audio=null;audioList=[];audioIndex=0;}
+    if(b.id==='quranPlay')playSurah();
+    if(b.id==='quranDownload')downloadSurahAudio();
+    if(b.id==='quranStop'&&audio){audio.pause();audio=null;audioList=[];audioIndex=0;activeObjectUrls.forEach(u=>URL.revokeObjectURL(u));activeObjectUrls=[];}
   });
   window.OfoqFeatures={weatherCard,render,getCalendarEvents,loadCalendarYear};
 })();
