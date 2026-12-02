@@ -506,8 +506,8 @@
       const check = AZAN.includes(k) ? '<button class="pray-check' + (done ? ' on' : '') + '" data-pray="' + k + '" aria-label="علامت نماز">' + (done ? '✓' : '○') + '</button>' : '';
       return '<div class="trow' + cls + '"><i>' + ICON[k] + '</i><span>' + SHORT[k] + '</span>' + check + '<b>' + hm(tms[k].min) + '</b></div>';
     });
-    /* بنر تپسل «بین اوقات نماز» — بعد از ردیف سوم (اذان ظهر) درج می‌شود */
-    const rows = rowHtml.slice(0, 3).join('') + adSlotHtml('adSlotHome') + rowHtml.slice(3).join('') +
+    /* تبلیغ صفحه اصلی در بالای فهرست و بلافاصله پس از تاریخ قرار می‌گیرد تا بدون اسکرول دیده شود. */
+    const rows = rowHtml.join('') +
       extra.map(([n, min]) => '<div class="trow dim"><span>' + n + '</span><b>' + hm(min) + '</b></div>').join('');
     const goalHtml = S.dailyGoal !== false ? '<div class="goal-bar"><span>امروز ' + fa(pc) + ' از ۵ نماز</span><div class="goal-track"><div class="goal-fill" style="width:' + (pc*20) + '%"></div></div></div>' : '';
     const q = (id, icn, t, main) => '<button class="qbtn' + (main ? ' main' : '') + '"' + (id === 'namazMode' ? ' id="namazMode"' : ' onclick="go(\'' + id + '\')"') + '><i>' + icn + '</i><span>' + t + '</span></button>';
@@ -518,7 +518,7 @@
         '<button class="ibtn" onclick="go(\'settings\')" aria-label="تنظیمات">' + ic('gear') + '</button>' +
       '</header>' +
       '<div class="date-line"><span>' + esc(d.shamsi) + '</span><span class="sep">·</span><span>' + esc(d.qamari) + '</span></div>' +
-      occHtml + weatherHtml + ramadan +
+      adSlotHtml('adSlotHome') + occHtml + weatherHtml + ramadan +
       '<section class="hero2">' +
         '<div><div class="focus-label">اذان بعدی</div><div class="focus-name" id="nxName">' + (nx ? SHORT[nx.key] : '—') + '</div>' +
         (streak ? '<div class="focus-streak">پیوستگی ' + fa(streak) + ' روز</div>' : '') + '</div>' +
