@@ -117,7 +117,7 @@ object AzanAds {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         Gravity.CENTER
                     )
-                    text = "در حال دریافت تبلیغ…"
+                    text = ""
                     textSize = 10f
                     maxLines = 8
                     setTextIsSelectable(true)
@@ -264,8 +264,8 @@ object AzanAds {
         slot.retry?.let(main::removeCallbacks); slot.retry=null
         val ad=slot.adView ?: return
         slot.loading=true
-        slot.status?.text="در حال دریافت تبلیغ…"
-        slot.status?.visibility=View.VISIBLE
+        // Keep the ad area visually silent while the SDK request is pending.
+        slot.status?.visibility=View.GONE
         try { ad.loadAd() }
         catch (e: Exception) {
             slot.loading=false
@@ -275,22 +275,10 @@ object AzanAds {
     }
 
     private fun showError(slot: Slot, reason: String, stage: String) {
-        val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
-            .format(java.util.Date())
-        val report = """
-            خطای دریافت تبلیغ
-            جایگاه: ${slot.name}
-            مرحله: $stage
-            خطا: $reason
-            شناسه جایگاه: ${slot.placementId}
-            وضعیت SDK: $sdkState
-            زمان: $time
-
-            برای ارسال گزارش، متن را لمس طولانی کن و کپی را بزن.
-        """.trimIndent()
-        slot.status?.text = report
-        slot.status?.visibility = View.VISIBLE
+        // Diagnostics stay in Logcat; never expose SDK errors or loading text to users.
+        slot.status?.visibility = View.GONE
         slot.lastError = reason
+        Log.w(TAG, "[" + slot.name + "] ad request failed at " + stage + ": " + reason + "; retry in " + RETRY_MS + "ms")
     }
 
     private fun scheduleRetry(slot: Slot) {
