@@ -218,7 +218,8 @@ object AzanAds {
             }
             refreshHomeOnNextLayout = false
             homeSlot.visible = true
-            if (!homeSlot.loaded && !homeSlot.loading) load(homeSlot)
+            if (homeSlot.loaded) notifySlotState(homeSlot, true)
+            else if (!homeSlot.loading) load(homeSlot)
         } else {
             homeSlot.visible = false
         }
@@ -226,7 +227,8 @@ object AzanAds {
         if (azanActive) {
             azanSlots.forEach { slot ->
                 slot.visible = true
-                if (!slot.loaded && !slot.loading) load(slot)
+                if (slot.loaded) notifySlotState(slot, true)
+                else if (!slot.loading) load(slot)
             }
         } else {
             azanSlots.forEach { slot -> slot.visible = false; slot.wrap?.visibility = View.GONE }
@@ -307,6 +309,7 @@ object AzanAds {
         try { ad.loadAd() }
         catch (e: Exception) {
             slot.loading=false
+            notifySlotState(slot, false)
             showError(slot, "${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}", "فراخوانی loadAd")
             scheduleRetry(slot)
         }
