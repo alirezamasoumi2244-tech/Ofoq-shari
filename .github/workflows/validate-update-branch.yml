@@ -7,6 +7,9 @@ on:
     branches: [feature/update-notifier-1.8.5]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   validate:
     runs-on: ubuntu-24.04
@@ -118,3 +121,17 @@ jobs:
           name: Ofoq-Shari-1.8.5-release-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: Publish direct APK download on GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.8.5-test
+          name: Ofoq Shari 1.8.5 — Experimental APK
+          body: |
+            نسخه آزمایشی افق شرعی ۱.۸.۵
+            فایل APK امضاشده را مستقیماً از بخش Assets دریافت کنید.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: android/app/build/outputs/apk/release/app-release.apk
