@@ -56,6 +56,7 @@ object AzanAds {
     private var attached = false
     private var bridgeAttached = false
     private var active = false
+    private var refreshHomeOnNextLayout = false
     @Volatile private var sdkState = "وضعیت SDK هنوز ثبت نشده"
 
     fun setSdkState(value: String) { sdkState = value }
@@ -72,6 +73,7 @@ object AzanAds {
         webView = wv ?: findWebView(act)
         ensureViews(act)
         active = true
+        refreshHomeOnNextLayout = true
         readRectsViaJs()
     }
 
@@ -195,7 +197,7 @@ object AzanAds {
                 azan = value.optJSONArray("azan")
             }
         } catch (e: Exception) { Log.w(TAG, "rect parse failed: ${e.message}") }
-        place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        if (home != null && refreshHomeOnNextLayout) {\n            if (homeSlot.loaded) {\n                homeSlot.loaded = false\n                homeSlot.adView?.visibility = View.GONE\n            }\n            refreshHomeOnNextLayout = false\n        }\n        place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
         }
