@@ -93,7 +93,7 @@
     vibratePre: true,        // vibrate on pre-azan notification
     preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
   };
-  const APP_VERSION = '2.2.6';
+  const APP_VERSION = '1.8.5';
   const METHOD_LABELS = {
     tehran: 'مؤسسه ژئوفیزیک تهران',
     mwl: 'لیگ جهانی مسلمانان',
@@ -867,7 +867,7 @@
 
   function renderBackup() {
     app.innerHTML = header('پشتیبان‌گیری تنظیمات', 'settings') +
-      '<p class="hint">می‌توانید تمام تنظیمات (شهر، اذان‌ها، اصلاحات و …) را در یک فایل ذخیره کنید و بعداً بازیابی کنید. فایل صوتی اذان در این پشتیبان نیست.</p>' +
+      '<p class="hint">تنظیمات، شهر، یادداشت‌ها، آمار نماز و وضعیت مطالعه قرآن در یک فایل نسخه‌بندی‌شده ذخیره می‌شوند. فایل‌های صوتی واردشده و فایل‌های حجیم قرآن در این پشتیبان قرار نمی‌گیرند.</p>' +
       '<section class="form"><button class="btn" id="bkExport">خروجی تنظیمات (دانلود JSON)</button>' +
       '<button class="btn alt" id="bkImport">بازیابی از فایل</button><input type="file" id="bkFile" accept="application/json,.json" style="display:none">' +
       '<div id="bkMsg" class="hint"></div></section>';
@@ -1614,11 +1614,11 @@ function renderFaq() {
     }
     if (el.id === 'bkExport') {
       try {
-        const data = JSON.stringify(S, null, 2);
+        const data = JSON.stringify({ app: 'ofoq-shari', schema: 1, createdAt: new Date().toISOString(), settings: S, featureState: localStorage.getItem('ofoq_feature_state_v1') || null }, null, 2);
         const blob = new Blob([data], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'azango-settings-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.download = 'ofoq-shari-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click();
         URL.revokeObjectURL(a.href);
         document.getElementById('bkMsg').textContent = 'فایل تنظیمات دانلود شد.';
