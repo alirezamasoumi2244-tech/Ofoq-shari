@@ -121,9 +121,11 @@
     document.getElementById('ramFastToggle').onclick=()=>{if(localStorage.getItem(key)==='1')localStorage.removeItem(key);else localStorage.setItem(key,'1');update();};update();
     document.getElementById('ramStatus').textContent='شهر: '+p.name+' · تاریخ: '+now.toLocaleDateString('fa-IR');
   }
-  const calendarYears = {};
+  const calendarYears = {}, calendarLoading = {};
   async function loadCalendarYear(year) {
     if(calendarYears[year]) return calendarYears[year];
+    if(calendarLoading[year]) return calendarLoading[year];
+    calendarLoading[year] = true;
     const base='https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/'+year+'/';
     try {
       const [ev,hol]=await Promise.all([request(base+'events.json'),request(base+'holidays.json')]);
@@ -136,9 +138,10 @@
         (map[key]||(map[key]=[])).push({text:x.title&&x.title.fa||'مناسبت',holiday:!!x.isHoliday,type:(x.categories||[]).join('، ')});
       });
       calendarYears[year]=map;
+      calendarLoading[year] = false;
       if(typeof window.refreshCalendarEvents==='function')window.refreshCalendarEvents();
       return map;
-    } catch (_) { calendarYears[year]={}; return calendarYears[year]; }
+    } catch (_) { calendarYears[year]={}; calendarLoading[year] = false; return calendarYears[year]; }
   }
   function getCalendarEvents(year,month,day) {
     const y=Number(year),key=Number(month)+'/'+Number(day);
