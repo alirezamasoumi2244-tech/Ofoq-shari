@@ -3,7 +3,7 @@
   const API = 'https://api.alquran.cloud/v1';
   const STORE = 'ofoq_feature_state_v1';
   const state = (() => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } })();
-  let currentSurah = 1, currentVerses = [], audio = null, weatherTimer = null;
+  let currentSurah = 1, currentVerses = [], audio = null, audioList = [], audioIndex = 0;
   const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
@@ -37,10 +37,10 @@
       const data=await request('https://api.open-meteo.com/v1/forecast?'+q.toString());
       if(!el.isConnected) return;
       const c=data.current;
-      el.innerHTML='<div><span class="hint">'+esc(city.name)+'</span><b class="weather-temp">'+fa(Math.round(c.temperature_2m))+'°</b></div><div><b>'+weatherText(c.weather_code)+'</b><small>حسّی '+fa(Math.round(c.apparent_temperature))+'° · رطوبت '+fa(c.relative_humidity_2m)+'٪ · باد '+fa(Math.round(c.wind_speed_10m))+' کیلومتر/ساعت</small></div>';
+      showWeather(el,city,c);
     } catch (_) { if(el.isConnected) el.innerHTML='<span class="hint">اطلاعات آب‌وهوا فعلاً در دسترس نیست.</span>'; }
   }
-  async function renderQuran(app) {
+  function showWeather(el,city,c){el.innerHTML='<div><span class="hint">'+esc(city.name)+'</span><b class="weather-temp">'+fa(Math.round(c.temperature_2m))+'°</b></div><div><b>'+weatherText(c.weather_code)+'</b><small>حسّی '+fa(Math.round(c.apparent_temperature))+'° · رطوبت '+fa(c.relative_humidity_2m)+'٪ · باد '+fa(Math.round(c.wind_speed_10m))+' کیلومتر/ساعت</small></div>'; }\n  async function renderQuran(app) {
     app.innerHTML=head('قرآن کریم')+card('<p class="hint">متن عربی و ترجمه فارسی از سرویس آنلاین دریافت می‌شود. آخرین سوره و آیه مطالعه‌شده روی همین دستگاه ذخیره می‌شود.</p><div class="form"><label>جست‌وجو در متن سوره بارگذاری‌شده<input id="quranSearch" placeholder="عبارت عربی یا فارسی"></label><label>انتخاب سوره<select id="quranSurah"><option>در حال دریافت فهرست سوره‌ها…</option></select></label><label>انتخاب قاری<select id="quranReciter"><option value="ar.alafasy">مشاری العفاسی</option><option value="ar.abdurrahmaansudais">عبدالرحمن السدیس</option><option value="ar.husary">محمود خلیل الحصری</option><option value="ar.minshawi">محمد صدیق منشاوی</option><option value="ar.mahermuaiqly">ماهر المعیقلی</option></select></label></div><div id="quranProgress" class="hint"></div><div id="quranVerses"></div><div class="quick"><button class="btn alt" id="quranResume">ادامه مطالعه</button><button class="btn alt" id="quranPlay">پخش صوت سوره</button><button class="btn alt" id="quranStop">توقف</button></div><div id="quranMsg" class="hint"></div>');
     try {
       const data=await request(API+'/surah');
@@ -67,7 +67,7 @@
     const filtered=currentVerses.filter(v=>!q || (v.ar+' '+v.fa).includes(q));
     host.innerHTML=filtered.map(v=>'<article class="quran-ayah" id="ayah-'+v.number+'"><button class="quran-save" data-ayah="'+v.number+'">آیه '+fa(v.number)+' · ذخیره موقعیت</button><p class="quran-ar">'+esc(v.ar)+'</p><p class="quran-fa">'+esc(v.fa)+'</p></article>').join('') || '<p class="hint">موردی پیدا نشد.</p>';
     const msg=document.getElementById('quranProgress'); if(msg)msg.textContent='آخرین موقعیت: سوره '+fa(currentSurah)+'، آیه '+fa(state.ayah||1);
-    if(focus) setTimeout(()=>{const el=document.getElementById('ayah-'+focus);if(el)el.scrollIntoView({block:'start'});},100);
+    if(focus) setTimeout(()=>{const el=document.getElementById('ayah-'+focus);if(el)el.scrollIntoView({block:'start'});},100);\n    if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible){const n=Number(visible.target.dataset.ayah);if(n&& (state.surah!==currentSurah||state.ayah!==n)){state.surah=currentSurah;state.ayah=n;save();const p=document.getElementById('quranProgress');if(p)p.textContent='آخرین موقعیت: سوره '+fa(currentSurah)+'، آیه '+fa(n);}}},{threshold:[0.6]});host.querySelectorAll('.quran-ayah').forEach(el=>{el.dataset.ayah=el.id.split('-')[1];observer.observe(el);});}
   }
   async function playSurah() {
     try {
@@ -120,7 +120,7 @@
     if(b.dataset.ayah){state.surah=currentSurah;state.ayah=Number(b.dataset.ayah);save();const m=document.getElementById('quranProgress');if(m)m.textContent='موقعیت ذخیره شد: سوره '+fa(state.surah)+'، آیه '+fa(state.ayah);}
     if(b.id==='quranResume'){const sel=document.getElementById('quranSurah');if(sel){sel.value=String(state.surah||1);loadSurah(Number(sel.value)).then(()=>renderVerses(state.ayah||1));}}
     if(b.id==='quranPlay')playSurah();
-    if(b.id==='quranStop'&&audio){audio.pause();audio=null;}
+    if(b.id==='quranStop'&&audio){audio.pause();audio=null;audioList=[];audioIndex=0;}
   });
   window.OfoqFeatures={weatherCard,render};
 })();
