@@ -247,7 +247,7 @@
     const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
     const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
     const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
-    return { shamsi, qamari, greg, shamsiMD, lunarMD };
+    return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(get(sp, 'year')), lunarMD };
   }
 
 
@@ -345,7 +345,7 @@
     const today = {};
     PRAYERS.forEach(([k]) => { today[k] = hm(tms[k].min); });
     if (tms.imsak) today.imsak = hm(tms.imsak.min);
-    const occ = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : [];
+    const occ = ((typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : []).concat(window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(d.shamsiYear, ...d.shamsiMD.split('/')) : []);
     Native.schedule(buildEvents(), {
       path: muezzin().path || '',
       volume: S.volume,
@@ -432,7 +432,7 @@
   const _fP = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fH = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const parts = (f, ms) => { const o = {}; f.formatToParts(new Date(ms)).forEach(x => { if (x.type === 'year' || x.type === 'month' || x.type === 'day') o[x.type] = parseInt(x.value, 10); }); return o; };
-  const occOf = (sp, hp) => (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : [];
+  const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
@@ -470,7 +470,7 @@
       (oc.length ? '<div>' + oc.map(o => '<span class="chip' + (o.holiday ? ' chip-hol' : '') + '">' + (o.holiday ? 'تعطیل · ' : '') + esc(o.text) + '</span>').join('') + '</div>' : '') + '</div>' +
       ((monthFirst(today) !== first || sel !== today) ? '<button class="btn alt wide" data-cal-today="1" style="margin-top:10px">برگشت به امروز</button>' : '');
   }
-  function refreshCal() { const h = document.getElementById('calHost'); if (h) h.innerHTML = calHtml(); }
+  function refreshCal() { const h = document.getElementById('calHost'); if (h) h.innerHTML = calHtml(); }\n  window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
       '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>';
