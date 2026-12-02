@@ -3,6 +3,7 @@ name: Validate update branch and build APKs
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   validate:
