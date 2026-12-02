@@ -132,7 +132,7 @@
       const all=[...(ev.items||[]),...(hol.items||[])];
       const map={};
       all.forEach(x=>{
-        const m=String(x.date||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+                const m=String(x.date||'').match(/^\d{4}-\d{2}-\d{2}$/);
         if(!m)return;
         const key=Number(m[2])+'/'+Number(m[3]);
         (map[key]||(map[key]=[])).push({text:x.title&&x.title.fa||'مناسبت',holiday:!!x.isHoliday,type:(x.categories||[]).join('، ')});
