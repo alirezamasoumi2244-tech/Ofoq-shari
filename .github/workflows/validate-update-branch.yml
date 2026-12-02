@@ -1,0 +1,51 @@
+name: Validate update branch and build debug APK
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/update-notifier-1.8.5]
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check www/js/app.js
+          node --check www/js/content.js
+          node --check www/js/edition-features.js
+          node --check www/js/update-notifier.js
+          node --check www/js/native.js
+      - name: Run prayer-time tests
+        run: npm test
+      - name: Prepare Android project
+        run: |
+          npx cap add android
+          python3 tools/patch_android.py
+          npx cap sync android
+          python3 tools/patch_android.py
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ofoq-Shari-1.8.5-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
