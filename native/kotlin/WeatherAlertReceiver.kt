@@ -26,15 +26,16 @@ object WeatherAlerts {
   val pi=PendingIntent.getBroadcast(c,5201,Intent(c,WeatherAlertReceiver::class.java).setAction(ACTION),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   c.getSystemService(AlarmManager::class.java).cancel(pi)
  }
- fun check(c:Context) {
+ fun check(c:Context, done:()->Unit) {
   val p=c.getSharedPreferences("ofoq_weather",Context.MODE_PRIVATE)
-  if(!p.getBoolean("alerts_enabled",true))return
-  val lat=p.getString("lat",null)?.toDoubleOrNull()?:return
-  val lon=p.getString("lon",null)?.toDoubleOrNull()?:return
+  if(!p.getBoolean("alerts_enabled",true)){done();return}
+  val lat=p.getString("lat",null)?.toDoubleOrNull()
+  val lon=p.getString("lon",null)?.toDoubleOrNull()
+  if(lat==null||lon==null){done();return}
   Thread {
    try {
     val u=URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&timezone=auto")
-    val cn=u.openConnection() as HttpURLConnection; cn.connectTimeout=10000;cn.readTimeout=10000
+    val cn=u.openConnection() as HttpURLConnection;cn.connectTimeout=10000;cn.readTimeout=10000
     val body=cn.inputStream.bufferedReader().use{it.readText()};cn.disconnect()
     val cur=JSONObject(body).getJSONObject("current");val temp=cur.getDouble("temperature_2m");val code=cur.getInt("weather_code")
     val oldTemp=p.getFloat("last_temp",Float.NaN).toDouble();val oldCode=p.getInt("last_code",-1);val now=System.currentTimeMillis()
@@ -49,7 +50,7 @@ object WeatherAlerts {
     p.edit().putString("temperature",String.format(Locale.US,"%.0f",temp)).putString("description",desc(code)).putString("updated","به‌روزرسانی خودکار").apply()
     WeatherWidget.refreshAll(c)
    } catch(_:Exception) {
-   } finally { schedule(c) }
+   } finally { schedule(c);done() }
   }.start()
  }
  private fun desc(code:Int)=when(code){0->"آسمان صاف";1,2,3->"کمی تا نیمه‌ابری";45,48->"مه‌آلود";in 51..67,in 80..82->"بارانی";in 71..77,in 85..86->"برفی";in 95..99->"رعدوبرق";else->"وضعیت هوا"}
@@ -61,4 +62,4 @@ object WeatherAlerts {
   try{NotificationManagerCompat.from(c).notify(5203,n)}catch(_:SecurityException){}
  }
 }
-class WeatherAlertReceiver:BroadcastReceiver(){override fun onReceive(c:Context,i:Intent){if(i.action=="com.ofoqshari.bz.WEATHER_CHECK")WeatherAlerts.check(c)}}
+class WeatherAlertReceiver:BroadcastReceiver(){override fun onReceive(c:Context,i:Intent){if(i.action=="com.ofoqshari.bz.WEATHER_CHECK"){val pending=goAsync();WeatherAlerts.check(c){pending.finish()}}}}
