@@ -873,3 +873,9 @@ body[data-mode="light"] .chip-hol {
 .mosque-map .leaflet-popup-content{direction:rtl;text-align:right;font-family:inherit;line-height:1.9}
 .mosque-home-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
 .mosque-home-btn .ic{width:20px;height:20px}
+.mosque-summary{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--amber);border-radius:14px;background:var(--amber-soft);margin-top:10px}
+.mosque-summary b{font-size:.78rem;color:var(--amber)}
+.mosque-summary strong{font-size:1.08rem;color:var(--text)}
+.mosque-summary span{font-weight:700}
+.mosque-summary small,.mosque-attribution{color:var(--muted);font-size:.72rem}
+.mosque-attribution{display:block;line-height:1.7}
