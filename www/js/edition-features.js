@@ -27,7 +27,7 @@
   function weatherCard(city) {
     const id='ofoq-weather-home';
     setTimeout(() => loadWeather(city, id), 0);
-    return '<section class="card weather-card" id="'+id+'"><span class="hint">آب‌وهوای '+esc(city.name)+'</span><b>در حال دریافت اطلاعات هواشناسی…</b></section>';
+    return '<button type="button" class="card weather-card weather-open" id="'+id+'" onclick="go(\'weather\')" aria-label="مشاهده جزئیات آب‌وهوا"><span class="hint">آب‌وهوای '+esc(city.name)+'</span><b>در حال دریافت اطلاعات هواشناسی…</b><small>برای پیش‌بینی کامل لمس کنید ←</small></button>';
   }
   async function loadWeather(city, id) {
     const el=document.getElementById(id); if(!el) return;
@@ -265,8 +265,42 @@
     ];
     app.innerHTML=head('ابزارک‌های افق شرعی')+card('<p class="hint">هفت طرح ابزارک اندرویدی در برنامه وجود دارد. برای افزودن، روی فضای خالی صفحه اصلی گوشی چند لحظه نگه دارید، بخش ابزارک‌ها را باز کنید و «افق شرعی» را انتخاب کنید. اندازه بعضی ابزارک‌ها را می‌توانید از لانچر تغییر دهید.</p>'+rows.map((x,i)=>'<div class="mosque-item"><b>'+fa(i+1)+'. '+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'<p class="hint">ابزارک‌ها پس از بازشدن برنامه و به‌روزرسانی اوقات، اطلاعات تازه را دریافت می‌کنند.</p>');
   }
+  async function renderWeather(app, city) {
+    app.innerHTML=head('پیش‌بینی آب‌وهوا')+card('<div class="weather-detail-loading">در حال دریافت وضعیت فعلی، پیش‌بینی ساعتی و هفتگی…</div>');
+    try {
+      const q=new URLSearchParams({
+        latitude:city.lat,longitude:city.lng,timezone:'auto',
+        current:'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index',
+        hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m',
+        daily:'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum',
+        forecast_days:'7'
+      });
+      const data=await request('https://api.open-meteo.com/v1/forecast?'+q.toString(),15000);
+      if(!document.getElementById('app'))return;
+      const cur=data.current,h=data.hourly,d=data.daily;
+      const now=new Date(), hourRows=[];
+      for(let i=0;i<Math.min(24,h.time.length);i++){
+        const tm=new Date(h.time[i]);
+        if(tm.getTime()<now.getTime()-3600000)continue;
+        hourRows.push('<div class="weather-hour"><small>'+fa(tm.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</small><b>'+fa(Math.round(h.temperature_2m[i]))+'°</b><small>'+fa(h.precipitation_probability[i]||0)+'٪ بارش</small></div>');
+      }
+      const days=d.time.map((day,i)=>{
+        const dt=new Date(day+'T12:00:00');
+        return '<div class="weather-day"><b>'+esc(dt.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'short'}))+'</b><span>'+weatherText(d.weather_code[i])+'</span><strong>'+fa(Math.round(d.temperature_2m_max[i]))+'° / '+fa(Math.round(d.temperature_2m_min[i]))+'°</strong><small>احتمال بارش '+fa(d.precipitation_probability_max[i]||0)+'٪ · مجموع '+fa(d.precipitation_sum[i]||0)+' میلی‌متر</small></div>';
+      }).join('');
+      app.innerHTML=head('پیش‌بینی آب‌وهوا')+
+        '<section class="card weather-detail"><span class="hint">'+esc(city.name)+' · وضعیت فعلی</span><div class="weather-current"><b>'+fa(Math.round(cur.temperature_2m))+'°</b><strong>'+weatherText(cur.weather_code)+'</strong></div><p class="hint">دمای حسی '+fa(Math.round(cur.apparent_temperature))+'°</p><div class="weather-stats">'+
+        [['رطوبت',fa(cur.relative_humidity_2m)+'٪'],['باد',fa(Math.round(cur.wind_speed_10m))+' km/h'],['جهت باد',fa(Math.round(cur.wind_direction_10m))+'°'],['بارش فعلی',fa(cur.precipitation)+' mm'],['فشار',fa(Math.round(cur.pressure_msl))+' hPa'],['شاخص UV',fa(Math.round(cur.uv_index||0))]].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div></section>'+
+        '<section class="card weather-detail"><h3>پیش‌بینی ساعتی</h3><div class="weather-hours">'+hourRows.join('')+'</div></section>'+
+        '<section class="card weather-detail"><h3>پیش‌بینی ۷ روز آینده</h3>'+days+'</section>'+
+        '<section class="card weather-detail"><h3>طلوع و غروب خورشید</h3>'+d.sunrise.map((x,i)=>'<div class="weather-sun"><span>'+esc(new Date(d.time[i]+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long'}))+'</span><b>طلوع '+fa(new Date(x).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</b><b>غروب '+fa(new Date(d.sunset[i]).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</b></div>').join('')+'</section>'+
+        '<p class="hint">منبع داده: Open-Meteo · پیش‌بینی‌ها تقریبی‌اند و ممکن است با شرایط محلی تفاوت داشته باشند.</p>';
+    } catch(e) {
+      app.innerHTML=head('پیش‌بینی آب‌وهوا')+card('<p class="hint">دریافت پیش‌بینی کامل ممکن نشد. اتصال اینترنت را بررسی و دوباره وارد این صفحه شوید.</p>');
+    }
+  }
   function render(page, app, ctx) {
-    if(page==='weather'){app.innerHTML=head('آب‌وهوا')+weatherCard(ctx.city)+'<p class="hint">اطلاعات فعلی از سرویس هواشناسی دریافت می‌شود و ممکن است چند دقیقه با شرایط محلی اختلاف داشته باشد.</p>';}
+    if(page==='weather')renderWeather(app,ctx.city);
     if(page==='quran')renderQuran(app);
     if(page==='mosques')renderMosques(app,ctx.city);
     if(page==='ramadan')renderRamadan(app,{city:ctx.city,times:ctx.times});
