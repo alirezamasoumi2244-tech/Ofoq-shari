@@ -76,7 +76,7 @@
       const matches = (!filter.province || n.province === filter.province) &&
         (!filter.city || n.city === filter.city) &&
         (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
-      return matches && (showArchive ? end < now : end >= now && start <= now);
+      return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
     const notifyLabel = ('Notification' in window && Notification.permission === 'granted')
       ? 'اعلان‌ها فعال است' : 'فعال‌سازی اعلان';
