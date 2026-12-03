@@ -11,7 +11,29 @@
   const $ = (s, root = document) => root.querySelector(s);
   let notices = [];
   let loadError = false;
-  let filter = { province: 'مرکزی', city: 'خمین', grade: 'همه مقاطع' };
+  function selectedCityFilter() {
+    try {
+      const settings = JSON.parse(localStorage.getItem('azango') || '{}');
+      if (settings.custom && settings.custom.name) {
+        return { province: '', city: settings.custom.name, grade: 'همه مقاطع' };
+      }
+      const city = Array.isArray(window.CITIES)
+        ? window.CITIES.find(item => item.id === settings.cityId)
+        : null;
+      const fallback = Array.isArray(window.CITIES)
+        ? window.CITIES.find(item => item.id === 'tehran')
+        : null;
+      const selected = city || fallback;
+      return {
+        province: selected ? (selected.prov || '') : '',
+        city: selected ? selected.name : '',
+        grade: 'همه مقاطع'
+      };
+    } catch (_) {
+      return { province: '', city: '', grade: 'همه مقاطع' };
+    }
+  }
+  let filter = selectedCityFilter();
   let showArchive = false;
   let loading = false;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
