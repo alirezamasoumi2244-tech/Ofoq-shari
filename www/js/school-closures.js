@@ -34,6 +34,7 @@
     }
   }
   let filter = selectedCityFilter();
+  let filterTouched = false;
   let showArchive = false;
   let loading = false;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -142,6 +143,7 @@
     `;
     $('#scBack').onclick = () => { if (typeof window.go === 'function') window.go('home'); };
     $('#scApply').onclick = () => {
+      filterTouched = true;
       filter.province = $('#scProvince').value.trim();
       filter.city = $('#scCity').value.trim();
       filter.grade = $('#scGrade').value;
@@ -173,7 +175,11 @@
     button.className = 'btn alt wide';
     button.style.margin = '12px 0';
     button.textContent = 'تعطیلی مدارس';
-    button.addEventListener('click', async () => { await load(); render(); });
+    button.addEventListener('click', async () => {
+      if (!filterTouched) filter = selectedCityFilter();
+      await load();
+      render();
+    });
     const heading = Array.from(app.querySelectorAll('h2')).find(el => el.textContent.includes('اوقات امروز'));
     if (heading) heading.insertAdjacentElement('beforebegin', button);
     else app.appendChild(button);
