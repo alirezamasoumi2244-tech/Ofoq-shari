@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   const DATA_URL = 'data/school-closures.json';
+  const SEEN_KEY = 'ofoq_school_seen_v1';
+  let known = new Set();
   const GRADES = ['همه مقاطع','پیش‌دبستانی','ابتدایی','متوسطه اول','متوسطه دوم','هنرستان'];
   const $ = (s, root=document) => root.querySelector(s);
   let notices = [], filter = { province:'مرکزی', city:'خمین', grade:'همه مقاطع' }, showArchive = false;
@@ -37,7 +39,7 @@
         <div style="font-weight:800;font-size:18px;margin-bottom:6px">وضعیت تعطیلی مدارس</div>
         <div class="hint">اطلاعیه‌های رسمی بر اساس استان، شهر و مقطع تحصیلی</div>
         <div style="display:grid;gap:9px;margin-top:14px">
-          <label>استان<select id="scProvince" class="field"><option>مرکزی</option></select></label>
+          <label>استان<input id="scProvince" class="field" value="${safe(filter.province)}" placeholder="نام استان"></label>
           <label>شهر<input id="scCity" class="field" value="${safe(filter.city)}" placeholder="نام شهر"></label>
           <label>مقطع<select id="scGrade" class="field">${GRADES.map(g=>`<option ${g===filter.grade?'selected':''}>${g}</option>`).join('')}</select></label>
         </div>
@@ -66,7 +68,7 @@
         </section>`}
       <p class="hint" style="line-height:1.9;margin:14px 5px">اطلاعات فقط با ثبت منبع رسمی نمایش داده می‌شود. اعلان این نسخه هنگام بازبودن برنامه بررسی می‌شود و اعلان تضمینی در حالت بسته‌بودن برنامه، بدون زیرساخت سرور، ارائه نمی‌شود.</p>
     `;
-    $('#scBack').onclick = () => { if (typeof window.goBack==='function') window.goBack('home'); else if (typeof window.go==='function') window.go('home'); };
+    $('#scBack').onclick = () => { if (typeof window.go==='function') window.go('home'); };
     $('#scApply').onclick = () => {
       filter.province = $('#scProvince').value;
       filter.city = $('#scCity').value.trim() || 'خمین';
@@ -80,12 +82,12 @@
       if (p === 'granted') new Notification('افق شرعی', {body:'اعلان‌های اطلاعیه مدارس در زمان بازبودن برنامه فعال شد.'});
     };
   }
-  function addHomeEntry() {
+  function checkNewNotices() {\n    if (!('Notification' in window) || Notification.permission !== 'granted') return;\n    let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}\n    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));\n    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')}));\n    if (fresh.length) { seen = seen.concat(fresh.map(n=>n.id)).slice(-300); localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }\n  }\n  function addHomeEntry() {
     const app = $('#app');
     if (!app || app.dataset.schoolEntry === '1' || !app.innerHTML.includes('اوقات امروز')) return;
     app.dataset.schoolEntry = '1';
     const b = document.createElement('button');
-    b.className = 'btn alt wide';
+    b.id = 'scHomeEntry';\n    b.className = 'btn alt wide';
     b.style.margin = '12px 0';
     b.textContent = 'تعطیلی مدارس';
     b.addEventListener('click', async () => { await load(); render(); });
@@ -95,7 +97,7 @@
   const obs = new MutationObserver(() => addHomeEntry());
   function start() {
     const app = $('#app');
-    if (app) { obs.observe(app, {childList:true,subtree:true}); addHomeEntry(); }
+    if (app) { obs.observe(app, {childList:true,subtree:true}); addHomeEntry(); setInterval(async () => { if (document.visibilityState === 'visible') await load(); }, 15*60*1000); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
