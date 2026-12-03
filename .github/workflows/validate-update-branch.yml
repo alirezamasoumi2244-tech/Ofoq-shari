@@ -45,11 +45,16 @@ jobs:
             test -n "$expected" || return 1
             echo "$expected  /tmp/iran-latest.osm.pbf" | md5sum --check - || return 1
           }
-          download_osm_extract "https://download.geofabrik.de/asia" || \
-            download_osm_extract "https://download-ext2.geofabrik.de/asia" || {
-              echo "Could not download a verified Iran OSM extract from either Geofabrik host."
-              exit 1
-            }
+          if ! download_osm_extract "https://download.geofabrik.de/asia" && \
+             ! download_osm_extract "https://download-ext2.geofabrik.de/asia"; then
+            echo "Geofabrik hosts unavailable; trying the BBBike Iran PBF mirror."
+            rm -f /tmp/iran-latest.osm.pbf /tmp/iran-latest.osm.pbf.md5
+            curl -fL --connect-timeout 30 --max-time 2400 --retry 5 --retry-all-errors --retry-delay 10 \
+              https://data.bbbike.org/osm/pbf/region/asia/iran.osm.pbf \
+              -o /tmp/iran-latest.osm.pbf
+            test "$(stat -c%s /tmp/iran-latest.osm.pbf)" -gt 1000000
+            osmium fileinfo -e /tmp/iran-latest.osm.pbf
+          fi
           osmium tags-filter /tmp/iran-latest.osm.pbf nwr/amenity=mosque nwr/building=mosque nwr/amenity=place_of_worship nwr/religion=muslim -o /tmp/iran-mosques.osm.pbf --overwrite
           osmium export /tmp/iran-mosques.osm.pbf -o /tmp/iran-mosques.geojson --overwrite
           python3 tools/build_mosque_dataset.py /tmp/iran-mosques.geojson www/data/iran-mosques.json
