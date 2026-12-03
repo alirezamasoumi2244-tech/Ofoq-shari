@@ -25,6 +25,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Install offline Iran mosque dataset
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          python3 -m pip install --user shapely
+          curl -fL --retry 4 --retry-delay 3 https://download.geofabrik.de/asia/iran-latest.osm.pbf -o /tmp/iran-latest.osm.pbf
+          curl -fL --retry 4 --retry-delay 3 https://download.geofabrik.de/asia/iran-latest.osm.pbf.md5 -o /tmp/iran-latest.osm.pbf.md5
+          expected="$(awk '{print $1}' /tmp/iran-latest.osm.pbf.md5)"
+          echo "$expected  /tmp/iran-latest.osm.pbf" | md5sum --check -
+          osmium tags-filter /tmp/iran-latest.osm.pbf nwr/amenity=mosque nwr/amenity=place_of_worship nwr/religion=muslim -o /tmp/iran-mosques.osm.pbf --overwrite
+          osmium export /tmp/iran-mosques.osm.pbf -o /tmp/iran-mosques.geojson --overwrite
+          python3 tools/build_mosque_dataset.py /tmp/iran-mosques.geojson www/data/iran-mosques.json
+          test -s www/data/iran-mosques.json
       - name: Install dependencies
         run: npm install
       - name: Check JavaScript syntax
