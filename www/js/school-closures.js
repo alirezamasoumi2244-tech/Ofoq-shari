@@ -18,6 +18,7 @@
       if (!r.ok) throw new Error('feed');
       const j = await r.json();
       notices = Array.isArray(j.notices) ? j.notices : [];
+      checkNewNotices();
     } catch (_) { notices = []; }
   }
   function official(n) {
@@ -82,12 +83,14 @@
       if (p === 'granted') new Notification('افق شرعی', {body:'اعلان‌های اطلاعیه مدارس در زمان بازبودن برنامه فعال شد.'});
     };
   }
-  function checkNewNotices() {\n    if (!('Notification' in window) || Notification.permission !== 'granted') return;\n    let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}\n    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));\n    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')}));\n    if (fresh.length) { seen = seen.concat(fresh.map(n=>n.id)).slice(-300); localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }\n  }\n  function addHomeEntry() {
+  function checkNewNotices() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;\n    let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}\n    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));\n    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')}));\n    if (fresh.length) { seen = seen.concat(fresh.map(n=>n.id)).slice(-300); localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }\n  }\n  function addHomeEntry() {
     const app = $('#app');
     if (!app || app.dataset.schoolEntry === '1' || !app.innerHTML.includes('اوقات امروز')) return;
     app.dataset.schoolEntry = '1';
     const b = document.createElement('button');
-    b.id = 'scHomeEntry';\n    b.className = 'btn alt wide';
+    b.id = 'scHomeEntry';
+    b.className = 'btn alt wide';
     b.style.margin = '12px 0';
     b.textContent = 'تعطیلی مدارس';
     b.addEventListener('click', async () => { await load(); render(); });
