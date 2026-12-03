@@ -17,7 +17,12 @@
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) &&
+  const validDate = value => {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value || ''))) return false;
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  };
     !Number.isNaN(Date.parse(value + 'T12:00:00Z'));
   const dayStart = value => validDate(value) ? Date.parse(value + 'T00:00:00') : NaN;
   const endOfDay = value => validDate(value) ? Date.parse(value + 'T23:59:59') : NaN;
@@ -71,7 +76,6 @@
     if (!host) return;
     const now = Date.now();
     const rows = notices.filter(n => {
-      const start = dayStart(n.date);
       const end = endOfDay(n.endAt || n.date);
       const matches = (!filter.province || n.province === filter.province) &&
         (!filter.city || n.city === filter.city) &&
