@@ -1,117 +1,169 @@
 /* تعطیلی مدارس — افق شرعی ۱.۸.۵
- * داده‌ها فقط از اطلاعیه‌های رسمیِ ثبت‌شده در school-closures.json نمایش داده می‌شوند.
- * اعلان مرورگر فقط هنگام بازبودن برنامه قابل اتکاست؛ اعلان پس‌زمینه نیازمند سرویس/زیرساخت سرور است.
+ * فقط اطلاعیه‌های دارای پرچم verified و پیوند HTTPS در این صفحه تأییدشده محسوب می‌شوند.
+ * قالب تاریخ داده‌ها باید ISO باشد: YYYY-MM-DD. فید تا زمان اتصال منبع رسمی خالی می‌ماند.
+ * اعلان مرورگر فقط وقتی برنامه باز است کار می‌کند؛ اعلان پس‌زمینه به FCM/backend نیاز دارد.
  */
 (function () {
   'use strict';
   const DATA_URL = 'data/school-closures.json';
   const SEEN_KEY = 'ofoq_school_seen_v1';
-  let known = new Set();
-  const GRADES = ['همه مقاطع','پیش‌دبستانی','ابتدایی','متوسطه اول','متوسطه دوم','هنرستان'];
-  const $ = (s, root=document) => root.querySelector(s);
-  let notices = [], filter = { province:'مرکزی', city:'خمین', grade:'همه مقاطع' }, showArchive = false;
-  const fa = v => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  const safe = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  async function load() {
-    try {
-      const r = await fetch(DATA_URL + '?v=' + Date.now(), {cache:'no-store'});
-      if (!r.ok) throw new Error('feed');
-      const j = await r.json();
-      notices = Array.isArray(j.notices) ? j.notices : [];
-      checkNewNotices();
-    } catch (_) { notices = []; }
+  const GRADES = ['همه مقاطع', 'پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم', 'هنرستان'];
+  const $ = (s, root = document) => root.querySelector(s);
+  let notices = [];
+  let loadError = false;
+  let filter = { province: 'مرکزی', city: 'خمین', grade: 'همه مقاطع' };
+  let showArchive = false;
+  let loading = false;
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) &&
+    !Number.isNaN(Date.parse(value + 'T12:00:00Z'));
+  const dayStart = value => validDate(value) ? Date.parse(value + 'T00:00:00') : NaN;
+  const endOfDay = value => validDate(value) ? Date.parse(value + 'T23:59:59') : NaN;
+  function official(notice) {
+    if (!notice || notice.verified !== true || !notice.sourceName || !notice.sourceUrl) return false;
+    try { return new URL(notice.sourceUrl).protocol === 'https:'; } catch (_) { return false; }
   }
-  function official(n) {
-    return !!(n.sourceName && n.sourceUrl && /^https:\/\//i.test(n.sourceUrl));
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try {
+      const response = await fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.notices)) throw new Error('Invalid feed schema');
+      notices = data.notices.filter(n =>
+        n && n.id && n.province && n.city && validDate(n.date) &&
+        (n.endAt == null || validDate(n.endAt)) && official(n)
+      );
+      loadError = false;
+      notifyNew();
+    } catch (_) {
+      loadError = true;
+      notices = [];
+    } finally {
+      loading = false;
+    }
+  }
+  function notifyNew() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    let seen = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      if (Array.isArray(stored)) seen = stored;
+    } catch (_) {}
+    const fresh = notices.filter(n => !seen.includes(String(n.id)));
+    fresh.forEach(n => {
+      try {
+        new Notification('تعطیلی مدارس · افق شرعی', {
+          body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')
+        });
+      } catch (_) {}
+    });
+    if (fresh.length) {
+      seen = seen.concat(fresh.map(n => String(n.id))).slice(-300);
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (_) {}
+    }
   }
   function render() {
     const host = $('#app');
     if (!host) return;
-    const now = new Date();
-    const rows = notices.filter(n =>
-      (!filter.province || n.province === filter.province) &&
-      (!filter.city || n.city === filter.city) &&
-      (filter.grade === 'همه مقاطع' || !n.grades || n.grades.includes(filter.grade)) &&
-      (showArchive ? new Date(n.endAt || n.date) < now : new Date((n.endAt || n.date) + 'T23:59:59') >= now)
-    ).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    const now = Date.now();
+    const rows = notices.filter(n => {
+      const start = dayStart(n.date);
+      const end = endOfDay(n.endAt || n.date);
+      const matches = (!filter.province || n.province === filter.province) &&
+        (!filter.city || n.city === filter.city) &&
+        (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
+      return matches && (showArchive ? end < now : end >= now && start <= now);
+    }).sort((a, b) => b.date.localeCompare(a.date));
+    const notifyLabel = ('Notification' in window && Notification.permission === 'granted')
+      ? 'اعلان‌ها فعال است' : 'فعال‌سازی اعلان';
     host.innerHTML = `
       <header class="hbar"><button class="ibtn" id="scBack" aria-label="بازگشت">‹</button><b>تعطیلی مدارس</b><span></span></header>
       <section class="card" style="padding:16px;margin:12px 0">
         <div style="font-weight:800;font-size:18px;margin-bottom:6px">وضعیت تعطیلی مدارس</div>
-        <div class="hint">اطلاعیه‌های رسمی بر اساس استان، شهر و مقطع تحصیلی</div>
+        <div class="hint">اطلاعیه‌های تأییدشده بر اساس استان، شهر و مقطع تحصیلی</div>
         <div style="display:grid;gap:9px;margin-top:14px">
           <label>استان<input id="scProvince" class="field" value="${safe(filter.province)}" placeholder="نام استان"></label>
           <label>شهر<input id="scCity" class="field" value="${safe(filter.city)}" placeholder="نام شهر"></label>
-          <label>مقطع<select id="scGrade" class="field">${GRADES.map(g=>`<option ${g===filter.grade?'selected':''}>${g}</option>`).join('')}</select></label>
+          <label>مقطع<select id="scGrade" class="field">${GRADES.map(g => `<option value="${safe(g)}" ${g === filter.grade ? 'selected' : ''}>${safe(g)}</option>`).join('')}</select></label>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
           <button class="btn" id="scApply">اعمال فیلتر</button>
-          <button class="btn alt" id="scNotify">${('Notification' in window && Notification.permission==='granted')?'اعلان‌ها فعال است':'فعال‌سازی اعلان'}</button>
-          <button class="btn alt" id="scArchive">${showArchive?'اطلاعیه‌های جاری':'آرشیو اطلاعیه‌ها'}</button>
+          <button class="btn alt" id="scRefresh" ${loading ? 'disabled' : ''}>بروزرسانی</button>
+          <button class="btn alt" id="scNotify">${notifyLabel}</button>
+          <button class="btn alt" id="scArchive">${showArchive ? 'اطلاعیه‌های جاری' : 'آرشیو اطلاعیه‌ها'}</button>
         </div>
       </section>
       <div class="hint" style="margin:12px 4px">محدوده انتخاب‌شده: ${safe(filter.province)}، ${safe(filter.city)} · ${safe(filter.grade)}</div>
-      ${rows.length ? rows.map(n=>`
+      ${loadError ? '<section class="card" style="padding:16px;margin:10px 0"><b>دریافت اطلاعات ناموفق بود</b><p class="hint">اتصال اینترنت یا فایل اطلاعیه‌ها در دسترس نیست. دوباره بروزرسانی کنید.</p></section>' : ''}
+      ${rows.length ? rows.map(n => `
         <section class="card" style="padding:15px;margin:10px 0">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-            <b>${safe(n.title || 'اطلاعیه تعطیلی مدارس')}</b>
-            <span class="chip">${safe(n.mode || 'تعطیلی')}</span>
+            <b>${safe(n.title || 'اطلاعیه مدارس')}</b><span class="chip">${safe(n.mode || 'تعطیلی')}</span>
           </div>
           <div style="margin:10px 0;line-height:1.9">${safe(n.reason || 'علت در اطلاعیه رسمی درج نشده است.')}</div>
-          <div class="hint">تاریخ: ${safe(n.date || '—')} · ${safe((n.grades || ['همه مقاطع']).join('، '))}</div>
-          <div class="hint">وضعیت: ${safe(n.mode || 'تعطیل')} ${n.endAt?' تا '+safe(n.endAt):''}</div>
-          ${official(n)?`<a href="${safe(n.sourceUrl)}" target="_blank" rel="noopener" class="btn alt" style="display:inline-block;margin-top:12px">مشاهده اطلاعیه رسمی · ${safe(n.sourceName)}</a>`:'<div class="hint" style="margin-top:10px">منبع رسمی برای این مورد ثبت نشده؛ این مورد قابل تأیید نیست.</div>'}
+          <div class="hint">تاریخ شروع: ${safe(n.date)} · ${safe((n.grades || ['همه مقاطع']).join('، '))}</div>
+          <div class="hint">وضعیت: ${safe(n.mode || 'تعطیل')}${n.endAt ? ' تا ' + safe(n.endAt) : ''}</div>
+          <a href="${safe(n.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn alt" style="display:inline-block;margin-top:12px">مشاهده منبع تأییدشده · ${safe(n.sourceName)}</a>
         </section>`).join('') : `
         <section class="card" style="padding:18px;text-align:center;margin:10px 0">
           <div style="font-size:30px;margin-bottom:8px">▤</div>
-          <b>${showArchive?'اطلاعیه‌ای در آرشیو ثبت نشده':'اطلاعیه رسمی ثبت‌شده‌ای برای این محدوده وجود ندارد'}</b>
-          <p class="hint" style="line-height:1.9;margin-top:8px">نبودن اطلاعیه در افق شرعی به معنی بازبودن مدارس نیست. برای تصمیم نهایی، اطلاعیه آموزش‌وپرورش و مدیریت بحران استان را بررسی کنید.</p>
+          <b>${loadError ? 'اطلاعات فعلاً در دسترس نیست' : showArchive ? 'اطلاعیه‌ای در آرشیو ثبت نشده' : 'اطلاعیه تأییدشده‌ای برای این محدوده ثبت نشده است'}</b>
+          <p class="hint" style="line-height:1.9;margin-top:8px">نبودن اطلاعیه در افق شرعی به معنی بازبودن مدارس نیست. برای تصمیم نهایی، اطلاعیه اداره‌کل آموزش‌وپرورش و استانداری را بررسی کنید.</p>
         </section>`}
-      <p class="hint" style="line-height:1.9;margin:14px 5px">اطلاعات فقط با ثبت منبع رسمی نمایش داده می‌شود. اعلان این نسخه هنگام بازبودن برنامه بررسی می‌شود و اعلان تضمینی در حالت بسته‌بودن برنامه، بدون زیرساخت سرور، ارائه نمی‌شود.</p>
+      <p class="hint" style="line-height:1.9;margin:14px 5px">فقط موارد دارای منبع HTTPS و تأیید ثبت‌کننده نمایش داده می‌شوند. اعلان این نسخه هنگام بازبودن برنامه بررسی می‌شود؛ اعلان در حالت بسته‌بودن برنامه به سرویس Push نیاز دارد.</p>
     `;
-    $('#scBack').onclick = () => { if (typeof window.go==='function') window.go('home'); };
+    $('#scBack').onclick = () => { if (typeof window.go === 'function') window.go('home'); };
     $('#scApply').onclick = () => {
-      filter.province = $('#scProvince').value;
-      filter.city = $('#scCity').value.trim() || 'خمین';
-      filter.grade = $('#scGrade').value; render();
-    };
-    $('#scArchive').onclick = () => { showArchive=!showArchive; render(); };
-    $('#scNotify').onclick = async () => {
-      if (!('Notification' in window)) { alert('اعلان در این دستگاه پشتیبانی نمی‌شود.'); return; }
-      const p = await Notification.requestPermission();
+      filter.province = $('#scProvince').value.trim();
+      filter.city = $('#scCity').value.trim();
+      filter.grade = $('#scGrade').value;
       render();
-      if (p === 'granted') new Notification('افق شرعی', {body:'اعلان‌های اطلاعیه مدارس در زمان بازبودن برنامه فعال شد.'});
     };
-  }
-  function checkNewNotices() {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    let seen = [];
-    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}
-    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));
-    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {
-      body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')
-    }));
-    if (fresh.length) {
-      seen = seen.concat(fresh.map(n => n.id)).slice(-300);
-      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
-    }
+    $('#scRefresh').onclick = async () => { await load(); render(); };
+    $('#scArchive').onclick = () => { showArchive = !showArchive; render(); };
+    $('#scNotify').onclick = async () => {
+      if (!('Notification' in window)) {
+        alert('اعلان در این دستگاه پشتیبانی نمی‌شود.');
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        render();
+        if (permission === 'granted') {
+          new Notification('افق شرعی', { body: 'اعلان اطلاعیه‌های جدید هنگام بازبودن برنامه فعال شد.' });
+        }
+      } catch (_) {
+        alert('فعال‌سازی اعلان توسط این دستگاه پشتیبانی نمی‌شود.');
+      }
+    };
   }
   function addHomeEntry() {
     const app = $('#app');
     if (!app || $('#scHomeEntry', app) || !app.innerHTML.includes('اوقات امروز')) return;
-    const b = document.createElement('button');
-    b.id = 'scHomeEntry';
-    b.className = 'btn alt wide';
-    b.style.margin = '12px 0';
-    b.textContent = 'تعطیلی مدارس';
-    b.addEventListener('click', async () => { await load(); render(); });
-    const h = Array.from(app.querySelectorAll('h2')).find(x => x.textContent.includes('اوقات امروز'));
-    if (h) h.insertAdjacentElement('beforebegin', b); else app.appendChild(b);
+    const button = document.createElement('button');
+    button.id = 'scHomeEntry';
+    button.className = 'btn alt wide';
+    button.style.margin = '12px 0';
+    button.textContent = 'تعطیلی مدارس';
+    button.addEventListener('click', async () => { await load(); render(); });
+    const heading = Array.from(app.querySelectorAll('h2')).find(el => el.textContent.includes('اوقات امروز'));
+    if (heading) heading.insertAdjacentElement('beforebegin', button);
+    else app.appendChild(button);
   }
-  const obs = new MutationObserver(() => addHomeEntry());
+  const observer = new MutationObserver(addHomeEntry);
   function start() {
     const app = $('#app');
-    if (app) { obs.observe(app, {childList:true,subtree:true}); addHomeEntry(); setInterval(async () => { if (document.visibilityState === 'visible') await load(); }, 15*60*1000); }
+    if (!app) return;
+    observer.observe(app, { childList: true, subtree: true });
+    addHomeEntry();
+    window.setInterval(async () => {
+      if (document.visibilityState === 'visible') await load();
+    }, 15 * 60 * 1000);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
