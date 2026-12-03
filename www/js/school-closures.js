@@ -84,17 +84,28 @@
     };
   }
   function checkNewNotices() {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;\n    let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}\n    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));\n    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')}));\n    if (fresh.length) { seen = seen.concat(fresh.map(n=>n.id)).slice(-300); localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }\n  }\n  function addHomeEntry() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}
+    const fresh = notices.filter(n => n.id && official(n) && !seen.includes(n.id));
+    fresh.forEach(n => new Notification('تعطیلی مدارس · افق شرعی', {
+      body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')
+    }));
+    if (fresh.length) {
+      seen = seen.concat(fresh.map(n => n.id)).slice(-300);
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+    }
+  }
+  function addHomeEntry() {
     const app = $('#app');
-    if (!app || app.dataset.schoolEntry === '1' || !app.innerHTML.includes('اوقات امروز')) return;
-    app.dataset.schoolEntry = '1';
+    if (!app || $('#scHomeEntry', app) || !app.innerHTML.includes('اوقات امروز')) return;
     const b = document.createElement('button');
     b.id = 'scHomeEntry';
     b.className = 'btn alt wide';
     b.style.margin = '12px 0';
     b.textContent = 'تعطیلی مدارس';
     b.addEventListener('click', async () => { await load(); render(); });
-    const h = Array.from(app.querySelectorAll('h2')).find(x=>x.textContent.includes('اوقات امروز'));
+    const h = Array.from(app.querySelectorAll('h2')).find(x => x.textContent.includes('اوقات امروز'));
     if (h) h.insertAdjacentElement('beforebegin', b); else app.appendChild(b);
   }
   const obs = new MutationObserver(() => addHomeEntry());
