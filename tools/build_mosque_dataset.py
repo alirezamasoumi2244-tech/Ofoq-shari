@@ -21,7 +21,7 @@ def main():
         props = feature.get("properties") or {}
         amenity = props.get("amenity")
         religion = props.get("religion")
-        if amenity != "mosque" and not (amenity == "place_of_worship" and religion == "muslim"):
+        if amenity != "mosque" and props.get("building") != "mosque" and not (amenity == "place_of_worship" and religion == "muslim"):
             continue
         geometry = feature.get("geometry")
         if not geometry:
