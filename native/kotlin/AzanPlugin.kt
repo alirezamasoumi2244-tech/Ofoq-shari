@@ -253,4 +253,40 @@ class AzanPlugin : Plugin() {
         try { AzanAds.hide() } catch (_: Exception) {}
         call.resolve()
     }
+
+    @PluginMethod
+    fun weatherUpdate(call: PluginCall) {
+        try {
+            val city = call.getString("city") ?: "شهر انتخاب‌شده"
+            val lat = call.getDouble("lat") ?: return call.reject("latitude required")
+            val lon = call.getDouble("lon") ?: return call.reject("longitude required")
+            val temp = call.getDouble("temperature") ?: 0.0
+            val code = call.getInt("code") ?: -1
+            val desc = when (code) {
+                0 -> "آسمان صاف"
+                1, 2, 3 -> "کمی تا نیمه‌ابری"
+                45, 48 -> "مه‌آلود"
+                in 51..67, in 80..82 -> "بارانی"
+                in 71..77, in 85..86 -> "برفی"
+                in 95..99 -> "رعدوبرق"
+                else -> "وضعیت هوا"
+            }
+            val prefs = context.getSharedPreferences("ofoq_weather", android.content.Context.MODE_PRIVATE)
+            prefs.edit().putString("city", city).putString("lat", lat.toString()).putString("lon", lon.toString())
+                .putString("temperature", temp.toInt().toString()).putString("description", desc)
+                .putString("updated", "به‌روزرسانی از افق شرعی").putBoolean("alerts_enabled", prefs.getBoolean("alerts_enabled", true)).apply()
+            WeatherWidget.refreshAll(context)
+            WeatherAlerts.schedule(context)
+            call.resolve(JSObject().put("ok", true))
+        } catch (e: Exception) { call.reject(e.message ?: "weather update failed") }
+    }
+
+    @PluginMethod
+    fun weatherAlerts(call: PluginCall) {
+        val enabled = call.getBoolean("enabled", true) ?: true
+        context.getSharedPreferences("ofoq_weather", android.content.Context.MODE_PRIVATE).edit().putBoolean("alerts_enabled", enabled).apply()
+        if (enabled) WeatherAlerts.schedule(context) else WeatherAlerts.cancel(context)
+        call.resolve(JSObject().put("enabled", enabled))
+    }
+
 }
