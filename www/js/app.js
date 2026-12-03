@@ -701,9 +701,6 @@
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
-      '<section class="card"><h3>ما را دنبال کنید</h3>' +
-      '<p class="hint" style="margin:0 0 10px">با دنبال کردن صفحهٔ ما در گیت‌هاب، از نسخه‌های جدید زودتر باخبر می‌شوید و با ستاره‌دادن به پروژه، به بهتر شدن افق شرعی کمک می‌کنید.</p>' +
-      '<button class="btn wide" id="ghOpen" type="button">⭐ دنبال کردن در گیت‌هاب</button></section>' +
       '<p class="hint" style="text-align:center;margin-top:12px">تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند. · ساخته‌شده با عشق برای کاربران فارسی‌زبان</p>';
   }
   function renderMethod() {
@@ -1557,11 +1554,6 @@ function renderFaq() {
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
     }
     if (el.id === 'nApp') Native.appSettings();
-    if (el.id === 'ghOpen') {
-      const url = 'https://github.com/alirezamasoumi2244-tech/Ofoq-shari';
-      if (Native.available()) Native.openUrl(url);
-      else window.open(url, '_blank', 'noopener,noreferrer');
-    }
     if (el.dataset.method) {
       S.method = el.dataset.method; save(); renderMethod();
     }
