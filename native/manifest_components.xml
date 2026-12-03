@@ -65,3 +65,11 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/times_widget_hijri_wide_info" />
         </receiver>
+
+        <receiver android:name=".WeatherWidget" android:exported="true" android:label="افق شرعی — آب‌وهوا">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget_info" />
+        </receiver>
+        <receiver android:name=".WeatherAlertReceiver" android:exported="false">
+            <intent-filter><action android:name="com.ofoqshari.bz.WEATHER_CHECK" /></intent-filter>
+        </receiver>
