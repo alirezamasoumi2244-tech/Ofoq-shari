@@ -879,3 +879,28 @@ body[data-mode="light"] .chip-hol {
 .mosque-summary span{font-weight:700}
 .mosque-summary small,.mosque-attribution{color:var(--muted);font-size:.72rem}
 .mosque-attribution{display:block;line-height:1.7}
+
+
+/* Detailed weather forecast */
+.weather-open{width:100%;text-align:inherit;color:inherit;font:inherit;cursor:pointer}
+.weather-open:active{transform:scale(.99)}
+.weather-open>small{color:var(--amber);font-size:.76rem}
+.weather-detail{padding:15px;margin:12px 0}
+.weather-detail h3{margin:0 0 12px;font-size:1rem}
+.weather-current{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weather-current>b{font-size:3rem;line-height:1.2;color:var(--amber);font-variant-numeric:tabular-nums}
+.weather-current>strong{font-size:1.05rem}
+.weather-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.weather-stats>div{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:12px;background:var(--bg)}
+.weather-stats small,.weather-day small,.weather-hour small{font-size:.72rem;color:var(--muted)}
+.weather-stats b{font-size:.9rem;direction:ltr;text-align:right}
+.weather-hours{display:flex;gap:9px;overflow-x:auto;padding:3px 1px 10px;direction:rtl}
+.weather-hour{min-width:76px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px;border-radius:12px;background:var(--bg)}
+.weather-hour b{font-size:1.1rem;color:var(--amber)}
+.weather-day{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:center}
+.weather-day:last-child{border-bottom:0}
+.weather-day>span,.weather-day>small{color:var(--muted);font-size:.78rem}
+.weather-day>strong{grid-column:2;grid-row:1;font-size:.95rem;color:var(--amber);direction:ltr}
+.weather-day>small{grid-column:1/-1}
+.weather-sun{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.8rem}
+.weather-sun b{font-size:.78rem}
