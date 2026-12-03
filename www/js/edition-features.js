@@ -124,7 +124,7 @@
       const m=document.getElementById('quranMsg');if(m)m.textContent=offline?'پخش آفلاین سوره آغاز شد.':'پخش کامل سوره آغاز شد؛ برای این قاری اتصال اینترنت لازم است.';
     } catch (_) { const m=document.getElementById('quranMsg');if(m)m.textContent='پخش صوت در دسترس نیست.'; }
   }
-  let mosqueMap = null, mosqueLayer = null, mosqueSearchRun = 0;
+  let mosqueMap = null, mosqueLayer = null, mosqueSearchRun = 0, iranMosquesPromise = null;
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
     if (window.__ofoqLeafletPromise) return window.__ofoqLeafletPromise;
@@ -137,8 +137,22 @@
     });
     return window.__ofoqLeafletPromise;
   }
+  function loadIranMosques() {
+    if (!iranMosquesPromise) {
+      iranMosquesPromise=request('./data/iran-mosques.json',30000).then(data=>{
+        if(!data||!Array.isArray(data.mosques)||!data.mosques.length) throw new Error('Iran mosque dataset is empty');
+        return data;
+      }).catch(error=>{iranMosquesPromise=null;throw error;});
+    }
+    return iranMosquesPromise;
+  }
+  function mosqueDistanceKm(a,b,c,d) {
+    const rad=Math.PI/180,dl=(c-a)*rad,dg=(d-b)*rad;
+    const h=Math.sin(dl/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dg/2)**2;
+    return 6371*2*Math.asin(Math.sqrt(h));
+  }
   async function renderMosques(app, city) {
-    app.innerHTML=head('مسجد‌یاب')+card('<p class="hint">موقعیت شما با GPS دریافت می‌شود و نزدیک‌ترین ۲۰ مسجد ثبت‌شده نمایش داده می‌شوند.</p><div id="mosqueMap" class="mosque-map" role="application" aria-label="نقشه مسجدهای نزدیک"></div><div class="quick"><button class="btn" id="mosqueSearch">به‌روزرسانی موقعیت و جست‌وجو</button></div><div id="mosqueResults" class="hint">در حال دریافت موقعیت…</div>');
+    app.innerHTML=head('مسجد‌یاب')+card('<p class="hint">بانک آفلاین مسجدهای ثبت‌شده در سراسر ایران؛ نزدیک‌ترین مسجد با GPS پیدا می‌شود و ۲۰ مسجد نزدیک روی نقشه با نشان 🕌 نمایش داده می‌شوند.</p><div id="mosqueMap" class="mosque-map" role="application" aria-label="نقشه مسجدهای ایران"></div><div class="quick"><button class="btn" id="mosqueSearch">به‌روزرسانی موقعیت و پیدا کردن نزدیک‌ترین مسجد</button></div><div id="mosqueResults" class="hint">در حال بارگذاری بانک مسجدهای ایران…</div><small class="mosque-attribution">داده‌های مکانی: © مشارکت‌کنندگان OpenStreetMap · نقشهٔ پایه برای بارگذاری کاشی‌ها به اینترنت نیاز دارد.</small>');
     const out=document.getElementById('mosqueResults'), mapEl=document.getElementById('mosqueMap');
     if(!out||!mapEl)return;
     const getPosition=()=>new Promise(resolve=>{
@@ -146,64 +160,47 @@
       navigator.geolocation.getCurrentPosition(
         p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,source:'gps'}),
         ()=>resolve(null),
-        {enableHighAccuracy:true,timeout:3500,maximumAge:120000}
+        {enableHighAccuracy:true,timeout:6000,maximumAge:120000}
       );
     });
     const cityPoint={lat:Number(city.lat),lon:Number(city.lng),source:'city'};
     const runSearch=async()=>{
       const run=++mosqueSearchRun;
-      out.textContent='در حال تعیین موقعیت…';
+      out.textContent='در حال دریافت موقعیت و بانک آفلاین مسجدها…';
       try{
-        const [gps]=await Promise.all([getPosition(),loadLeaflet()]);
+        const [gps,dataset]=await Promise.all([getPosition(),loadIranMosques(),loadLeaflet()]);
         if(run!==mosqueSearchRun||!mapEl.isConnected)return;
-        const point=gps||cityPoint,lat=point.lat,lon=point.lon;
-        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ GPS را فعال کنید یا شهر را انتخاب کنید.';return;}
+        const point=gps||cityPoint,lat=Number(point.lat),lon=Number(point.lon);
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)){out.textContent='موقعیت معتبر نیست؛ دسترسی GPS را فعال کنید یا شهر را انتخاب کنید.';return;}
+        const all=dataset.mosques;
+        const nearest=all.map(m=>({
+          id:m.id,name:m.name||'مسجد',address:m.address||'نشانی ثبت نشده',
+          lat:Number(m.lat),lon:Number(m.lon),
+          distance:mosqueDistanceKm(lat,lon,Number(m.lat),Number(m.lon))
+        })).filter(m=>Number.isFinite(m.lat)&&Number.isFinite(m.lon)&&Number.isFinite(m.distance))
+          .sort((a,b)=>a.distance-b.distance).slice(0,20);
+        if(!nearest.length){out.textContent='در بانک آفلاین مسجدی ثبت نشده است.';return;}
         if(mosqueMap){mosqueMap.remove();mosqueMap=null;}
-        mosqueMap=L.map(mapEl,{zoomControl:true}).setView([lat,lon],14);
+        mosqueMap=L.map(mapEl,{zoomControl:true}).setView([lat,lon],13);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqueMap);
         mosqueLayer=L.layerGroup().addTo(mosqueMap);
         const mosqueIcon=L.divIcon({className:'mosque-marker',html:'<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid white;border-radius:50%;background:#087f5b;color:white;box-shadow:0 2px 7px #0006;font-size:21px">🕌</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]});
-        const showItems=(items)=>{
-          mosqueLayer.clearLayers();
-          L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
-          items.forEach(x=>L.marker([x.lat,x.lon],{icon:mosqueIcon}).addTo(mosqueLayer).bindPopup('<b>'+esc(x.name)+'</b><br>'+esc(x.address||'نشانی ثبت نشده')+'<br>فاصله تقریبی: '+fa(x.distance)+' کیلومتر'));
-          const bounds=mosqueLayer.getBounds();if(bounds.isValid())mosqueMap.fitBounds(bounds.pad(0.15),{maxZoom:15});
-        };
-        L.circleMarker([lat,lon],{radius:7,color:'#1565c0',fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت شما');
-        const cacheKey='ofoq_mosques_v2_'+lat.toFixed(2)+'_'+lon.toFixed(2);
-        let cached=null;
-        try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(_){}
-        if(cached&&Array.isArray(cached.items)&&Date.now()-cached.savedAt<6*60*60*1000){
-          showItems(cached.items);
-          out.textContent=fa(cached.items.length)+' مسجد از حافظه ذخیره‌شده نمایش داده شد؛ در حال بررسی به‌روزرسانی…';
-        }else out.textContent='در حال جست‌وجوی مسجدهای نزدیک…';
-        const query='[out:json][timeout:6];(nwr["amenity"="mosque"](around:10000,'+lat+','+lon+');nwr["amenity"="place_of_worship"]["religion"="muslim"](around:10000,'+lat+','+lon+'););out center tags;';
-        const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-        const data=await Promise.any(endpoints.map(async endpoint=>{
-          const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),7000);
-          try{
-            const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query),signal:ctl.signal});
-            if(!res.ok)throw new Error('HTTP '+res.status);
-            return await res.json();
-          }finally{clearTimeout(timer);}
-        }));
-        if(run!==mosqueSearchRun||!mapEl.isConnected)return;
-        const items=(data.elements||[])
-          .filter(x=>x.tags&&(x.tags.religion==='muslim'||x.tags.amenity==='mosque'||x.tags.building==='mosque'))
-          .map(x=>({name:x.tags.name||'مسجد',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,address:[x.tags['addr:street'],x.tags['addr:city']].filter(Boolean).join('،')}))
-          .filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)))
-          .map(x=>{const rad=Math.PI/180,dl=(Number(x.lat)-lat)*rad,dg=(Number(x.lon)-lon)*rad,a=Math.sin(dl/2)**2+Math.cos(lat*rad)*Math.cos(Number(x.lat)*rad)*Math.sin(dg/2)**2;x.distance=Math.round(6371*2*Math.asin(Math.sqrt(a))*10)/10;return x;})
-          .sort((a,b)=>a.distance-b.distance);
-        const nearest=items.slice(0,20);
-        if(!nearest.length){if(!cached)out.textContent='در شعاع ۱۰ کیلومتری مسجد ثبت‌شده‌ای پیدا نشد؛ اطلاعات OpenStreetMap ممکن است کامل نباشد.';return;}
-        showItems(nearest);
-        try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:nearest}));}catch(_){}
-        out.textContent=fa(nearest.length)+' مسجد نزدیک نمایش داده شد. '+(point.source==='gps'?'موقعیت با GPS تعیین شد.':'از مختصات شهر انتخاب‌شده استفاده شد.');
-      }catch(_){
+        const nearestIcon=L.divIcon({className:'mosque-marker mosque-marker-nearest',html:'<span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:3px solid white;border-radius:50%;background:#d97706;color:white;box-shadow:0 0 0 5px #f59e0b55,0 2px 8px #0008;font-size:24px">🕌</span>',iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-18]});
+        L.circleMarker([lat,lon],{radius:8,color:'#1565c0',weight:3,fillColor:'#42a5f5',fillOpacity:1}).addTo(mosqueLayer).bindPopup('موقعیت فعلی شما');
+        nearest.forEach((m,index)=>{
+          const marker=L.marker([m.lat,m.lon],{icon:index===0?nearestIcon:mosqueIcon}).addTo(mosqueLayer);
+          marker.bindPopup('<b>'+esc(m.name)+'</b><br>'+esc(m.address)+'<br>فاصله مستقیم: '+fa(m.distance.toFixed(1))+' کیلومتر'+(index===0?'<br><b>نزدیک‌ترین مسجد</b>':''));
+        });
+        if(nearest[0].distance<20){
+          const bounds=mosqueLayer.getBounds();if(bounds.isValid())mosqueMap.fitBounds(bounds.pad(0.18),{maxZoom:15});
+        }
+        const first=nearest[0];
+        out.innerHTML='<div class="mosque-summary"><b>نزدیک‌ترین مسجد</b><strong>'+esc(first.name)+'</strong><span>فاصلهٔ مستقیم: '+fa(first.distance.toFixed(1))+' کیلومتر</span><small>'+esc(first.address)+'</small></div><p class="hint">'+fa(nearest.length)+' مسجد نزدیک از مجموع '+fa(dataset.count||all.length)+' مسجد موجود در بانک آفلاین ایران روی نقشه نشان داده شدند. '+(point.source==='gps'?'موقعیت با GPS تعیین شد.':'از مختصات شهر انتخاب‌شده استفاده شد.')+'</p>';
+      }catch(error){
         if(run!==mosqueSearchRun)return;
-        out.textContent='پاسخ سرویس نقشه دریافت نشد. '+(cached?'نتایج ذخیره‌شده همچنان روی نقشه هستند.':'لطفاً چند لحظه بعد دوباره تلاش کنید.');
+        out.textContent='بانک آفلاین مسجدهای ایران بارگذاری نشد. لطفاً اتصال اینترنت را برای دریافت نقشهٔ پایه بررسی کنید و دوباره تلاش کنید.';
       }
-      setTimeout(()=>{if(mosqueMap&&mapEl.isConnected)mosqueMap.invalidateSize();},150);
+      setTimeout(()=>{if(mosqueMap&&mapEl.isConnected)mosqueMap.invalidateSize();},180);
     };
     document.getElementById('mosqueSearch').onclick=runSearch;
     runSearch();
