@@ -24,7 +24,6 @@
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   };
     !Number.isNaN(Date.parse(value + 'T12:00:00Z'));
-  const dayStart = value => validDate(value) ? Date.parse(value + 'T00:00:00') : NaN;
   const endOfDay = value => validDate(value) ? Date.parse(value + 'T23:59:59') : NaN;
   function official(notice) {
     if (!notice || notice.verified !== true || !notice.sourceName || !notice.sourceUrl) return false;
