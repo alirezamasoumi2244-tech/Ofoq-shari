@@ -278,6 +278,13 @@
       const data=await request('https://api.open-meteo.com/v1/forecast?'+q.toString(),15000);
       if(!document.getElementById('app'))return;
       const cur=data.current,h=data.hourly,d=data.daily;
+      try {
+        if(window.Native&&Native.weatherUpdate) {
+          Native.weatherUpdate(city.name,Number(city.lat),Number(city.lng),Number(cur.temperature_2m),Number(cur.weather_code));
+          Native.weatherAlerts(state.weatherAlertsEnabled!==false);
+        }
+      } catch(_) {}
+
       const now=new Date(), hourRows=[];
       for(let i=0;i<Math.min(24,h.time.length);i++){
         const tm=new Date(h.time[i]);
@@ -294,6 +301,7 @@
         '<section class="card weather-detail"><h3>پیش‌بینی ساعتی</h3><div class="weather-hours">'+hourRows.join('')+'</div></section>'+
         '<section class="card weather-detail"><h3>پیش‌بینی ۷ روز آینده</h3>'+days+'</section>'+
         '<section class="card weather-detail"><h3>طلوع و غروب خورشید</h3>'+d.sunrise.map((x,i)=>'<div class="weather-sun"><span>'+esc(new Date(d.time[i]+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long'}))+'</span><b>طلوع '+fa(new Date(x).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</b><b>غروب '+fa(new Date(d.sunset[i]).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</b></div>').join('')+'</section>'+
+        '<section class="card weather-detail"><h3>اعلان‌های آب‌وهوا</h3><label class="weather-alert-setting"><input type="checkbox" id="weatherAlertsToggle" '+(state.weatherAlertsEnabled===false?'':'checked')+'> دریافت هشدار خودکار بارندگی و تغییر محسوس دما از افق شرعی</label><small class="hint">بررسی پس‌زمینه تقریباً هر ۶ ساعت انجام می‌شود و برای کاهش مزاحمت، اعلان‌ها محدود می‌شوند.</small></section>'+
         '<p class="hint">منبع داده: Open-Meteo · پیش‌بینی‌ها تقریبی‌اند و ممکن است با شرایط محلی تفاوت داشته باشند.</p>';
     } catch(e) {
       app.innerHTML=head('پیش‌بینی آب‌وهوا')+card('<p class="hint">دریافت پیش‌بینی کامل ممکن نشد. اتصال اینترنت را بررسی و دوباره وارد این صفحه شوید.</p>');
@@ -306,6 +314,12 @@
     if(page==='ramadan')renderRamadan(app,{city:ctx.city,times:ctx.times});
     if(page==='widgets')renderWidgets(app);
   }
+  document.addEventListener('change',e=>{
+    if(e.target.id==='weatherAlertsToggle'){
+      state.weatherAlertsEnabled=!!e.target.checked;save();
+      try{if(window.Native&&Native.weatherAlerts)Native.weatherAlerts(state.weatherAlertsEnabled);}catch(_){}
+    }
+  });
   document.addEventListener('change',e=>{if(e.target.id==='quranSurah')loadSurah(Number(e.target.value));});
   document.addEventListener('input',e=>{if(e.target.id==='quranSearch')renderVerses(state.ayah||1);});
   document.addEventListener('click',e=>{
