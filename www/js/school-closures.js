@@ -17,11 +17,11 @@
       if (settings.custom && settings.custom.name) {
         return { province: '', city: settings.custom.name, grade: 'همه مقاطع' };
       }
-      const city = Array.isArray(window.CITIES)
-        ? window.CITIES.find(item => item.id === settings.cityId)
+      const city = typeof CITIES !== 'undefined'
+        ? CITIES.find(item => item.id === settings.cityId)
         : null;
-      const fallback = Array.isArray(window.CITIES)
-        ? window.CITIES.find(item => item.id === 'tehran')
+      const fallback = typeof CITIES !== 'undefined'
+        ? CITIES.find(item => item.id === 'tehran')
         : null;
       const selected = city || fallback;
       return {
