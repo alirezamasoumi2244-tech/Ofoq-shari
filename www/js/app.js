@@ -458,7 +458,7 @@
         '<b>' + fa(i + 1) + '</b><small><span>' + new Date(ms).getUTCDate() + '</span><span>' + fa(hp.day) + '</span></small></button>';
     }
     const sel = cal.sel, sp = parts(_fP, sel), hs = parts(_fH, sel + off), oc = occOf(sp, hs);
-    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off)).qamari;
+    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off), new Date(sel)).qamari;
     return '<div class="cal-h"><button class="cal-nav" data-cal-nav="-1" aria-label="ماه قبل">' + ic('back') + '</button>' +
       '<div class="t"><b>' + SH_M[sp0.month - 1] + ' ' + fa(sp0.year) + '</b><small>' + esc(hSub) + ' · <span dir="ltr">' + esc(gSub) + '</span></small></div>' +
       '<button class="cal-nav" data-cal-nav="1" aria-label="ماه بعد">' + ic('chev') + '</button></div>' +
@@ -1122,12 +1122,17 @@
     };
     return tryRange(-60, 60) || tryRange(-450, 450);
   }
-  function _cvFormatAll(dt) {
+  function _cvFormatAll(dt, weekdayDate) {
     if (!dt || isNaN(dt.getTime())) return null;
-    const fmt = (loc, o) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(dt);
+    const fmt = (loc, o, date = dt) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
+    // Keep the Hijri date calculation/offset, but anchor its weekday to the
+    // same civil day as Shamsi/Gregorian. A one-day Hijri correction must not
+    // shift the displayed weekday.
+    const hijriWeekday = fmt('fa-IR', { weekday: 'long' }, weekdayDate || dt);
+    const hijriDate = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' });
     return {
       shamsi: fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-      qamari: fmt('fa-IR-u-ca-islamic-civil', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      qamari: hijriWeekday + '، ' + hijriDate,
       greg: fmt('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       gregEn: fmt('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       iso: fmt('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
