@@ -66,7 +66,8 @@ jobs:
           node --check www/js/app.js
           node --check www/js/content.js
           node --check www/js/edition-features.js
-          node --check www/js/update-notifier.js\n          node --check www/js/school-closures.js\n          node --check www/js/edition-features.js
+          node --check www/js/update-notifier.js
+          node --check www/js/school-closures.js
           node --check www/js/native.js
       - name: Run prayer-time tests
         run: npm test
