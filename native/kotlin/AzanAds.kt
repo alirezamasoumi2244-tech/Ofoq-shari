@@ -146,6 +146,7 @@ object AzanAds {
                             slot.loading = false
                             slot.status?.visibility = View.GONE
                             slot.adView?.visibility = View.VISIBLE
+                            notifyLoaded(slot)
                             Log.i(TAG, "[${slot.name}] Native ad loaded placement=${slot.placementId}")
                         }
                     }
@@ -209,7 +210,7 @@ object AzanAds {
     private fun rectOf(a: JSONArray?): IntArray? {
         if (a == null || a.length() != 4) return null
         val l=a.optDouble(0); val t=a.optDouble(1); val w=a.optDouble(2); val h=a.optDouble(3)
-        if (w < 10 || h < 10) return null
+        if (w < 10 || h < 1) return null
         val d = activity?.resources?.displayMetrics?.density ?: 1f
         return intArrayOf((l*d).toInt(), (t*d).toInt(), (w*d).toInt(), (h*d).toInt())
     }
@@ -249,7 +250,19 @@ object AzanAds {
 
     private fun place(slot: Slot, r: IntArray?, width: Int, height: Int, scrollX: Int, scrollY: Int) {
         val frame = slot.wrap ?: return
-        if (r == null || !onScreen(r, width, height, scrollX, scrollY)) {
+        if (r == null) {
+            frame.visibility = View.GONE
+            slot.visible = false
+            return
+        }
+        // A 1px DOM stub triggers preloading without reserving visible space.
+        if (r[3] < 12) {
+            frame.visibility = View.GONE
+            slot.visible = true
+            load(slot)
+            return
+        }
+        if (!onScreen(r, width, height, scrollX, scrollY)) {
             frame.visibility = View.GONE
             slot.visible = false
             return
@@ -269,8 +282,7 @@ object AzanAds {
         slot.retry?.let(main::removeCallbacks); slot.retry=null
         val ad=slot.adView ?: return
         slot.loading=true
-        slot.status?.text="در حال دریافت تبلیغ…"
-        slot.status?.visibility=View.VISIBLE
+        slot.status?.visibility=View.GONE
         try { ad.loadAd() }
         catch (e: Exception) {
             slot.loading=false
@@ -280,22 +292,23 @@ object AzanAds {
     }
 
     private fun showError(slot: Slot, reason: String, stage: String) {
-        val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
-            .format(java.util.Date())
-        val report = """
-            خطای دریافت تبلیغ
-            جایگاه: ${slot.name}
-            مرحله: $stage
-            خطا: $reason
-            شناسه جایگاه: ${slot.placementId}
-            وضعیت SDK: $sdkState
-            زمان: $time
-
-            برای ارسال گزارش، متن را لمس طولانی کن و کپی را بزن.
-        """.trimIndent()
-        slot.status?.text = report
-        slot.status?.visibility = View.VISIBLE
+        // Fail silently in the user interface; keep diagnostics in Logcat only.
+        slot.status?.visibility = View.GONE
+        slot.wrap?.visibility = View.GONE
         slot.lastError = reason
+        Log.w(TAG, "[${slot.name}] $stage failed: $reason (SDK: $sdkState)")
+    }
+
+    private fun notifyLoaded(slot: Slot) {
+        val name = slot.name
+        try {
+            webView?.evaluateJavascript(
+                "window.__azanAdLoaded && window.__azanAdLoaded('$name')",
+                null
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "could not notify web view that ${slot.name} loaded", e)
+        }
     }
 
     private fun scheduleRetry(slot: Slot) {
