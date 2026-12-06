@@ -189,9 +189,9 @@ if dependency not in b:
         b += "\n\ndependencies {\n    " + dependency + "\n}\n"
 if work_dependency not in b:
     if "dependencies {" in b:
-        b = b.replace("dependencies {", "dependencies {\\n    " + work_dependency, 1)
+        b = b.replace("dependencies {", "dependencies {\n    " + work_dependency, 1)
     else:
-        b += "\\n\\ndependencies {\\n    " + work_dependency + "\\n}\\n"
+        b += "\n\ndependencies {\n    " + work_dependency + "\n}\n"
 open(ag, "w", encoding="utf-8").write(b)
 print("Adivery SDK and WorkManager applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 
