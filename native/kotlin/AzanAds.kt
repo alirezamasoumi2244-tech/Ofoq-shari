@@ -25,6 +25,7 @@ import org.json.JSONTokener
 object AzanAds {
     private const val TAG = "AzanAds"
     private const val HOME_PLACEMENT = "4177bf43-7574-443c-b930-acb5775cf6aa"
+    private const val CALENDAR_PLACEMENT = "b717f4e8-669a-4da9-bd10-fb84aa9afb0f"
     private val AZAN_PLACEMENTS = listOf(
         "8eec5f96-9daf-4936-92b5-ace6239f6164",
         "3391098b-2a21-4b5a-a870-560ea156ac10",
@@ -51,8 +52,9 @@ object AzanAds {
     private var activity: Activity? = null
     private var webView: WebView? = null
     private val homeSlot = Slot("home", HOME_PLACEMENT)
+    private val calendarSlot = Slot("calendar", CALENDAR_PLACEMENT)
     private val azanSlots = AZAN_PLACEMENTS.mapIndexed { i, id -> Slot("azan${i+1}", id) }
-    private val allSlots get() = listOf(homeSlot) + azanSlots
+    private val allSlots get() = listOf(homeSlot, calendarSlot) + azanSlots
     private var attached = false
     private var bridgeAttached = false
     private var active = false
@@ -186,16 +188,19 @@ object AzanAds {
         if (!active) return
         val wv = webView ?: return
         var home: IntArray? = null
+        var calendar: IntArray? = null
         var azan: JSONArray? = null
         try {
             var value: Any? = JSONTokener(result ?: "null").nextValue()
             if (value is String) value = JSONTokener(value).nextValue()
             if (value is JSONObject) {
                 home = rectOf(value.optJSONArray("home"))
+                calendar = rectOf(value.optJSONArray("calendar"))
                 azan = value.optJSONArray("azan")
             }
         } catch (e: Exception) { Log.w(TAG, "rect parse failed: ${e.message}") }
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        place(calendarSlot, calendar, wv.width, wv.height, wv.scrollX, wv.scrollY)
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
         }
