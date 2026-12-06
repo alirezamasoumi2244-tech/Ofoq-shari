@@ -38,7 +38,9 @@ class AzanPlugin : Plugin() {
     fun schedule(call: PluginCall) {
         try {
             val events = call.getString("events") ?: "[]"
-            AzanCore.save(context, events, call.getString("config") ?: "{}")
+            val config = call.getString("config") ?: "{}"
+            AzanCore.save(context, events, config)
+            WeatherWorker.sync(context, org.json.JSONObject(config))
             AzanCore.scheduleNext(context)
             call.resolve(JSObject().put("count", JSONArray(events).length()))
         } catch (e: Exception) { call.reject(e.message ?: "schedule failed") }
