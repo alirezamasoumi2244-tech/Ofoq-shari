@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -38,7 +39,13 @@ class AzanPlugin : Plugin() {
     fun schedule(call: PluginCall) {
         try {
             val events = call.getString("events") ?: "[]"
-            AzanCore.save(context, events, call.getString("config") ?: "{}")
+            val config = call.getString("config") ?: "{}"
+            AzanCore.save(context, events, config)
+            val cfg = org.json.JSONObject(config)
+            try { WeatherWorker.sync(context, cfg) }
+            catch (e: Exception) { Log.w("AzanPlugin", "Weather worker scheduling skipped", e) }
+            try { SchoolClosureWorker.sync(context, cfg) }
+            catch (e: Exception) { Log.w("AzanPlugin", "School worker scheduling skipped", e) }
             AzanCore.scheduleNext(context)
             call.resolve(JSObject().put("count", JSONArray(events).length()))
         } catch (e: Exception) { call.reject(e.message ?: "schedule failed") }
@@ -235,6 +242,18 @@ class AzanPlugin : Plugin() {
      * AzanAds جایگاه‌ها را بر اساس مختصات صفحه مدیریت می‌کند. */
 
     /** روشن کردن موتور تبلیغ (idempotent؛ از هر رندر صفحهٔ وب صدا زده می‌شود). */
+    /** Show a preloaded feature interstitial when ready; never block navigation on a miss. */
+    @PluginMethod
+    fun showInterstitial(call: PluginCall) {
+        try {
+            val feature = call.getString("slot") ?: ""
+            val shown = OfoqInterstitialAds.showIfReady(activity, feature)
+            call.resolve(JSObject().put("shown", shown))
+        } catch (e: Exception) {
+            call.resolve(JSObject().put("shown", false).put("error", e.message ?: "interstitial skipped"))
+        }
+    }
+
     @PluginMethod
     fun adsShow(call: PluginCall) {
         try {

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/update-notifier-1.8.5]
+    branches: [feature/weather-notification-1.8.5]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'feature/update-notifier-1.8.5' || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'feature/weather-notification-1.8.5' || github.ref }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -31,11 +31,13 @@ jobs:
         run: npm install
       - name: Check JavaScript syntax
         run: |
-          node --check www/js/app.js
-          node --check www/js/content.js
-          node --check www/js/edition-features.js
-          node --check www/js/update-notifier.js
-          node --check www/js/native.js
+          set -e
+          for file in www/js/*.js; do
+            [ -f "$file" ] || continue
+            echo "Checking $file"
+            node --check "$file"
+          done
+          node --check tools/update-school-closures.js
       - name: Run prayer-time tests
         run: npm test
       - name: Prepare Android project
@@ -51,12 +53,12 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           source = path.read_text(encoding="utf-8")
-          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>185", source, count=1)
-          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(["'][^"']*["'])""", r'\g<1>"1.8.5"', source, count=1)
+          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>226", source, count=1)
+          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(["'][^"']*["'])""", r'\g<1>"2.2.6"', source, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not safely set Android versionCode/versionName")
           path.write_text(source, encoding="utf-8")
-          print("Android versionCode=185, versionName=1.8.5")
+          print("Android versionCode=226, versionName=2.2.6")
           PY
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -98,17 +100,17 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ofoq-Shari-1.8.5-release-signed
+          name: Ofoq-Shari-2.2.6-release-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish direct APK download on GitHub Releases
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.5-test
-          name: Ofoq Shari 1.8.5 — Experimental APK
+          tag_name: v2.2.6-test
+          name: Ofoq Shari 2.2.6 — Experimental APK
           body: |
-            نسخه آزمایشی افق شرعی ۱.۸.۵
+            نسخه آزمایشی افق شرعی ۲.۲.۶
             فایل APK امضاشده را مستقیماً از بخش Assets دریافت کنید.
           prerelease: true
           make_latest: false

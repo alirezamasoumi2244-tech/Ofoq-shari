@@ -42,7 +42,7 @@
   const DEF = {
     cityId: 'tehran', custom: null,
     enabled: { fajr: true, dhuhr: true, asr: false, maghrib: true, isha: false },
-    volume: 1, pre: 0, offsets: {}, muezzinId: 'afasy', hijriOffset: 1, // +1: islamic-civil often 1 day behind Iranian visual calendar
+    volume: 1, pre: 0, offsets: {}, muezzinId: 'afasy', hijriOffset: 1, weatherEnabled: true, schoolNotifEnabled: true, // background weather and school notifications
     muezzins: [{ id: 'afasy', name: 'اذان پیش‌فرض', path: '', file: '' }],
     setupDone: false,
     obStep: 0,               // onboarding wizard slide (0=city, 1=notifications, 2=battery, 3=azan)
@@ -150,6 +150,7 @@
     if (S.custom) return S.custom;
     return CITIES.find(c => c.id === S.cityId) || CITIES[0];
   }
+  window.OfoqCurrentPlace = () => place();
   function nearestCity(lat, lng) {
     let best = CITIES[0], bestD = 1e18;
     for (const c of CITIES) {
@@ -361,7 +362,11 @@
       quietStart: S.quietStart || 23,
       quietEnd: S.quietEnd || 5,
       ramadanHint: !!(S.ramadanMode && S.ramadanHint !== false),
-      vibratePre: S.vibratePre !== false
+      vibratePre: S.vibratePre !== false,
+      weatherEnabled: S.weatherEnabled !== false,
+      schoolNotifEnabled: S.schoolNotifEnabled !== false,
+      province: p.prov || '',
+      lat: p.lat, lng: p.lng
     });
   }
 
@@ -370,7 +375,7 @@
   const nav = document.getElementById('nav');
   let page = 'home', lastDay = '';
   const NAV = [['home', ic('home'), 'خانه'], ['times', ic('clock'), 'اوقات'], ['qibla', ic('compass'), 'قبله'], ['calendar', ic('cal'), 'تقویم'], ['tools', ic('grid'), 'ابزارها']];
-  const SUB = { city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
+  const SUB = { mosques: 'مسجدهای نزدیک', quran: 'قرآن کریم', weather: 'آب‌وهوا', school: 'تعطیلی مدارس', city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
 
   /* ---------- navigation: every screen is a history entry, so the phone's Back button returns to the previous menu ---------- */
   const TOP = ['times', 'qibla', 'calendar', 'tools', 'settings'];
@@ -389,7 +394,17 @@
     if (!want && typeof ov !== 'undefined' && !ov.hidden) return;
     Native.keepAwake(want);
   }
-  function go(pg) {
+  let _pendingInterstitialNavigation = false;
+  function go(pg, bypassInterstitial) {
+    const placement = ({ mosques: 'mosques', quran: 'quran', weather: 'weather', convert: 'convert' })[pg];
+    if (!bypassInterstitial && placement && Native.available()) {
+      if (_pendingInterstitialNavigation) return;
+      _pendingInterstitialNavigation = true;
+      Promise.resolve(Native.showInterstitial(placement))
+        .catch(() => null)
+        .finally(() => { _pendingInterstitialNavigation = false; go(pg, true); });
+      return;
+    }
     if (pg === page) return show(pg);
     const k = stack.lastIndexOf(pg);
     if (k >= 0) { history.go(k - (stack.length - 1)); return; }          // already open below: step back to it
@@ -458,7 +473,7 @@
         '<b>' + fa(i + 1) + '</b><small><span>' + new Date(ms).getUTCDate() + '</span><span>' + fa(hp.day) + '</span></small></button>';
     }
     const sel = cal.sel, sp = parts(_fP, sel), hs = parts(_fH, sel + off), oc = occOf(sp, hs);
-    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off)).qamari;
+    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off), new Date(sel)).qamari;
     return '<div class="cal-h"><button class="cal-nav" data-cal-nav="-1" aria-label="ماه قبل">' + ic('back') + '</button>' +
       '<div class="t"><b>' + SH_M[sp0.month - 1] + ' ' + fa(sp0.year) + '</b><small>' + esc(hSub) + ' · <span dir="ltr">' + esc(gSub) + '</span></small></div>' +
       '<button class="cal-nav" data-cal-nav="1" aria-label="ماه بعد">' + ic('chev') + '</button></div>' +
@@ -471,7 +486,8 @@
   function refreshCal() { const h = document.getElementById('calHost'); if (h) h.innerHTML = calHtml(); }
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>';
+      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+      '<h2 class="section-label">پیشنهاد ویژه</h2>' + adSlotHtml('adSlotCalendar');
   }
 
   /* ---------- pages ---------- */
@@ -655,6 +671,8 @@
       '</section>' +
       '<h2>اعلان هوشمند</h2><section class="menu">' +
         '<div class="mi"><span><b>اعلان هوشمند</b><small>شهر، ساعت اذان و متن مناسب هر وقت</small></span><button class="sw' + (S.smartNotif !== false ? ' on' : '') + '" data-smartn="1"></button></div>' +
+        '<div class="mi"><span><b>اعلان وضعیت آب‌وهوا</b><small>نمایش دما و وضعیت هوا؛ هدف به‌روزرسانی هر ۲۰ دقیقه</small></span><button class="sw' + (S.weatherEnabled !== false ? ' on' : '') + '" data-weather="1"></button></div>' +
+        '<div class="mi"><span><b>اعلان تعطیلی مدارس</b><small>اطلاعیه‌های رسمی شهر انتخاب‌شده در پس‌زمینه</small></span><button class="sw' + (S.schoolNotifEnabled !== false ? ' on' : '') + '" data-schoolnotify="1"></button></div>' +
         '<div class="mi"><span><b>ویبره یادآوری</b><small>لرزش هنگام اعلان قبل از اذان</small></span><button class="sw' + (S.vibratePre !== false ? ' on' : '') + '" data-vibpre="1"></button></div>' +
         '<div class="mi"><span><b>ساعات سکوت شب</b><small>یادآوری غیرصبح در شب قطع شود</small></span><button class="sw' + (S.quietHours ? ' on' : '') + '" data-quiet="1"></button></div>' +
         '<div class="mi"><span><b>راهنمای رمضان</b><small>متن اضافه برای مغرب</small></span><button class="sw' + (S.ramadanHint !== false ? ' on' : '') + '" data-ramhint="1"></button></div>' +
@@ -989,6 +1007,7 @@
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
       ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش']]],
+      ['امکانات بیشتر', [['mosques', 'pin', 'مسجدهای نزدیک'], ['quran', 'text', 'قرآن کریم'], ['weather', 'sun', 'آب‌وهوا'], ['school', 'info', 'تعطیلی مدارس']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
@@ -1122,12 +1141,17 @@
     };
     return tryRange(-60, 60) || tryRange(-450, 450);
   }
-  function _cvFormatAll(dt) {
+  function _cvFormatAll(dt, weekdayDate) {
     if (!dt || isNaN(dt.getTime())) return null;
-    const fmt = (loc, o) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(dt);
+    const fmt = (loc, o, date = dt) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
+    // Keep the Hijri date calculation/offset, but anchor its weekday to the
+    // same civil day as Shamsi/Gregorian. A one-day Hijri correction must not
+    // shift the displayed weekday.
+    const hijriWeekday = fmt('fa-IR', { weekday: 'long' }, weekdayDate || dt);
+    const hijriDate = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' });
     return {
       shamsi: fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-      qamari: fmt('fa-IR-u-ca-islamic-civil', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      qamari: hijriWeekday + '، ' + hijriDate,
       greg: fmt('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       gregEn: fmt('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       iso: fmt('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -1222,7 +1246,7 @@ function renderFaq() {
   }
 
 
-  const R = { home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  const R = { home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare, mosques: () => window.renderMosques && window.renderMosques(), quran: () => window.renderQuran && window.renderQuran(), weather: () => window.renderWeather && window.renderWeather(), school: () => window.openSchoolClosures && window.openSchoolClosures() };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
@@ -1232,7 +1256,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'mosques', 'quran', 'weather', 'school'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
@@ -1244,9 +1268,12 @@ function renderFaq() {
      آن متعلق به محتوای صفحه است و همراه اسکرول همان فهرست حرکت می‌کند. */
   function adSlotHtml(id, count) {
     if (!Native.available()) return '';
-    const slot = '<div class="ad-slot"><span>محل نمایش تبلیغ</span></div>';
-    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' +
-      new Array(count || 1).fill(slot).join('') + '</div>';
+    const names = id === 'adSlotHome' ? ['home'] : id === 'adSlotCalendar' ? ['calendar'] :
+      id === 'adSlotAzan' ? Array.from({ length: count || 1 }, (_, i) => 'azan' + (i + 1)) : [];
+    const slots = names.map(name => '<div class="ad-slot' +
+      (window.__loadedAdSlots && window.__loadedAdSlots[name] ? ' ad-loaded' : '') +
+      '" data-ad-name="' + name + '" aria-label="تبلیغ"></div>').join('');
+    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
   function syncAds() {
     if (!Native.available()) return;
@@ -1258,7 +1285,7 @@ function renderFaq() {
     function rect(el) {
       if (!el) return null;
       const b = el.getBoundingClientRect();
-      if (b.width < 8 || b.height < 8) return null;
+      if (b.width < 8 || b.height < 1) return null;
       // Native ad views are children of the WebView: use viewport coordinates.
       // getBoundingClientRect already includes page and nested-container scrolling.
       return [b.left, b.top, b.width, b.height]
@@ -1274,7 +1301,8 @@ function renderFaq() {
     }
     const azan = ov.hidden ? null : many('adSlotAzan');
     const home = ov.hidden ? one('adSlotHome') : null;
-    return JSON.stringify({ home: home, azan: azan, page: page || '', setup: !!S.setupDone });
+    const calendar = ov.hidden && page === 'calendar' ? one('adSlotCalendar') : null;
+    return JSON.stringify({ home: home, calendar: calendar, azan: azan, page: page || '', setup: !!S.setupDone });
   }
   window.__azanAdRects = function () { return adRectsJson(); };
   /* ارسال فوری مختصات به کد بومی — با requestAnimationFrame حداکثر یک‌بار در هر فریم */
@@ -1290,6 +1318,23 @@ function renderFaq() {
       try { b.onRects(adRectsJson()); } catch (e) {}
     });
   }
+  window.__loadedAdSlots = window.__loadedAdSlots || {};
+  window.__azanAdLoaded = function (name) {
+    window.__loadedAdSlots[name] = true;
+    const hostId = name === 'home' ? 'adSlotHome' : name === 'calendar' ? 'adSlotCalendar' : 'adSlotAzan';
+    const host = document.getElementById(hostId);
+    if (host) {
+      if (name.indexOf('azan') === 0) {
+        const index = Math.max(0, Number(name.slice(4)) - 1);
+        const slot = host.querySelectorAll('.ad-slot')[index];
+        if (slot) slot.classList.add('ad-loaded');
+      } else {
+        const slot = host.querySelector('.ad-slot');
+        if (slot) slot.classList.add('ad-loaded');
+      }
+    }
+    pushAdRects();
+  };
   window.addEventListener('scroll', pushAdRects, { passive: true });
   window.addEventListener('resize', pushAdRects);
   // The azan screen scroll listener is registered after ov is created below.
@@ -1464,7 +1509,7 @@ function renderFaq() {
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
-      S.cityId = el.dataset.city; S.custom = null; save(false);
+      S.cityId = el.dataset.city; S.custom = null; save(S.setupDone ? undefined : false);
       if (page === 'setup') return renderSetup();
       return renderCity();
     }
@@ -1574,6 +1619,8 @@ function renderFaq() {
     if (el.dataset.dgoal) { S.dailyGoal = !(S.dailyGoal !== false); save(false); renderDisplay(); }
     if (el.dataset.fri) { S.highlightFriday = !(S.highlightFriday !== false); applyUiPrefs(); save(false); renderDisplay(); }
     if (el.dataset.smartn) { S.smartNotif = !(S.smartNotif !== false); save(); renderNotif(); }
+    if (el.dataset.weather) { S.weatherEnabled = !(S.weatherEnabled !== false); save(); if (S.weatherEnabled) Native.askNotifications(); renderNotif(); }
+    if (el.dataset.schoolnotify) { S.schoolNotifEnabled = !(S.schoolNotifEnabled !== false); save(); if (S.schoolNotifEnabled) Native.askNotifications(); renderNotif(); }
     if (el.dataset.quiet) { S.quietHours = !S.quietHours; save(); renderNotif(); }
     if (el.dataset.ramhint) { S.ramadanHint = !(S.ramadanHint !== false); save(); renderNotif(); }
     if (el.dataset.vibpre) { S.vibratePre = !(S.vibratePre !== false); save(); renderNotif(); }

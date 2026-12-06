@@ -25,7 +25,9 @@
     volume: v => call('volume', { v }),
     vibrate: pat => call('vibrate', { pattern: [].concat(pat).join(',') }),
     openUrl: url => call('openUrl', { url: url || '' }),
-    /* تبلیغات تپسل — بنر پایین صفحه اذان (در مرورگر بی‌اثر است) */
+    /* Adivery interstitial: silently skips when no ad is ready. */
+    showInterstitial: slot => call('showInterstitial', { slot: slot || '' }),
+    /* Adivery native placements */
     adsShow: () => call('adsShow'),
     adsHide: () => call('adsHide')
   };

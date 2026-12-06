@@ -1,0 +1,57 @@
+name: Android build check
+
+on:
+  push:
+    branches:
+      - feature/weather-notification-1.8.5
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check JavaScript syntax
+        run: |
+          node --check www/js/app.js
+          node --check www/js/native.js
+          node --check www/js/school-closures.js
+          node --check www/js/extra-features.js
+          node --check tools/update-school-closures.js
+      - name: Run project tests
+        run: |
+          npm install
+          npm test
+      - name: Prepare Android project
+        run: bash setup.sh
+      - name: Assemble debug APK
+        run: |
+          cd android
+          ./gradlew :app:assembleDebug
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofoq-shari-2.2.6-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

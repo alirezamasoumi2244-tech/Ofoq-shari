@@ -16,6 +16,8 @@ class MainActivity : BridgeActivity() {
             Adivery.setLoggingEnabled(true)
             Adivery.configure(application, "4a24d53f-b4ae-47dc-a3a3-7417ed51894f")
             AzanAds.setSdkState("configure موفق")
+            try { OfoqInterstitialAds.initialize(this) }
+            catch (e: Exception) { Log.w("OfoqInterstitial", "Interstitial preload skipped", e) }
             Log.i("AzanAds", "Adivery configured")
         } catch (e: Exception) {
             AzanAds.setSdkState("خطای راه‌اندازی: ${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}")
