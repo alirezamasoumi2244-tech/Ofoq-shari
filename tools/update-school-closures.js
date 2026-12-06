@@ -165,12 +165,17 @@ async function main() {
   }
   const unique = new Map();
   notices.forEach(n => unique.set(n.id, n));
+  const nextNotices = [...unique.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 400);
+  const feedPath = 'www/data/school-closures.json';
+  let previous = null;
+  try { previous = JSON.parse(fs.readFileSync(feedPath, 'utf8')); } catch (_) {}
+  const sameNotices = previous && JSON.stringify(previous.notices || []) === JSON.stringify(nextNotices);
   const result = {
     schemaVersion: 1,
-    updatedAt: new Date().toISOString(),
-    notices: [...unique.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 400)
+    updatedAt: sameNotices ? previous.updatedAt : new Date().toISOString(),
+    notices: nextNotices
   };
-  fs.writeFileSync('www/data/school-closures.json', JSON.stringify(result, null, 2) + '\n');
-  console.log('Verified official notices:', result.notices.length);
+  if (!sameNotices) fs.writeFileSync(feedPath, JSON.stringify(result, null, 2) + '\n');
+  console.log('Verified official notices:', result.notices.length, sameNotices ? '(no changes)' : '(updated)');
 }
 main().catch(error => { console.error(error); process.exit(1); });
