@@ -124,7 +124,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         private const val NOTIFICATION_BASE = 45000
         private const val SEEN_KEY = "ofoq_school_seen_native_v1"
         // This stable feed is merged with the feature branch when the pull request is accepted.
-        private const val FEED_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/weather-notification-1.8.5/www/data/school-closures.json"
+        private const val FEED_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json"
         private const val PERIODIC_NAME = "ofoq_school_closures_periodic"
         private const val INITIAL_NAME = "ofoq_school_closures_initial"
 
