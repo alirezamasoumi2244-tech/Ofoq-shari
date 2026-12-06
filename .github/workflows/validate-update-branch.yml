@@ -37,6 +37,7 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+          node --check tools/update-school-closures.js
       - name: Run prayer-time tests
         run: npm test
       - name: Prepare Android project
@@ -57,7 +58,7 @@ jobs:
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not safely set Android versionCode/versionName")
           path.write_text(source, encoding="utf-8")
-          print("Android versionCode=185, versionName=1.8.5")
+          print("Android versionCode=226, versionName=2.2.6")
           PY
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -99,17 +100,17 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ofoq-Shari-1.8.5-release-signed
+          name: Ofoq-Shari-2.2.6-release-signed
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish direct APK download on GitHub Releases
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.5-test
-          name: Ofoq Shari 1.8.5 — Experimental APK
+          tag_name: v2.2.6-test
+          name: Ofoq Shari 2.2.6 — Experimental APK
           body: |
-            نسخه آزمایشی افق شرعی ۱.۸.۵
+            نسخه آزمایشی افق شرعی ۲.۲.۶
             فایل APK امضاشده را مستقیماً از بخش Assets دریافت کنید.
           prerelease: true
           make_latest: false
