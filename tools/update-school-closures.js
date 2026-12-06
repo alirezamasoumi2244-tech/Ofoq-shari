@@ -45,10 +45,28 @@ function tehranIso(date) {
   const get = type => (parts.find(p => p.type === type) || {}).value || '00';
   return get('year') + '-' + get('month').padStart(2, '0') + '-' + get('day').padStart(2, '0');
 }
+function tehranIso(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(date);
+  const get = type => (parts.find(p => p.type === type) || {}).value || '00';
+  return get('year') + '-' + get('month').padStart(2, '0') + '-' + get('day').padStart(2, '0');
+}
 function effectiveDates(text, publishedAt) {
   const published = new Date(publishedAt);
   const jalaliYear = persianParts(published).year;
   const monthPattern = Object.keys(months).join('|');
+  const datePattern = new RegExp('(\\d{1,2})\\s*(' + monthPattern + ')(?:\\s*ماه)?(?:\\s*(\\d{4}))?', 'g');
+  const dateMatches = [...text.matchAll(datePattern)];
+  if (dateMatches.length >= 2) {
+    const first = dateMatches[0], last = dateMatches[dateMatches.length - 1];
+    const startYear = Number(first[3] || jalaliYear);
+    let endYear = Number(last[3] || startYear);
+    if (!last[3] && months[last[2]] < months[first[2]]) endYear++;
+    const start = jalaliToIso(startYear, months[first[2]], Number(first[1]));
+    const end = jalaliToIso(endYear, months[last[2]], Number(last[1]));
+    if (start && end && end >= start) return { date: start, endAt: end };
+  }
   const range = new RegExp('(\\d{1,2})(?:\\s*(?:و|تا|لغایت|الی|-)\\s*(\\d{1,2}))?\\s*(' + monthPattern + ')(?:\\s*ماه)?(?:\\s*(\\d{4}))?');
   const match = text.match(range);
   if (match) {
@@ -59,11 +77,11 @@ function effectiveDates(text, publishedAt) {
     if (start && end && end >= start) return { date: start, endAt: end };
   }
   const today = new Date(publishedAt);
-  if (/\bامروز\b/.test(text)) {
+  if (text.includes('امروز')) {
     const iso = tehranIso(today);
     return { date: iso, endAt: iso };
   }
-  if (/\bفردا\b/.test(text)) {
+  if (text.includes('فردا')) {
     const tomorrow = tehranIso(new Date(today.getTime() + 86400000));
     return { date: tomorrow, endAt: tomorrow };
   }
@@ -98,10 +116,12 @@ function modeFor(text) {
   return null;
 }
 function decodeMessage(block) {
-  const textMatch = block.match(/<div class="tgme_widget_message_text js-message_text"[^>]*>([\s\S]*?)<\/div>/i);
-  const dateMatch = block.match(/<a class="tgme_widget_message_date" href="https:\/\/t\.me\/irimedu\/(\d+)"[^>]*>\s*<time datetime="([^"]+)"/i);
-  if (!textMatch || !dateMatch) return null;
-  return { text: clean(textMatch[1]), id: dateMatch[1], publishedAt: dateMatch[2] };
+  const textMatch = block.match(/<div[^>]*class="[^"]*tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+  const idMatch = block.match(/href="https:\/\/t\.me\/irimedu\/(\d+)(?:[^"]*)"/i) ||
+    block.match(/data-post="irimedu\/(\d+)"/i);
+  const timeMatch = block.match(/<time[^>]*datetime="([^"]+)"/i);
+  if (!textMatch || !idMatch || !timeMatch) return null;
+  return { text: clean(textMatch[1]), id: idMatch[1], publishedAt: timeMatch[1] };
 }
 
 async function main() {
