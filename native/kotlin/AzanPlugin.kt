@@ -237,6 +237,18 @@ class AzanPlugin : Plugin() {
      * AzanAds جایگاه‌ها را بر اساس مختصات صفحه مدیریت می‌کند. */
 
     /** روشن کردن موتور تبلیغ (idempotent؛ از هر رندر صفحهٔ وب صدا زده می‌شود). */
+    /** Show a preloaded feature interstitial when ready; never block navigation on a miss. */
+    @PluginMethod
+    fun showInterstitial(call: PluginCall) {
+        try {
+            val feature = call.getString("slot") ?: ""
+            val shown = OfoqInterstitialAds.showIfReady(activity, feature)
+            call.resolve(JSObject().put("shown", shown))
+        } catch (e: Exception) {
+            call.resolve(JSObject().put("shown", false).put("error", e.message ?: "interstitial skipped"))
+        }
+    }
+
     @PluginMethod
     fun adsShow(call: PluginCall) {
         try {
