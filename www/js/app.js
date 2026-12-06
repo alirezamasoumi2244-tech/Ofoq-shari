@@ -150,6 +150,7 @@
     if (S.custom) return S.custom;
     return CITIES.find(c => c.id === S.cityId) || CITIES[0];
   }
+  window.OfoqCurrentPlace = () => place();
   function nearestCity(lat, lng) {
     let best = CITIES[0], bestD = 1e18;
     for (const c of CITIES) {
@@ -372,7 +373,7 @@
   const nav = document.getElementById('nav');
   let page = 'home', lastDay = '';
   const NAV = [['home', ic('home'), 'خانه'], ['times', ic('clock'), 'اوقات'], ['qibla', ic('compass'), 'قبله'], ['calendar', ic('cal'), 'تقویم'], ['tools', ic('grid'), 'ابزارها']];
-  const SUB = { city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
+  const SUB = { mosques: 'مسجدهای نزدیک', quran: 'قرآن کریم', weather: 'آب‌وهوا', school: 'تعطیلی مدارس', city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
 
   /* ---------- navigation: every screen is a history entry, so the phone's Back button returns to the previous menu ---------- */
   const TOP = ['times', 'qibla', 'calendar', 'tools', 'settings'];
@@ -391,7 +392,17 @@
     if (!want && typeof ov !== 'undefined' && !ov.hidden) return;
     Native.keepAwake(want);
   }
-  function go(pg) {
+  let _pendingInterstitialNavigation = false;
+  function go(pg, bypassInterstitial) {
+    const placement = ({ mosques: 'mosques', quran: 'quran', weather: 'weather', convert: 'convert' })[pg];
+    if (!bypassInterstitial && placement && Native.available()) {
+      if (_pendingInterstitialNavigation) return;
+      _pendingInterstitialNavigation = true;
+      Promise.resolve(Native.showInterstitial(placement))
+        .catch(() => null)
+        .finally(() => { _pendingInterstitialNavigation = false; go(pg, true); });
+      return;
+    }
     if (pg === page) return show(pg);
     const k = stack.lastIndexOf(pg);
     if (k >= 0) { history.go(k - (stack.length - 1)); return; }          // already open below: step back to it
@@ -993,6 +1004,7 @@
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
       ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش']]],
+      ['امکانات بیشتر', [['mosques', 'pin', 'مسجدهای نزدیک'], ['quran', 'text', 'قرآن کریم'], ['weather', 'sun', 'آب‌وهوا'], ['school', 'info', 'تعطیلی مدارس']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
@@ -1231,7 +1243,7 @@ function renderFaq() {
   }
 
 
-  const R = { home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  const R = { home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare, mosques: () => window.renderMosques && window.renderMosques(), quran: () => window.renderQuran && window.renderQuran(), weather: () => window.renderWeather && window.renderWeather(), school: () => window.openSchoolClosures && window.openSchoolClosures() };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
@@ -1241,7 +1253,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'mosques', 'quran', 'weather', 'school'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
