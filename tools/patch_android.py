@@ -184,14 +184,14 @@ dependency = "implementation 'com.adivery:sdk:" + ADIVERY_VERSION + "'"
 WORK_DEPENDENCY = "implementation 'androidx.work:work-runtime-ktx:2.10.5'"
 if dependency not in b:
     if "dependencies {" in b:
-        b = b.replace("dependencies {", "dependencies {\\n    " + dependency, 1)
+        b = b.replace("dependencies {", "dependencies {\n    " + dependency, 1)
     else:
-        b += "\\n\\ndependencies {\\n    " + dependency + "\\n}\\n"
+        b += "\n\ndependencies {\n    " + dependency + "\n}\n"
 if WORK_DEPENDENCY not in b:
     if "dependencies {" in b:
-        b = b.replace("dependencies {", "dependencies {\\n    " + WORK_DEPENDENCY, 1)
+        b = b.replace("dependencies {", "dependencies {\n    " + WORK_DEPENDENCY, 1)
     else:
-        b += "\\n\\ndependencies {\\n    " + WORK_DEPENDENCY + "\\n}\\n"
+        b += "\n\ndependencies {\n    " + WORK_DEPENDENCY + "\n}\n"
 open(ag, "w", encoding="utf-8").write(b)
 print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 
