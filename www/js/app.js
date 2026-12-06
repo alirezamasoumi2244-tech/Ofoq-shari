@@ -1282,7 +1282,7 @@ function renderFaq() {
     function rect(el) {
       if (!el) return null;
       const b = el.getBoundingClientRect();
-      if (b.width < 8 || b.height < 8) return null;
+      if (b.width < 8 || b.height < 1) return null;
       // Native ad views are children of the WebView: use viewport coordinates.
       // getBoundingClientRect already includes page and nested-container scrolling.
       return [b.left, b.top, b.width, b.height]
@@ -1506,7 +1506,7 @@ function renderFaq() {
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
-      S.cityId = el.dataset.city; S.custom = null; save(false);
+      S.cityId = el.dataset.city; S.custom = null; save(S.setupDone ? undefined : false);
       if (page === 'setup') return renderSetup();
       return renderCity();
     }
