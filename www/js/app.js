@@ -1265,9 +1265,12 @@ function renderFaq() {
      آن متعلق به محتوای صفحه است و همراه اسکرول همان فهرست حرکت می‌کند. */
   function adSlotHtml(id, count) {
     if (!Native.available()) return '';
-    const slot = '<div class="ad-slot"><span>محل نمایش تبلیغ</span></div>';
-    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' +
-      new Array(count || 1).fill(slot).join('') + '</div>';
+    const names = id === 'adSlotHome' ? ['home'] : id === 'adSlotCalendar' ? ['calendar'] :
+      id === 'adSlotAzan' ? Array.from({ length: count || 1 }, (_, i) => 'azan' + (i + 1)) : [];
+    const slots = names.map(name => '<div class="ad-slot' +
+      (window.__loadedAdSlots && window.__loadedAdSlots[name] ? ' ad-loaded' : '') +
+      '" data-ad-name="' + name + '" aria-label="تبلیغ"></div>').join('');
+    return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
   function syncAds() {
     if (!Native.available()) return;
@@ -1312,6 +1315,23 @@ function renderFaq() {
       try { b.onRects(adRectsJson()); } catch (e) {}
     });
   }
+  window.__loadedAdSlots = window.__loadedAdSlots || {};
+  window.__azanAdLoaded = function (name) {
+    window.__loadedAdSlots[name] = true;
+    const hostId = name === 'home' ? 'adSlotHome' : name === 'calendar' ? 'adSlotCalendar' : 'adSlotAzan';
+    const host = document.getElementById(hostId);
+    if (host) {
+      if (name.indexOf('azan') === 0) {
+        const index = Math.max(0, Number(name.slice(4)) - 1);
+        const slot = host.querySelectorAll('.ad-slot')[index];
+        if (slot) slot.classList.add('ad-loaded');
+      } else {
+        const slot = host.querySelector('.ad-slot');
+        if (slot) slot.classList.add('ad-loaded');
+      }
+    }
+    pushAdRects();
+  };
   window.addEventListener('scroll', pushAdRects, { passive: true });
   window.addEventListener('resize', pushAdRects);
   // The azan screen scroll listener is registered after ov is created below.
