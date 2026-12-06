@@ -904,3 +904,7 @@ body[data-mode="light"] .chip-hol {
 .weather-day>small{grid-column:1/-1}
 .weather-sun{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.8rem}
 .weather-sun b{font-size:.78rem}
+
+/* Large native placement fixed at the bottom of the calendar page. */
+#adSlotCalendar .ad-slot{height:140px;min-height:140px;max-height:140px;padding:8px;border-radius:14px}
+#adSlotCalendar .ad-slot.loaded{height:140px!important;min-height:140px!important;max-height:140px!important}
