@@ -35,17 +35,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         if (city.isBlank()) return Result.success()
 
         return try {
-            val connection = (URL(FEED_URL).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 12000
-                readTimeout = 12000
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("Cache-Control", "no-cache")
-            }
-            val raw = try {
-                if (connection.responseCode !in 200..299) throw IllegalStateException("Feed HTTP ${connection.responseCode}")
-                connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            } finally { connection.disconnect() }
+            val raw = fetchFeed()
 
             val notices = JSONObject(raw).optJSONArray("notices") ?: return Result.success()
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Tehran") }.format(Date())
@@ -95,6 +85,28 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         }
     }
 
+    private fun fetchFeed(): String {
+        var lastError: Exception? = null
+        for (feedUrl in FEED_URLS) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL(feedUrl).openConnection() as HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 12000
+                connection.readTimeout = 12000
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("Cache-Control", "no-cache")
+                if (connection.responseCode !in 200..299) throw IllegalStateException("Feed HTTP ${connection.responseCode}")
+                return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (e: Exception) {
+                lastError = e
+            } finally {
+                connection?.disconnect()
+            }
+        }
+        throw lastError ?: IllegalStateException("No school feed endpoint available")
+    }
+
     private fun postNotification(id: String, title: String, body: String) {
         if (Build.VERSION.SDK_INT >= 26) {
             val manager = applicationContext.getSystemService(NotificationManager::class.java)
@@ -123,8 +135,11 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         private const val CHANNEL = "ofoq_school_closures"
         private const val NOTIFICATION_BASE = 45000
         private const val SEEN_KEY = "ofoq_school_seen_native_v1"
-        // This stable feed is merged with the feature branch when the pull request is accepted.
-        private const val FEED_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json"
+        // Prefer main after merge; fall back to the working feature branch during review.
+        private val FEED_URLS = listOf(
+            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json",
+            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/weather-notification-1.8.5/www/data/school-closures.json"
+        )
         private const val PERIODIC_NAME = "ofoq_school_closures_periodic"
         private const val INITIAL_NAME = "ofoq_school_closures_initial"
 
