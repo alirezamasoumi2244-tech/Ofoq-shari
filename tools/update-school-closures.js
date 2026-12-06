@@ -4,7 +4,6 @@ const fs = require('node:fs');
 
 const CHANNEL_URL = 'https://t.me/s/irimedu';
 const SOURCE_NAME = 'کانال رسمی وزارت آموزش‌وپرورش (@IRIMedu)';
-const html = '';
 const ascii = value => String(value || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const clean = value => ascii(String(value || '').replace(/<br\s*\/?>/gi, '\n')
@@ -50,7 +49,7 @@ function effectiveDates(text, publishedAt) {
   const published = new Date(publishedAt);
   const jalaliYear = persianParts(published).year;
   const monthPattern = Object.keys(months).join('|');
-  const range = new RegExp('(\\d{1,2})(?:\\s*(?:و|تا|لغایت|الی|-)\\s*(\\d{1,2}))?\\s*(' + monthPattern + ')(?:ماه)?(?:\\s*(\\d{4}))?');
+  const range = new RegExp('(\\d{1,2})(?:\\s*(?:و|تا|لغایت|الی|-)\\s*(\\d{1,2}))?\\s*(' + monthPattern + ')(?:\\s*ماه)?(?:\\s*(\\d{4}))?');
   const match = text.match(range);
   if (match) {
     const month = months[match[3]];
@@ -73,13 +72,15 @@ function effectiveDates(text, publishedAt) {
 function regionsFor(text) {
   if (/(سراسر کشور|تمام کشور|همه استان‌ها|کلیه استان‌ها)/.test(text))
     return [{ city: 'سراسری', province: 'سراسری', suffix: 'national' }];
-  const foundCities = cities.filter(c => text.includes(c.name));
+  const foundProvinces = provinces.filter(p => text.includes('استان ' + p));
+  const foundCities = cities.filter(c => text.includes(c.name) &&
+    !foundProvinces.includes(c.name));
   if (foundCities.length) {
     const unique = new Map(foundCities.map(c => [c.id, c]));
     return [...unique.values()].map(c => ({ city: c.name, province: c.province, suffix: c.id }));
   }
-  const foundProvinces = provinces.filter(p => text.includes(p));
-  return foundProvinces.map(p => ({ city: 'همه', province: p, suffix: p }));
+  const resolvedProvinces = foundProvinces.length ? foundProvinces : provinces.filter(p => text.includes(p));
+  return resolvedProvinces.map(p => ({ city: 'همه', province: p, suffix: p }));
 }
 function gradesFor(text) {
   const grades = [];
