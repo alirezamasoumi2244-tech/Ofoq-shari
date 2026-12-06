@@ -30,8 +30,12 @@ function persianParts(date) {
   return { year: get('year'), month: get('month'), day: get('day') };
 }
 function jalaliToIso(year, month, day) {
-  const guess = Date.UTC(year + 621, month - 1, day, 12);
-  for (let delta = -55; delta <= 55; delta++) {
+  // Jalali months 1-9 map roughly to March-December of Gregorian year +621;
+  // months 10-12 map to January-March of Gregorian year +622.
+  const gregorianYear = year + (month >= 10 ? 622 : 621);
+  const gregorianMonth = month >= 10 ? month - 10 : month + 2;
+  const guess = Date.UTC(gregorianYear, gregorianMonth, day, 12);
+  for (let delta = -35; delta <= 35; delta++) {
     const date = new Date(guess + delta * 86400000);
     const p = persianParts(date);
     if (p.year === year && p.month === month && p.day === day) return date.toISOString().slice(0, 10);
