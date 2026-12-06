@@ -391,7 +391,14 @@
     if (!want && typeof ov !== 'undefined' && !ov.hidden) return;
     Native.keepAwake(want);
   }
-  function go(pg) {
+  const INTERSTITIAL_PLACEMENTS = {
+    mosques: 'f43a9d84-2f35-4de1-9a14-ab06415df30a',
+    quran: '177a34de-4685-4cc2-ad50-8992b1cc1654',
+    weather: '4350147d-b3a4-4c5c-8ace-d8bd7fe32225',
+    convert: '6bc6bafb-f39e-4060-8b66-6b949b8b8cf8'
+  };
+  let adNavigationPending = false;
+  function goDirect(pg) {
     if (pg === page) return show(pg);
     const k = stack.lastIndexOf(pg);
     if (k >= 0) { history.go(k - (stack.length - 1)); return; }          // already open below: step back to it
@@ -401,6 +408,17 @@
     }
     stack.push(pg); try { history.pushState({ i: stack.length - 1 }, ''); } catch (e) {}
     show(pg);
+  }
+  function go(pg) {
+    if (pg === page) return show(pg);
+    const placement = INTERSTITIAL_PLACEMENTS[pg];
+    if (!placement || !Native.available()) return goDirect(pg);
+    if (adNavigationPending) return;
+    adNavigationPending = true;
+    Promise.resolve(Native.showInterstitial(placement)).catch(() => null).finally(() => {
+      adNavigationPending = false;
+      goDirect(pg);
+    });
   }
   function goRoot(pg) { stack = [pg]; try { history.replaceState({ i: 0 }, ''); } catch (e) {} show(pg); }
   function goBack(fb) { if (stack.length > 1) history.back(); else go(fb || 'home'); }
@@ -460,7 +478,8 @@
         '<b>' + fa(i + 1) + '</b><small><span>' + new Date(ms).getUTCDate() + '</span><span>' + fa(hp.day) + '</span></small></button>';
     }
     const sel = cal.sel, sp = parts(_fP, sel), hs = parts(_fH, sel + off), oc = occOf(sp, hs);
-    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off)).qamari;
+    const selectedDate = new Date(sel);
+    const a = _cvFormatAll(selectedDate), q = _cvFormatAll(new Date(sel + off), selectedDate).qamari;
     return '<div class="cal-h"><button class="cal-nav" data-cal-nav="-1" aria-label="ماه قبل">' + ic('back') + '</button>' +
       '<div class="t"><b>' + SH_M[sp0.month - 1] + ' ' + fa(sp0.year) + '</b><small>' + esc(hSub) + ' · <span dir="ltr">' + esc(gSub) + '</span></small></div>' +
       '<button class="cal-nav" data-cal-nav="1" aria-label="ماه بعد">' + ic('chev') + '</button></div>' +
@@ -474,7 +493,8 @@
   window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>';
+      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+      adSlotHtml('adSlotCalendar');
   }
 
   /* ---------- pages ---------- */
@@ -1128,12 +1148,15 @@
     };
     return tryRange(-60, 60) || tryRange(-450, 450);
   }
-  function _cvFormatAll(dt) {
+  function _cvFormatAll(dt, weekdayDate) {
     if (!dt || isNaN(dt.getTime())) return null;
-    const fmt = (loc, o) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(dt);
+    const fmt = (loc, o, date = dt) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
+    // Weekday belongs to the actual civil day, not the one-day Hijri date correction.
+    const weekday = fmt('fa-IR-u-ca-persian', { weekday: 'long' }, weekdayDate || dt);
+    const qamariDate = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, dt);
     return {
       shamsi: fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-      qamari: fmt('fa-IR-u-ca-islamic-civil', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      qamari: weekday + '، ' + qamariDate,
       greg: fmt('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       gregEn: fmt('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       iso: fmt('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -1254,7 +1277,7 @@ function renderFaq() {
     if (!Native.available()) return '';
     const total = count || 1;
     const slots = Array.from({ length: total }, (_, i) => {
-      const name = id === 'adSlotHome' ? 'home' : 'azan' + (i + 1);
+      const name = id === 'adSlotHome' ? 'home' : (id === 'adSlotCalendar' ? 'calendar' : 'azan' + (i + 1));
       return '<div class="ad-slot" data-ad-name="' + name + '"></div>';
     }).join('');
     return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
@@ -1294,7 +1317,8 @@ function renderFaq() {
     }
     const azan = ov.hidden ? null : many('adSlotAzan');
     const home = ov.hidden ? one('adSlotHome') : null;
-    return JSON.stringify({ home: home, azan: azan, page: page || '', setup: !!S.setupDone });
+    const calendar = ov.hidden && page === 'calendar' ? one('adSlotCalendar') : null;
+    return JSON.stringify({ home: home, calendar: calendar, azan: azan, page: page || '', setup: !!S.setupDone });
   }
   window.__azanAdRects = function () { return adRectsJson(); };
   /* ارسال فوری مختصات به کد بومی — با requestAnimationFrame حداکثر یک‌بار در هر فریم */
