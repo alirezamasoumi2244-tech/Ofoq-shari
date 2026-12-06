@@ -167,6 +167,13 @@
       }
     };
   }
+  // Public entry point used by the app's Tools menu.
+  window.openSchoolClosures = async function () {
+    if (!filterTouched) filter = selectedCityFilter();
+    await load();
+    render();
+  };
+
   function addHomeEntry() {
     const app = $('#app');
     if (!app || $('#scHomeEntry', app) || !app.innerHTML.includes('اوقات امروز')) return;
