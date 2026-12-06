@@ -79,7 +79,13 @@
       const stored = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
       if (Array.isArray(stored)) seen = stored;
     } catch (_) {}
-    const fresh = notices.filter(n => !seen.includes(String(n.id)));
+    const fresh = notices.filter(n => {
+      const current = endOfDay(n.endAt || n.date) >= Date.now();
+      const matchesCity = (!filter.province || n.province === filter.province) &&
+        (!filter.city || n.city === filter.city) &&
+        (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
+      return current && matchesCity && !seen.includes(String(n.id));
+    });
     fresh.forEach(n => {
       try {
         new Notification('تعطیلی مدارس · افق شرعی', {
