@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -41,8 +42,10 @@ class AzanPlugin : Plugin() {
             val config = call.getString("config") ?: "{}"
             AzanCore.save(context, events, config)
             val cfg = org.json.JSONObject(config)
-            WeatherWorker.sync(context, cfg)
-            SchoolClosureWorker.sync(context, cfg)
+            try { WeatherWorker.sync(context, cfg) }
+            catch (e: Exception) { Log.w("AzanPlugin", "Weather worker scheduling skipped", e) }
+            try { SchoolClosureWorker.sync(context, cfg) }
+            catch (e: Exception) { Log.w("AzanPlugin", "School worker scheduling skipped", e) }
             AzanCore.scheduleNext(context)
             call.resolve(JSObject().put("count", JSONArray(events).length()))
         } catch (e: Exception) { call.reject(e.message ?: "schedule failed") }
