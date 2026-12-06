@@ -17,12 +17,12 @@ object OfoqInterstitialAds {
         "weather" to "4350147d-b3a4-4c5c-8ace-d8bd7fe32225",
         "convert" to "6bc6bafb-f39e-4060-8b66-6b949b8b8cf8"
     )
-    private val registered = mutableSetOf<String>()
     private val listeners = mutableMapOf<String, AdiveryListener>()
+    private val prepared = mutableSetOf<String>()
 
     fun initialize(activity: Activity) {
         placements.values.forEach { placementId ->
-            if (registered.add(placementId)) {
+            if (!listeners.containsKey(placementId)) {
                 val listener = object : AdiveryListener() {
                     override fun onInterstitialAdLoaded(placementId: String) {
                         Log.d(TAG, "Interstitial ready: $placementId")
@@ -40,14 +40,24 @@ object OfoqInterstitialAds {
                         Log.w(TAG, "$placementId: $message")
                     }
                 }
-                listeners[placementId] = listener
                 try {
                     Adivery.addPlacementListener(placementId, listener)
-                    Adivery.prepareInterstitialAd(activity, placementId)
+                    listeners[placementId] = listener
                 } catch (e: Exception) {
-                    Log.w(TAG, "Could not register or preload $placementId", e)
+                    Log.w(TAG, "Could not register listener for $placementId", e)
                 }
             }
+            prepareIfNeeded(activity, placementId)
+        }
+    }
+
+    private fun prepareIfNeeded(activity: Activity, placementId: String) {
+        if (!prepared.add(placementId)) return
+        try {
+            Adivery.prepareInterstitialAd(activity, placementId)
+        } catch (e: Exception) {
+            prepared.remove(placementId)
+            Log.w(TAG, "Could not preload $placementId", e)
         }
     }
 
@@ -56,7 +66,9 @@ object OfoqInterstitialAds {
         val placementId = placements[feature] ?: return false
         return try {
             if (!Adivery.isLoaded(placementId)) {
-                try { Adivery.prepareInterstitialAd(activity, placementId) } catch (_: Exception) {}
+                // Adivery automatically preloads the next interstitial after one is shown.
+                // Retry only when an earlier initial prepare actually failed.
+                prepareIfNeeded(activity, placementId)
                 false
             } else {
                 Adivery.showAd(placementId)
