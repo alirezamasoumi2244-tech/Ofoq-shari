@@ -39,6 +39,13 @@ function jalaliToIso(year, month, day) {
   }
   return null;
 }
+function tehranIso(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(date);
+  const get = type => (parts.find(p => p.type === type) || {}).value || '00';
+  return get('year') + '-' + get('month').padStart(2, '0') + '-' + get('day').padStart(2, '0');
+}
 function effectiveDates(text, publishedAt) {
   const published = new Date(publishedAt);
   const jalaliYear = persianParts(published).year;
@@ -54,11 +61,11 @@ function effectiveDates(text, publishedAt) {
   }
   const today = new Date(publishedAt);
   if (/\bامروز\b/.test(text)) {
-    const iso = today.toISOString().slice(0, 10);
+    const iso = tehranIso(today);
     return { date: iso, endAt: iso };
   }
   if (/\bفردا\b/.test(text)) {
-    const tomorrow = new Date(today.getTime() + 86400000).toISOString().slice(0, 10);
+    const tomorrow = tehranIso(new Date(today.getTime() + 86400000));
     return { date: tomorrow, endAt: tomorrow };
   }
   return null;
