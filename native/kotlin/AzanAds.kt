@@ -25,6 +25,7 @@ import org.json.JSONTokener
 object AzanAds {
     private const val TAG = "AzanAds"
     private const val HOME_PLACEMENT = "4177bf43-7574-443c-b930-acb5775cf6aa"
+    private const val CALENDAR_PLACEMENT = "b717f4e8-669a-4da9-bd10-fb84aa9afb0f"
     private val AZAN_PLACEMENTS = listOf(
         "8eec5f96-9daf-4936-92b5-ace6239f6164",
         "3391098b-2a21-4b5a-a870-560ea156ac10",
@@ -54,8 +55,9 @@ object AzanAds {
     private var activity: Activity? = null
     private var webView: WebView? = null
     private val homeSlot = Slot("home", HOME_PLACEMENT)
+    private val calendarSlot = Slot("calendar", CALENDAR_PLACEMENT)
     private val azanSlots = AZAN_PLACEMENTS.mapIndexed { i, id -> Slot("azan${i+1}", id) }
-    private val allSlots get() = listOf(homeSlot) + azanSlots
+    private val allSlots get() = listOf(homeSlot, calendarSlot) + azanSlots
     private var attached = false
     private var bridgeAttached = false
     private var active = false
@@ -209,6 +211,7 @@ object AzanAds {
         if (!active) return
         val wv = webView ?: return
         var home: IntArray? = null
+        var calendar: IntArray? = null
         var azan: JSONArray? = null
         var page = ""
         var azanActive = false
@@ -217,6 +220,7 @@ object AzanAds {
             if (value is String) value = JSONTokener(value).nextValue()
             if (value is JSONObject) {
                 home = rectOf(value.optJSONArray("home"))
+                calendar = rectOf(value.optJSONArray("calendar"))
                 azan = value.optJSONArray("azan")
                 page = value.optString("page", "")
                 azanActive = azan != null
@@ -241,6 +245,19 @@ object AzanAds {
             cancelRefresh(homeSlot)
         }
 
+        if (page == "calendar") {
+            if (!calendarSlot.pageVisible && calendarSlot.loaded) notifySlotState(calendarSlot, true)
+            calendarSlot.pageVisible = true
+            calendarSlot.visible = true
+            if (calendarSlot.loaded) scheduleRefresh(calendarSlot)
+            if (!calendarSlot.loaded && !calendarSlot.loading && calendarSlot.retry == null) load(calendarSlot)
+        } else {
+            calendarSlot.pageVisible = false
+            calendarSlot.visible = false
+            cancelRefresh(calendarSlot)
+            calendarSlot.wrap?.visibility = View.GONE
+        }
+
         if (azanActive) {
             azanSlots.forEach { slot ->
                 if (!slot.pageVisible && slot.loaded) notifySlotState(slot, true)
@@ -259,6 +276,7 @@ object AzanAds {
         }
 
         place(homeSlot, home, wv.width, wv.height, wv.scrollX, wv.scrollY)
+        place(calendarSlot, calendar, wv.width, wv.height, wv.scrollX, wv.scrollY)
         if (page == "home") homeSlot.visible = true
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
