@@ -19,9 +19,10 @@ import androidx.work.WorkerParameters
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeParseException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 /** Background checker for manually verified notices in the repository's official-source feed. */
@@ -47,7 +48,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
             } finally { connection.disconnect() }
 
             val notices = JSONObject(raw).optJSONArray("notices") ?: return Result.success()
-            val today = LocalDate.now(ZoneId.of("Asia/Tehran"))
+            val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Tehran") }.format(Date())
             val prefs = AzanCore.prefs(applicationContext)
             val seen = (prefs.getStringSet(SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
             val newlySeen = mutableSetOf<String>()
@@ -64,7 +65,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
                 if (n.optString("sourceName", "").isBlank() || !source.startsWith("https://")) continue
                 if (nCity != city && nCity != "همه" && nCity != "سراسری") continue
                 if (nProvince.isNotBlank() && nProvince != province && nProvince != "همه" && nProvince != "سراسری") continue
-                if (end.isBefore(today)) continue
+                if (end < today) continue
                 val title = n.optString("title", "اطلاعیه مدارس")
                 val mode = n.optString("mode", "وضعیت آموزشی")
                 val body = buildString {
@@ -115,7 +116,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_BASE + (id.hashCode() and 0x3fff), notification)
     }
 
-    private fun parseDate(value: String): LocalDate? = try { LocalDate.parse(value) } catch (_: DateTimeParseException) { null }
+    private fun parseDate(value: String): String? = value.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
 
     companion object {
         private const val TAG = "OfoqSchoolWorker"
