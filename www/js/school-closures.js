@@ -139,7 +139,13 @@
           <b>${loadError ? 'اطلاعات فعلاً در دسترس نیست' : showArchive ? 'اطلاعیه‌ای در آرشیو ثبت نشده' : 'اطلاعیه تأییدشده‌ای برای این محدوده ثبت نشده است'}</b>
           <p class="hint" style="line-height:1.9;margin-top:8px">نبودن اطلاعیه در افق شرعی به معنی بازبودن مدارس نیست. برای تصمیم نهایی، اطلاعیه اداره‌کل آموزش‌وپرورش و استانداری را بررسی کنید.</p>
         </section>`}
-      <p class="hint" style="line-height:1.9;margin:14px 5px">فقط موارد دارای منبع HTTPS و تأیید ثبت‌کننده نمایش داده می‌شوند. اعلان این نسخه هنگام بازبودن برنامه بررسی می‌شود؛ اعلان در حالت بسته‌بودن برنامه به سرویس Push نیاز دارد.</p>
+      <p class="hint" style="line-height:1.9;margin:14px 5px">فقط اطلاعیه‌هایی که منبع رسمی و تأییدشده دارند نمایش داده می‌شوند. اعلان‌های پس‌زمینه با سرویس بومی اندروید بررسی می‌شوند؛ انتشار اطلاعیه در فید رسمی شرط دریافت اعلان است.</p>
+      <section class="card" style="padding:14px;margin:12px 0">
+        <b>منابع رسمی برای بررسی فوری</b>
+        <p class="hint">در صورت خالی بودن فهرست، آخرین اطلاعیه‌ها را مستقیماً از مرجع رسمی بررسی کنید.</p>
+        <a class="btn alt" style="display:inline-block;margin:4px" href="https://t.me/irimedu" target="_blank" rel="noopener">کانال وزارت آموزش‌وپرورش</a>
+        <a class="btn alt" style="display:inline-block;margin:4px" href="https://medu.gov.ir" target="_blank" rel="noopener">پرتال وزارت آموزش‌وپرورش</a>
+      </section>
     `;
     $('#scBack').onclick = () => { if (typeof window.go === 'function') window.go('home'); };
     $('#scApply').onclick = () => {
@@ -152,6 +158,12 @@
     $('#scRefresh').onclick = async () => { await load(); render(); };
     $('#scArchive').onclick = () => { showArchive = !showArchive; render(); };
     $('#scNotify').onclick = async () => {
+      if (window.Native && Native.available()) {
+        await Native.askNotifications();
+        alert('درخواست مجوز اعلان اندروید ارسال شد. برای دریافت اعلان‌های پس‌زمینه، گزینه «اعلان تعطیلی مدارس» را نیز در تنظیمات اعلان‌ها روشن نگه دارید.');
+        render();
+        return;
+      }
       if (!('Notification' in window)) {
         alert('اعلان در این دستگاه پشتیبانی نمی‌شود.');
         return;
@@ -159,12 +171,8 @@
       try {
         const permission = await Notification.requestPermission();
         render();
-        if (permission === 'granted') {
-          new Notification('افق شرعی', { body: 'اعلان اطلاعیه‌های جدید هنگام بازبودن برنامه فعال شد.' });
-        }
-      } catch (_) {
-        alert('فعال‌سازی اعلان توسط این دستگاه پشتیبانی نمی‌شود.');
-      }
+        if (permission === 'granted') new Notification('افق شرعی', { body: 'اعلان اطلاعیه‌های جدید هنگام بازبودن برنامه فعال شد.' });
+      } catch (_) { alert('فعال‌سازی اعلان توسط این دستگاه پشتیبانی نمی‌شود.'); }
     };
   }
   // Public entry point used by the app's Tools menu.
