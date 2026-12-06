@@ -38,7 +38,13 @@ class AzanPlugin : Plugin() {
     fun schedule(call: PluginCall) {
         try {
             val events = call.getString("events") ?: "[]"
-            AzanCore.save(context, events, call.getString("config") ?: "{}")
+            val config = call.getString("config") ?: "{}"
+            AzanCore.save(context, events, config)
+            val cfg = org.json.JSONObject(config)
+            try { WeatherWorker.sync(context, cfg) }
+            catch (e: Exception) { android.util.Log.w("AzanPlugin", "Weather worker scheduling skipped", e) }
+            try { SchoolClosureWorker.sync(context, cfg) }
+            catch (e: Exception) { android.util.Log.w("AzanPlugin", "School worker scheduling skipped", e) }
             AzanCore.scheduleNext(context)
             call.resolve(JSObject().put("count", JSONArray(events).length()))
         } catch (e: Exception) { call.reject(e.message ?: "schedule failed") }
@@ -290,8 +296,7 @@ class AzanPlugin : Plugin() {
             prefs.edit().putString("city", city).putString("lat", lat.toString()).putString("lon", lon.toString())
                 .putString("temperature", temp.toInt().toString()).putString("description", desc)
                 .putString("updated", "به‌روزرسانی از افق شرعی").putBoolean("alerts_enabled", prefs.getBoolean("alerts_enabled", true)).apply()
-            WeatherWidget.refreshAll(context)
-            WeatherAlerts.schedule(context)
+            WeatherWorker.sync(context, AzanCore.config(context))
             call.resolve(JSObject().put("ok", true))
         } catch (e: Exception) { call.reject(e.message ?: "weather update failed") }
     }
@@ -299,8 +304,10 @@ class AzanPlugin : Plugin() {
     @PluginMethod
     fun weatherAlerts(call: PluginCall) {
         val enabled = call.getBoolean("enabled", true) ?: true
-        context.getSharedPreferences("ofoq_weather", android.content.Context.MODE_PRIVATE).edit().putBoolean("alerts_enabled", enabled).apply()
-        if (enabled) WeatherAlerts.schedule(context) else WeatherAlerts.cancel(context)
+        val cfg = AzanCore.config(context)
+        cfg.put("weatherEnabled", enabled)
+        AzanCore.prefs(context).edit().putString("config", cfg.toString()).apply()
+        WeatherWorker.sync(context, cfg)
         call.resolve(JSObject().put("enabled", enabled))
     }
 
