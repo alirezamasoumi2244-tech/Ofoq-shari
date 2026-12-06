@@ -42,7 +42,7 @@
   const DEF = {
     cityId: 'tehran', custom: null,
     enabled: { fajr: true, dhuhr: true, asr: false, maghrib: true, isha: false },
-    volume: 1, pre: 0, offsets: {}, muezzinId: 'afasy', hijriOffset: 1, weatherEnabled: true, // background weather notification
+    volume: 1, pre: 0, offsets: {}, muezzinId: 'afasy', hijriOffset: 1, weatherEnabled: true, schoolNotifEnabled: true, // background weather and school notifications
     muezzins: [{ id: 'afasy', name: 'اذان پیش‌فرض', path: '', file: '' }],
     setupDone: false,
     obStep: 0,               // onboarding wizard slide (0=city, 1=notifications, 2=battery, 3=azan)
@@ -364,6 +364,8 @@
       ramadanHint: !!(S.ramadanMode && S.ramadanHint !== false),
       vibratePre: S.vibratePre !== false,
       weatherEnabled: S.weatherEnabled !== false,
+      schoolNotifEnabled: S.schoolNotifEnabled !== false,
+      province: p.prov || '',
       lat: p.lat, lng: p.lng
     });
   }
@@ -670,6 +672,7 @@
       '<h2>اعلان هوشمند</h2><section class="menu">' +
         '<div class="mi"><span><b>اعلان هوشمند</b><small>شهر، ساعت اذان و متن مناسب هر وقت</small></span><button class="sw' + (S.smartNotif !== false ? ' on' : '') + '" data-smartn="1"></button></div>' +
         '<div class="mi"><span><b>اعلان وضعیت آب‌وهوا</b><small>نمایش دما و وضعیت هوا؛ هدف به‌روزرسانی هر ۲۰ دقیقه</small></span><button class="sw' + (S.weatherEnabled !== false ? ' on' : '') + '" data-weather="1"></button></div>' +
+        '<div class="mi"><span><b>اعلان تعطیلی مدارس</b><small>اطلاعیه‌های رسمی شهر انتخاب‌شده در پس‌زمینه</small></span><button class="sw' + (S.schoolNotifEnabled !== false ? ' on' : '') + '" data-schoolnotify="1"></button></div>' +
         '<div class="mi"><span><b>ویبره یادآوری</b><small>لرزش هنگام اعلان قبل از اذان</small></span><button class="sw' + (S.vibratePre !== false ? ' on' : '') + '" data-vibpre="1"></button></div>' +
         '<div class="mi"><span><b>ساعات سکوت شب</b><small>یادآوری غیرصبح در شب قطع شود</small></span><button class="sw' + (S.quietHours ? ' on' : '') + '" data-quiet="1"></button></div>' +
         '<div class="mi"><span><b>راهنمای رمضان</b><small>متن اضافه برای مغرب</small></span><button class="sw' + (S.ramadanHint !== false ? ' on' : '') + '" data-ramhint="1"></button></div>' +
@@ -1616,7 +1619,8 @@ function renderFaq() {
     if (el.dataset.dgoal) { S.dailyGoal = !(S.dailyGoal !== false); save(false); renderDisplay(); }
     if (el.dataset.fri) { S.highlightFriday = !(S.highlightFriday !== false); applyUiPrefs(); save(false); renderDisplay(); }
     if (el.dataset.smartn) { S.smartNotif = !(S.smartNotif !== false); save(); renderNotif(); }
-    if (el.dataset.weather) { S.weatherEnabled = !(S.weatherEnabled !== false); save(); renderNotif(); }
+    if (el.dataset.weather) { S.weatherEnabled = !(S.weatherEnabled !== false); save(); if (S.weatherEnabled) Native.askNotifications(); renderNotif(); }
+    if (el.dataset.schoolnotify) { S.schoolNotifEnabled = !(S.schoolNotifEnabled !== false); save(); if (S.schoolNotifEnabled) Native.askNotifications(); renderNotif(); }
     if (el.dataset.quiet) { S.quietHours = !S.quietHours; save(); renderNotif(); }
     if (el.dataset.ramhint) { S.ramadanHint = !(S.ramadanHint !== false); save(); renderNotif(); }
     if (el.dataset.vibpre) { S.vibratePre = !(S.vibratePre !== false); save(); renderNotif(); }
