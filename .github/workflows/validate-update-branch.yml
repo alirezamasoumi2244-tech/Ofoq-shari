@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/update-notifier-1.8.5]
+    branches: [feature/weather-notification-1.8.5]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'feature/update-notifier-1.8.5' || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'feature/weather-notification-1.8.5' || github.ref }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
