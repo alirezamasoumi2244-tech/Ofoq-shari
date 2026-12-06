@@ -229,10 +229,8 @@ class AzanPlugin : Plugin() {
         } catch (e: Exception) { call.reject(e.message ?: "openUrl failed") }
     }
 
-    /* ---------- تبلیغات تپسل پلاس: فقط بنر بومی (Native Banner) ----------
-     * صفحهٔ اصلی: یک جایگاه · صفحهٔ پخش اذان: چهار جایگاه.
-     * هیچ درخواست یا fallback برای بنر استاندارد در اپ فعال نیست.
-     * AzanAds جایگاه‌ها را بر اساس مختصات صفحه مدیریت می‌کند. */
+    /* ---------- تبلیغات Adivery: بنرهای همسان و ویدیویی بینابینی ----------
+     * جایگاه‌های همسان در AzanAds و جایگاه‌های ویدیویی در AzanInterstitialAds مدیریت می‌شوند. */
 
     /** روشن کردن موتور تبلیغ (idempotent؛ از هر رندر صفحهٔ وب صدا زده می‌شود). */
     @PluginMethod
@@ -252,6 +250,23 @@ class AzanPlugin : Plugin() {
     fun adsHide(call: PluginCall) {
         try { AzanAds.hide() } catch (_: Exception) {}
         call.resolve()
+    }
+
+    /** Shows a preloaded Adivery interstitial; if unavailable, the caller continues immediately. */
+    @PluginMethod
+    fun showInterstitial(call: PluginCall) {
+        val placementId = call.getString("placementId")
+        if (placementId.isNullOrBlank()) {
+            call.resolve(JSObject().put("shown", false))
+            return
+        }
+        try {
+            AzanInterstitialAds.show(activity, placementId) { shown ->
+                call.resolve(JSObject().put("shown", shown))
+            }
+        } catch (_: Exception) {
+            call.resolve(JSObject().put("shown", false))
+        }
     }
 
     @PluginMethod
