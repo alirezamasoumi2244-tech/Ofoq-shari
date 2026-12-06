@@ -98,8 +98,8 @@
     const now = Date.now();
     const rows = notices.filter(n => {
       const end = endOfDay(n.endAt || n.date);
-      const matches = (!filter.province || n.province === filter.province) &&
-        (!filter.city || n.city === filter.city) &&
+      const matches = (!filter.province || n.province === filter.province || n.province === 'سراسری') &&
+        (!filter.city || n.city === filter.city || n.city === 'همه' || n.city === 'سراسری') &&
         (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
       return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
