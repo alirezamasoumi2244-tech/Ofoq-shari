@@ -41,11 +41,11 @@ object OfoqInterstitialAds {
                     }
                 }
                 listeners[placementId] = listener
-                Adivery.addPlacementListener(placementId, listener)
                 try {
+                    Adivery.addPlacementListener(placementId, listener)
                     Adivery.prepareInterstitialAd(activity, placementId)
                 } catch (e: Exception) {
-                    Log.w(TAG, "Could not preload $placementId", e)
+                    Log.w(TAG, "Could not register or preload $placementId", e)
                 }
             }
         }
