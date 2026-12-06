@@ -181,13 +181,19 @@ b = open(ag, encoding="utf-8").read()
 b = re.sub(r'^\s*implementation\s+["\']ir\.tapsell[^"\']*["\']\s*\n', '', b, flags=re.M)
 b = re.sub(r'^\s*implementation\s+["\']com\.adivery:sdk:[^"\']+["\']\s*\n', '', b, flags=re.M)
 dependency = "implementation 'com.adivery:sdk:" + ADIVERY_VERSION + "'"
+work_dependency = "implementation 'androidx.work:work-runtime-ktx:2.10.5'"
 if dependency not in b:
     if "dependencies {" in b:
         b = b.replace("dependencies {", "dependencies {\n    " + dependency, 1)
     else:
         b += "\n\ndependencies {\n    " + dependency + "\n}\n"
+if work_dependency not in b:
+    if "dependencies {" in b:
+        b = b.replace("dependencies {", "dependencies {\\n    " + work_dependency, 1)
+    else:
+        b += "\\n\\ndependencies {\\n    " + work_dependency + "\\n}\\n"
 open(ag, "w", encoding="utf-8").write(b)
-print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
+print("Adivery SDK and WorkManager applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 
 # 7) ارتقای ابزارهای اندروید — برای androidx.work:2.10.5 (وابستگی تپسل) compileSdk 35 لازم است.
 #    AGP/Gradle/compileSdk قالب Capacitor به‌طور خودکار بالا می‌بریم (idempotent).
