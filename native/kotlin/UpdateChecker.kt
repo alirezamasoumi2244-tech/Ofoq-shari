@@ -122,7 +122,7 @@ class UpdateChecker(context: Context, params: WorkerParameters) : Worker(context
         fun sync(context: Context) {
             val work = WorkManager.getInstance(context)
             val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-            val periodic = PeriodicWorkRequestBuilder<UpdateChecker>(12, TimeUnit.HOURS)
+            val periodic = PeriodicWorkRequestBuilder<UpdateChecker>(1, TimeUnit.HOURS)
                 .setConstraints(constraints)
                 .build()
             work.enqueueUniquePeriodicWork(PERIODIC_NAME, ExistingPeriodicWorkPolicy.KEEP, periodic)
