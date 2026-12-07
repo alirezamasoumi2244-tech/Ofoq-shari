@@ -721,6 +721,7 @@
   }
   function renderAbout() {
     app.innerHTML = header('درباره برنامه', 'settings') +
+      '<section class="card"><h3>حمایت از افق شرعی</h3><p>با تماشای یک ویدئوی تبلیغاتی، به ادامهٔ توسعه و بهتر شدن افق شرعی کمک کنید. این کار کاملاً اختیاری است.</p><button class="btn wide" id="supportUsBtn">تماشای تبلیغ و حمایت از ما</button><p class="hint" id="supportUsStatus"></p></section>' +
       '<section class="card"><h3>افق شرعی</h3><p class="hint">نسخه ' + APP_VERSION + '</p>' +
       '' +
       '<p>افق شرعی یک برنامه کاملاً فارسی و راست‌چین برای نمایش اوقات شرعی، پخش اذان، قبله‌نما و ابزارهای عبادی است. رابط کاربری بزرگ، ساده و مناسب سالمندان طراحی شده تا همه بتوانند به راحتی از آن استفاده کنند.</p>' +
@@ -738,7 +739,6 @@
       '</ul>' +
       '<p class="hint">تنظیمات و داده‌های شخصی برنامه روی دستگاه ذخیره می‌شوند. امکانات آنلاین فقط داده‌های ضروری هر درخواست مانند مختصات شهر را برای ارائه سرویس دریافت می‌کنند.</p>' +
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
-      '<section class="card"><h3>حمایت از افق شرعی</h3><p>با تماشای یک ویدئوی تبلیغاتی، به ادامهٔ توسعه و بهتر شدن افق شرعی کمک کنید. این کار کاملاً اختیاری است.</p><button class="btn wide" id="supportUsBtn">تماشای تبلیغ و حمایت از ما</button><p class="hint" id="supportUsStatus"></p></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
       '<p class="hint" style="text-align:center;margin-top:12px">تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند. · ساخته‌شده با عشق برای کاربران فارسی‌زبان</p>';
@@ -1773,7 +1773,7 @@ function renderFaq() {
       const status = document.getElementById('supportUsStatus');
       if (status) status.textContent = 'در حال آماده‌سازی تبلیغ…';
       try {
-        const result = await Native.showRewarded('c7871eee-f181-4793-be40-b01e230a811b');
+        const result = await Native.showRewarded('f9d61aca-85a0-44fc-9c35-398f77f03649');
         if (status) status.textContent = result && result.rewarded
           ? 'ممنون از حمایتت! ❤️'
           : 'تبلیغ کامل نشد یا فعلاً در دسترس نیست. می‌توانی بعداً دوباره تلاش کنی.';
