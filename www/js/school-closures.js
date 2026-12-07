@@ -84,9 +84,10 @@
   }
   function matchesFilter(notice, target = filter) {
     const allCity = ['همه', 'سراسری', 'همه شهرها', 'تمام شهرها', 'کل استان', 'استانی'].includes(String(notice.city || '').trim());
-    const allProvince = ['همه', 'سراسری'].includes(String(notice.province || '').trim());
-    const provinceMatch = !target.province || notice.province === target.province || allProvince;
-    const cityMatch = !target.city || notice.city === target.city || allCity;
+    const allProvince = ['همه', 'سراسری', 'همه استان‌ها', 'کل کشور'].includes(String(notice.province || '').trim());
+    const normalize = value => String(value || '').trim().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\\s+/g, ' ');
+    const provinceMatch = !target.province || normalize(notice.province) === normalize(target.province) || allProvince;
+    const cityMatch = !target.city || normalize(notice.city) === normalize(target.city) || allCity;
     const gradeMatch = target.grade === 'همه مقاطع' || !Array.isArray(notice.grades) || notice.grades.includes(target.grade) || notice.grades.includes('همه مقاطع');
     return provinceMatch && cityMatch && gradeMatch;
   }
