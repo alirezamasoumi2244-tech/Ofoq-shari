@@ -120,11 +120,11 @@
   function render() {
     const host = $('#app');
     if (!host) return;
-    const now = Date.now();
+    const today = todayInTehran();
     const rows = notices.filter(n => {
-      const end = endOfDay(n.endAt || n.date);
+      const end = n.endAt || n.date;
       const matches = matchesFilter(n);
-      return matches && (showArchive ? end < now : end >= now);
+      return matches && (showArchive ? end < today : end >= today);
     }).sort((a, b) => b.date.localeCompare(a.date));
     const notifyLabel = notificationsEnabled() ? 'خاموش کردن اعلان‌ها' : 'فعال کردن اعلان‌ها';
     host.innerHTML = `
@@ -192,10 +192,9 @@
     button.className = 'btn alt wide';
     button.style.margin = '12px 0';
     button.textContent = 'تعطیلی مدارس';
-    button.addEventListener('click', async () => {
+    button.addEventListener('click', () => {
       if (!filterTouched) filter = selectedCityFilter();
-      await load();
-      render();
+      if (typeof window.go === 'function') window.go('school');
     });
     const heading = Array.from(app.querySelectorAll('h2')).find(el => el.textContent.includes('اوقات امروز'));
     if (heading) heading.insertAdjacentElement('beforebegin', button);
@@ -211,15 +210,27 @@
       if (document.visibilityState === 'visible') await load();
     }, 15 * 60 * 1000);
   }
+  function todayInTehran() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const part = type => (parts.find(item => item.type === type) || {}).value || '';
+    return part('year') + '-' + part('month') + '-' + part('day');
+  }
   window.OfoqSchoolClosures = {
+    renderPage: function () {
+      filter = selectedCityFilter();
+      render();
+      load().then(render);
+    },
+    refresh: async function () { await load(); render(); },
     getCurrentNotice: async function () {
       await load();
       const target = selectedCityFilter();
-      const now = Date.now();
-      return notices.filter(n => {
-        const start = Date.parse(n.date + 'T00:00:00');
-        return matchesFilter(n, target) && start <= now && endOfDay(n.endAt || n.date) >= now;
-      }).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+      const today = todayInTehran();
+      return notices.filter(n =>
+        matchesFilter(n, target) && n.date <= today && (n.endAt || n.date) >= today
+      ).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
