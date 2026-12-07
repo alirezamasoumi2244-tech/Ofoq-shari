@@ -11,7 +11,9 @@ import com.adivery.sdk.AdiveryListener
 /** Rewarded video placement used only to unlock date conversion after a completed view. */
 object AzanRewardedAds {
     private const val TAG = "AzanRewardedAds"
-    private const val PLACEMENT_ID = "233d3469-bd9f-49d3-8476-c8dd6fc94cf8"
+    private const val CONVERT_PLACEMENT_ID = "233d3469-bd9f-49d3-8476-c8dd6fc94cf8"
+    private const val SUPPORT_PLACEMENT_ID = "c7871eee-f181-4793-be40-b01e230a811b"
+    private var activePlacementId = CONVERT_PLACEMENT_ID
     private const val LOAD_TIMEOUT_MS = 45_000L
 
     private val main = Handler(Looper.getMainLooper())
@@ -24,12 +26,12 @@ object AzanRewardedAds {
 
     private val listener = object : AdiveryListener() {
         override fun onRewardedAdLoaded(placementId: String) {
-            if (placementId != PLACEMENT_ID) return
+            if (placementId != activePlacementId) return
             main.post { if (pendingResult != null && !showing) showLoaded() }
         }
 
         override fun onRewardedAdShown(placementId: String) {
-            if (placementId != PLACEMENT_ID) return
+            if (placementId != activePlacementId) return
             main.post {
                 showing = true
                 // The timeout is only for loading/showing startup. Never expire a valid
@@ -40,15 +42,15 @@ object AzanRewardedAds {
         }
 
         override fun onRewardedAdClosed(placementId: String, isRewarded: Boolean) {
-            if (placementId != PLACEMENT_ID) return
+            if (placementId != activePlacementId) return
             main.post {
                 complete(isRewarded)
-                appContext?.let { prepare(it) }
+                appContext?.let { prepare(it, activePlacementId) }
             }
         }
 
         override fun log(placementId: String, message: String) {
-            if (placementId != PLACEMENT_ID) return
+            if (placementId != activePlacementId) return
             Log.d(TAG, message)
             if (message.contains("error", true) || message.contains("fail", true) || message.contains("خطا")) {
                 main.post { if (pendingResult != null && !showing) complete(false) }
@@ -62,29 +64,36 @@ object AzanRewardedAds {
             appContext = app
             try {
                 if (!listenerAttached) {
-                    Adivery.addPlacementListener(PLACEMENT_ID, listener)
+                    Adivery.addPlacementListener(CONVERT_PLACEMENT_ID, listener)
+                    Adivery.addPlacementListener(SUPPORT_PLACEMENT_ID, listener)
                     listenerAttached = true
                 }
-                if (!Adivery.isLoaded(PLACEMENT_ID)) prepare(app)
+                if (!Adivery.isLoaded(CONVERT_PLACEMENT_ID)) prepare(app, CONVERT_PLACEMENT_ID)
+                if (!Adivery.isLoaded(SUPPORT_PLACEMENT_ID)) prepare(app, SUPPORT_PLACEMENT_ID)
             } catch (e: Exception) {
                 Log.w(TAG, "Could not initialize rewarded placement", e)
             }
         }
     }
 
-    fun show(activity: Activity?, callback: (Boolean) -> Unit) {
+    fun show(activity: Activity?, placementId: String, callback: (Boolean) -> Unit) {
         main.post {
             if (activity == null || pendingResult != null) {
                 callback(false)
                 return@post
             }
+            if (placementId != CONVERT_PLACEMENT_ID && placementId != SUPPORT_PLACEMENT_ID) {
+                callback(false)
+                return@post
+            }
+            activePlacementId = placementId
             activeActivity = activity
             pendingResult = callback
             timeout = Runnable { complete(false) }
             main.postDelayed(timeout!!, LOAD_TIMEOUT_MS)
             try {
-                if (Adivery.isLoaded(PLACEMENT_ID)) showLoaded()
-                else Adivery.prepareRewardedAd(activity, PLACEMENT_ID)
+                if (Adivery.isLoaded(activePlacementId)) showLoaded()
+                else Adivery.prepareRewardedAd(activity, activePlacementId)
             } catch (e: Exception) {
                 Log.w(TAG, "Could not request rewarded video", e)
                 complete(false)
@@ -100,12 +109,12 @@ object AzanRewardedAds {
             return
         }
         try {
-            if (!Adivery.isLoaded(PLACEMENT_ID)) {
-                Adivery.prepareRewardedAd(activity, PLACEMENT_ID)
+            if (!Adivery.isLoaded(activePlacementId)) {
+                Adivery.prepareRewardedAd(activity, activePlacementId)
                 return
             }
             showing = true
-            Adivery.showAd(PLACEMENT_ID)
+            Adivery.showAd(activePlacementId)
         } catch (e: Exception) {
             showing = false
             Log.w(TAG, "Could not show rewarded video", e)
@@ -115,7 +124,7 @@ object AzanRewardedAds {
 
     private fun prepare(context: Context) {
         try {
-            if (!Adivery.isLoaded(PLACEMENT_ID)) Adivery.prepareRewardedAd(context, PLACEMENT_ID)
+            if (!Adivery.isLoaded(activePlacementId)) Adivery.prepareRewardedAd(context, PLACEMENT_ID)
         } catch (e: Exception) {
             Log.w(TAG, "Could not preload rewarded video", e)
         }
