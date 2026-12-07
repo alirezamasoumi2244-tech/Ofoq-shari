@@ -53,7 +53,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
                 val source = n.optString("sourceUrl", "")
                 if (id.isBlank() || id in seen || n.optBoolean("verified", false).not()) continue
                 if (n.optString("sourceName", "").isBlank() || !source.startsWith("https://")) continue
-                if (nCity != city && nCity != "همه" && nCity != "سراسری") continue
+                if (nCity != city && nCity !in ALL_CITY_LABELS) continue
                 if (nProvince.isNotBlank() && province.isNotBlank() && nProvince != province && nProvince != "همه" && nProvince != "سراسری") continue
                 if (end < today) continue
                 val title = n.optString("title", "اطلاعیه مدارس")
@@ -135,6 +135,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         private const val CHANNEL = "ofoq_school_closures"
         private const val NOTIFICATION_BASE = 45000
         private const val SEEN_KEY = "ofoq_school_seen_native_v1"
+        private val ALL_CITY_LABELS = setOf("همه", "سراسری", "همه شهرها", "تمام شهرها", "کل استان", "استانی")
         // Prefer main after merge; fall back to the working feature branch during review.
         private val FEED_URLS = listOf(
             // Match the exact feed bundled in the 1.8.5 working branch while it is under review.
