@@ -18,6 +18,7 @@ class MainActivity : BridgeActivity() {
             AzanAds.setSdkState("configure موفق")
             Log.i("AzanAds", "Adivery configured")
             AzanInterstitialAds.initialize(application)
+            AzanRewardedAds.initialize(application)
         } catch (e: Exception) {
             AzanAds.setSdkState("خطای راه‌اندازی: ${e.javaClass.simpleName}: ${e.message ?: "بدون توضیح"}")
             Log.e("AzanAds", "Adivery initialization failed", e)
