@@ -38,6 +38,7 @@
   let filterTouched = false;
   let showArchive = false;
   let loading = false;
+  let loadPromise = null;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
@@ -52,35 +53,39 @@
     if (!notice || notice.verified !== true || !notice.sourceName || !notice.sourceUrl) return false;
     try { return new URL(notice.sourceUrl).protocol === 'https:'; } catch (_) { return false; }
   }
-  async function load() {
-    if (loading) return;
+  function load() {
+    if (loadPromise) return loadPromise;
     loading = true;
-    try {
-      let data = null;
-      let lastError = null;
-      for (const url of DATA_URLS) {
-        try {
-          const response = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const candidate = await response.json();
-          if (!candidate || !Array.isArray(candidate.notices)) throw new Error('Invalid feed schema');
-          data = candidate;
-          break;
-        } catch (error) { lastError = error; }
+    loadPromise = (async function () {
+      try {
+        let data = null;
+        let lastError = null;
+        for (const url of DATA_URLS) {
+          try {
+            const response = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const candidate = await response.json();
+            if (!candidate || !Array.isArray(candidate.notices)) throw new Error('Invalid feed schema');
+            data = candidate;
+            break;
+          } catch (error) { lastError = error; }
+        }
+        if (!data) throw lastError || new Error('No school feed available');
+        notices = data.notices.filter(n =>
+          n && n.id && n.province && n.city && validDate(n.date) &&
+          (n.endAt == null || validDate(n.endAt)) && official(n)
+        );
+        loadError = false;
+        notifyNew();
+      } catch (_) {
+        loadError = true;
+        notices = [];
+      } finally {
+        loading = false;
+        loadPromise = null;
       }
-      if (!data) throw lastError || new Error('No school feed available');
-      notices = data.notices.filter(n =>
-        n && n.id && n.province && n.city && validDate(n.date) &&
-        (n.endAt == null || validDate(n.endAt)) && official(n)
-      );
-      loadError = false;
-      notifyNew();
-    } catch (_) {
-      loadError = true;
-      notices = [];
-    } finally {
-      loading = false;
-    }
+    })();
+    return loadPromise;
   }
   function matchesFilter(notice, target = filter) {
     const allCity = ['همه', 'سراسری', 'همه شهرها', 'تمام شهرها', 'کل استان', 'استانی'].includes(String(notice.city || '').trim());
