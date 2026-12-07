@@ -1,9 +1,9 @@
 {
   "announcements": [
     {
-      "id": "test-salam-20261207-01",
-      "title": "سلام",
-      "message": "سلام",
+      "id": "schools-closed-20261207-01",
+      "title": "مدارس تعطیل شد",
+      "message": "مدارس تعطیل شد",
       "active": true
     }
   ]
