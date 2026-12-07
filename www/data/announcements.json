@@ -1,3 +1,10 @@
 {
-  "announcements": []
+  "announcements": [
+    {
+      "id": "test-salam-20261207-01",
+      "title": "سلام",
+      "message": "سلام",
+      "active": true
+    }
+  ]
 }
