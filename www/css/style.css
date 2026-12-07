@@ -954,9 +954,11 @@ body[data-mode="light"] .chip-hol {
 /* One-second B-Z TEAM intro shown once on every fresh app launch. */
 #bzSplash{
   position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
-  background:radial-gradient(ellipse at 50% 42%,#17243a 0%,#0b111d 52%,#070b12 100%);
+  background:#000;
   opacity:1;pointer-events:auto;
 }
 #bzSplash .bz-splash-mark{width:min(78vw,310px);filter:drop-shadow(0 12px 30px rgba(40,105,220,.18));animation:bzSplashIn .55s cubic-bezier(.2,.8,.2,1) both}
 #bzSplash svg{display:block;width:100%;height:auto}
 @keyframes bzSplashIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+
+#bzSplash .bz-splash-mark img{display:block;width:100%;height:auto;}
