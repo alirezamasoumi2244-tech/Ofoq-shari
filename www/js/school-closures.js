@@ -5,7 +5,11 @@
  */
 (function () {
   'use strict';
-  const DATA_URL = 'data/school-closures.json';
+  const DATA_URLS = [
+    'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/school-closures.json',
+    'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json',
+    'data/school-closures.json'
+  ];
   const SEEN_KEY = 'ofoq_school_seen_v1';
   const GRADES = ['همه مقاطع', 'پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم', 'هنرستان'];
   const $ = (s, root = document) => root.querySelector(s);
@@ -55,10 +59,19 @@
     if (loading) return;
     loading = true;
     try {
-      const response = await fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      if (!data || !Array.isArray(data.notices)) throw new Error('Invalid feed schema');
+      let data = null;
+      let lastError = null;
+      for (const url of DATA_URLS) {
+        try {
+          const response = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const candidate = await response.json();
+          if (!candidate || !Array.isArray(candidate.notices)) throw new Error('Invalid feed schema');
+          data = candidate;
+          break;
+        } catch (error) { lastError = error; }
+      }
+      if (!data) throw lastError || new Error('No school feed available');
       notices = data.notices.filter(n =>
         n && n.id && n.province && n.city && validDate(n.date) &&
         (n.endAt == null || validDate(n.endAt)) && official(n)
@@ -76,7 +89,7 @@
     const allCity = ['همه', 'سراسری'].includes(String(notice.city || '').trim());
     const allProvince = ['همه', 'سراسری'].includes(String(notice.province || '').trim());
     const provinceMatch = !target.province || notice.province === target.province || allProvince;
-    const cityMatch = !target.city || notice.city === target.city || (allCity && (target.province ? provinceMatch : allProvince));
+    const cityMatch = !target.city || notice.city === target.city || allCity;
     const gradeMatch = target.grade === 'همه مقاطع' || !Array.isArray(notice.grades) || notice.grades.includes(target.grade) || notice.grades.includes('همه مقاطع');
     return provinceMatch && cityMatch && gradeMatch;
   }
@@ -141,6 +154,7 @@
             <b>${safe(n.title || 'اطلاعیه مدارس')}</b><span class="chip">${safe(n.mode || 'تعطیلی')}</span>
           </div>
           <div style="margin:10px 0;line-height:1.9">${safe(n.reason || 'علت در اطلاعیه رسمی درج نشده است.')}</div>
+          <div class="hint">استان: ${safe(n.province)} · شهر: ${safe(n.city)}</div>
           <div class="hint">تاریخ شروع: ${safe(n.date)} · ${safe((n.grades || ['همه مقاطع']).join('، '))}</div>
           <div class="hint">وضعیت: ${safe(n.mode || 'تعطیل')}${n.endAt ? ' تا ' + safe(n.endAt) : ''}</div>
           <a href="${safe(n.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn alt" style="display:inline-block;margin-top:12px">مشاهده منبع تأییدشده · ${safe(n.sourceName)}</a>
