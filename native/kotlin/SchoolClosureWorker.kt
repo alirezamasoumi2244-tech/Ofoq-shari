@@ -137,8 +137,10 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         private const val SEEN_KEY = "ofoq_school_seen_native_v1"
         // Prefer main after merge; fall back to the working feature branch during review.
         private val FEED_URLS = listOf(
-            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json",
-            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/school-closures.json"
+            // Match the exact feed bundled in the 1.8.5 working branch while it is under review.
+            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/school-closures.json",
+            // After merge, the main feed is the stable fallback.
+            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/school-closures.json"
         )
         private const val PERIODIC_NAME = "ofoq_school_closures_periodic"
         private const val INITIAL_NAME = "ofoq_school_closures_initial"
