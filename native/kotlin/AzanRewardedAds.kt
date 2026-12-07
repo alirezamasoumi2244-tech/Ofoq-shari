@@ -122,9 +122,9 @@ object AzanRewardedAds {
         }
     }
 
-    private fun prepare(context: Context) {
+    private fun prepare(context: Context, placementId: String) {
         try {
-            if (!Adivery.isLoaded(activePlacementId)) Adivery.prepareRewardedAd(context, PLACEMENT_ID)
+            if (!Adivery.isLoaded(placementId)) Adivery.prepareRewardedAd(context, placementId)
         } catch (e: Exception) {
             Log.w(TAG, "Could not preload rewarded video", e)
         }
