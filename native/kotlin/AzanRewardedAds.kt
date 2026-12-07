@@ -29,7 +29,14 @@ object AzanRewardedAds {
         }
 
         override fun onRewardedAdShown(placementId: String) {
-            if (placementId == PLACEMENT_ID) showing = true
+            if (placementId != PLACEMENT_ID) return
+            main.post {
+                showing = true
+                // The timeout is only for loading/showing startup. Never expire a valid
+                // reward request while the user is watching the video.
+                timeout?.let(main::removeCallbacks)
+                timeout = null
+            }
         }
 
         override fun onRewardedAdClosed(placementId: String, isRewarded: Boolean) {
