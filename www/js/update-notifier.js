@@ -14,7 +14,7 @@
     return meta ? meta.content.trim() : '';
   }
   function parseVersion(value) {
-    if (typeof value !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(value.trim())) return null;
+    if (typeof value !== 'string' || !/^\d+\.\d+\.\d+$/.test(value.trim())) return null;
     return value.trim().split('.').map(Number);
   }
   function isNewer(remote, local) {
