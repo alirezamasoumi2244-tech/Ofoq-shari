@@ -37,7 +37,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
             for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
                 val id = item.optString("id", "").trim()
-                val message = item.optString("message", "").trim()
+                val message = item.optString("message", "")
                 if (id.isBlank() || message.isBlank() || id in seen || !item.optBoolean("active", false)) continue
 
                 val title = item.optString("title", "").trim().ifBlank { DEFAULT_TITLE }
@@ -62,23 +62,26 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
     }
 
     private fun fetchFeed(): String {
-        var connection: HttpURLConnection? = null
-        try {
-            connection = URL(FEED_URL).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 12000
-            connection.readTimeout = 12000
-            connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("Cache-Control", "no-cache")
-            if (connection.responseCode !in 200..299) {
-                throw IllegalStateException("Announcement feed HTTP ${connection.responseCode}")
+        var lastError: Exception? = null
+        for (feedUrl in FEED_URLS) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL(feedUrl).openConnection() as HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 12000
+                connection.readTimeout = 12000
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("Cache-Control", "no-cache")
+                if (connection.responseCode !in 200..299) throw IllegalStateException("Announcement feed HTTP ${connection.responseCode}")
+                return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (e: Exception) {
+                lastError = e
+            } finally {
+                connection?.disconnect()
             }
-            return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } finally {
-            connection?.disconnect()
         }
+        throw lastError ?: IllegalStateException("No announcement feed endpoint available")
     }
-
     private fun postNotification(id: String, title: String, message: String) {
         if (Build.VERSION.SDK_INT >= 26) {
             val manager = applicationContext.getSystemService(NotificationManager::class.java)
@@ -117,7 +120,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
         private const val NOTIFICATION_BASE = 52000
         private const val PERIODIC_NAME = "ofoq_announcements_periodic"
         private const val INITIAL_NAME = "ofoq_announcements_initial"
-        private const val FEED_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/announcements.json"
+        private val FEED_URLS = listOf("https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/announcements.json", "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/announcements.json")
 
         fun sync(context: Context) {
             val manager = WorkManager.getInstance(context)
