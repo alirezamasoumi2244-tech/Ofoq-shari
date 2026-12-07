@@ -5,6 +5,12 @@
       "title": "مدارس تعطیل شد",
       "message": "مدارس تعطیل شد",
       "active": false
+    },
+    {
+      "id": "test-salam-20261207-01",
+      "title": "سلام",
+      "message": "سلام",
+      "active": false
     }
   ]
 }
