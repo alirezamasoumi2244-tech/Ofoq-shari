@@ -112,8 +112,9 @@
       const matches = matchesFilter(n);
       return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
-    const notifyLabel = ('Notification' in window && Notification.permission === 'granted')
-      ? 'اعلان‌ها فعال است' : 'فعال‌سازی اعلان';
+    let notificationsEnabled = true;
+    try { notificationsEnabled = JSON.parse(localStorage.getItem('azango') || '{}').schoolNotifEnabled !== false; } catch (_) {}
+    const notifyLabel = notificationsEnabled ? 'خاموش کردن اعلان‌ها' : 'فعال کردن اعلان‌ها';
     host.innerHTML = `
       <header class="hbar"><button class="ibtn" id="scBack" aria-label="بازگشت">‹</button><b>تعطیلی مدارس</b><span></span></header>
       <section class="card" style="padding:16px;margin:12px 0">
@@ -160,19 +161,14 @@
     };
     $('#scRefresh').onclick = async () => { await load(); render(); };
     $('#scArchive').onclick = () => { showArchive = !showArchive; render(); };
-    $('#scNotify').onclick = async () => {
-      if (!('Notification' in window)) {
-        alert('اعلان در این دستگاه پشتیبانی نمی‌شود.');
-        return;
-      }
-      try {
-        const permission = await Notification.requestPermission();
+    $('#scNotify').onclick = () => {
+      let enabled = true;
+      try { enabled = JSON.parse(localStorage.getItem('azango') || '{}').schoolNotifEnabled !== false; } catch (_) {}
+      if (typeof window.setSchoolNotificationsEnabled === 'function') {
+        window.setSchoolNotificationsEnabled(!enabled);
         render();
-        if (permission === 'granted') {
-          new Notification('افق شرعی', { body: 'اعلان اطلاعیه‌های جدید هنگام بازبودن برنامه فعال شد.' });
-        }
-      } catch (_) {
-        alert('فعال‌سازی اعلان توسط این دستگاه پشتیبانی نمی‌شود.');
+      } else {
+        alert('تنظیم اعلان‌ها در دسترس نیست؛ از بخش تنظیمات اعلان‌ها اقدام کنید.');
       }
     };
   }
