@@ -21,13 +21,10 @@
       if (settings.custom && settings.custom.name) {
         return { province: '', city: settings.custom.name, grade: 'همه مقاطع' };
       }
-      const city = typeof CITIES !== 'undefined'
+      const selected = typeof CITIES !== 'undefined'
         ? CITIES.find(item => item.id === settings.cityId)
         : null;
-      const fallback = typeof CITIES !== 'undefined'
-        ? CITIES.find(item => item.id === 'tehran')
-        : null;
-      const selected = city || fallback;
+      // Use only the user's actual selection; never substitute a fixed city or province.
       return {
         province: selected ? (selected.prov || '') : '',
         city: selected ? selected.name : '',
