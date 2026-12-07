@@ -1,27 +1,53 @@
-/* Official release notifier. It reads ONLY the dedicated official-release branch manifest.
-   Test commits on main and feature branches cannot trigger an update notice. */
+/* Official update checker for Ofoq Shari 1.8.5+
+ * The official-release manifest is the single source of truth.
+ * A draft/unpublished manifest never triggers an update prompt.
+ */
 (function () {
   'use strict';
   const MANIFEST_URL = 'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/official-release/release/update.json';
-  const current = document.querySelector('meta[name="app-version"]');
-  const currentVersion = current ? current.content.trim() : '';
-  if (!currentVersion) return;
+  const CHECK_KEY = 'ofoq_update_check_at';
+  const COOLDOWN_MS = 6 * 60 * 60 * 1000;
+  let activeCheck = null;
 
-  function parts(v) {
-    if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return null;
-    return v.split('.').map(Number);
+  function currentVersion() {
+    const meta = document.querySelector('meta[name="app-version"]');
+    return meta ? meta.content.trim() : '';
   }
-  function newer(remote, local) {
-    const a = parts(remote), b = parts(local);
+  function parseVersion(value) {
+    if (typeof value !== 'string' || !/^\d+\.\d+\.\d+$/.test(value.trim())) return null;
+    return value.trim().split('.').map(Number);
+  }
+  function isNewer(remote, local) {
+    const a = parseVersion(remote), b = parseVersion(local);
     if (!a || !b) return false;
     for (let i = 0; i < 3; i++) {
       if (a[i] !== b[i]) return a[i] > b[i];
     }
     return false;
   }
-  function show(data) {
+  function storeLink(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || !['myket.ir', 'www.myket.ir'].includes(url.hostname)) return null;
+      return url.href;
+    } catch (_) { return null; }
+  }
+  function openStore(url) {
+    const native = window.Native;
+    if (native && typeof native.openUrl === 'function') {
+      Promise.resolve(native.openUrl(url)).then(result => {
+        if (!result || result.error) window.location.href = url;
+      }).catch(() => { window.location.href = url; });
+      return;
+    }
+    window.location.href = url;
+  }
+  function showUpdate(data, url) {
     const key = 'ofoq_update_dismissed_' + data.version;
-    try { const dismissed = Number(localStorage.getItem(key) || 0); if (dismissed && Date.now() - dismissed < 24 * 60 * 60 * 1000) return; } catch (_) {}
+    try {
+      const dismissed = Number(localStorage.getItem(key) || 0);
+      if (dismissed && Date.now() - dismissed < 24 * 60 * 60 * 1000) return;
+    } catch (_) {}
     if (document.getElementById('ofoq-update-dialog')) return;
 
     const overlay = document.createElement('div');
@@ -40,54 +66,90 @@
     version.textContent = 'نسخه ' + data.version;
     version.style.cssText = 'font-weight:700;margin:0 0 8px';
     const message = document.createElement('p');
-    message.textContent = data.message || 'برای دریافت نسخه جدید به مایکت بروید.';
+    message.textContent = data.message || 'برای دریافت نسخه جدید، صفحه افق شرعی را در مایکت باز کنید.';
     message.style.cssText = 'line-height:1.9;margin:0 0 18px';
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap';
     const later = document.createElement('button');
-    later.type = 'button'; later.textContent = 'بعداً';
+    later.type = 'button';
+    later.textContent = 'بعداً';
     later.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#8882;color:inherit;font:inherit';
     later.addEventListener('click', function () {
       try { localStorage.setItem(key, String(Date.now())); } catch (_) {}
       overlay.remove();
     });
     const install = document.createElement('button');
-    install.type = 'button'; install.textContent = 'دریافت از مایکت';
+    install.type = 'button';
+    install.textContent = 'مشاهده نسخه در مایکت';
     install.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#18794e;color:white;font:inherit;font-weight:700';
-    install.addEventListener('click', function () {
-      if (window.Native && typeof window.Native.openUrl === 'function') window.Native.openUrl(data.storeUrl);
-      else window.location.href = data.storeUrl;
-    });
+    install.addEventListener('click', function () { openStore(url); });
     actions.append(later, install);
     panel.append(title, version, message, actions);
     overlay.append(panel);
     document.body.append(overlay);
   }
 
-  function check() {
-    try { const last = Number(localStorage.getItem('ofoq_update_check_at') || 0); if (last && Date.now() - last < 6 * 60 * 60 * 1000) return; localStorage.setItem('ofoq_update_check_at', String(Date.now())); } catch (_) {}
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeout = setTimeout(function () { if (controller) controller.abort(); }, 7000);
-    fetch(MANIFEST_URL + '?_=' + Date.now(), {
-      method: 'GET', cache: 'no-store', credentials: 'omit',
-      headers: { 'Accept': 'application/json' },
-      signal: controller ? controller.signal : undefined
-    }).then(function (response) {
-      if (!response.ok) throw new Error('manifest unavailable');
-      return response.json();
-    }).then(function (data) {
-      if (!data || data.schema !== 1 || data.published !== true) return;
-      if (!newer(data.version, currentVersion)) return;
-      let url;
-      try { url = new URL(data.storeUrl); } catch (_) { return; }
-      if (url.protocol !== 'https:' || url.hostname !== 'myket.ir') return;
-      show(Object.assign({}, data, { storeUrl: url.href }));
-    }).catch(function () {
-      try { localStorage.removeItem('ofoq_update_check_at'); } catch (_) {}
-      // Update checks are best-effort; never interrupt normal app usage.
-    }).finally(function () { clearTimeout(timeout); });
+  async function check(manual) {
+    if (activeCheck) return activeCheck;
+    const local = currentVersion();
+    if (!parseVersion(local)) {
+      if (manual) alert('شماره نسخه فعلی برنامه قابل تشخیص نیست.');
+      return;
+    }
+    if (!manual) {
+      try {
+        const last = Number(localStorage.getItem(CHECK_KEY) || 0);
+        if (last && Date.now() - last < COOLDOWN_MS) return;
+        localStorage.setItem(CHECK_KEY, String(Date.now()));
+      } catch (_) {}
+    }
+    const status = document.getElementById('updateCheckStatus');
+    if (manual && status) status.textContent = 'در حال بررسی نسخه جدید…';
+
+    activeCheck = (async function () {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeout = setTimeout(function () { if (controller) controller.abort(); }, 9000);
+      try {
+        const response = await fetch(MANIFEST_URL + '?_=' + Date.now(), {
+          method: 'GET', cache: 'no-store', credentials: 'omit',
+          headers: { 'Accept': 'application/json' },
+          signal: controller ? controller.signal : undefined
+        });
+        if (!response.ok) throw new Error('manifest unavailable');
+        const data = await response.json();
+        if (!data || data.schema !== 1 || data.published !== true ||
+            !parseVersion(data.version) || !isNewer(data.version, local)) {
+          if (manual) {
+            if (status) status.textContent = 'نسخه فعلی شما به‌روز است.';
+            else alert('نسخه فعلی افق شرعی به‌روز است.');
+          }
+          return false;
+        }
+        const url = storeLink(data.storeUrl);
+        if (!url) throw new Error('invalid store link');
+        if (status) status.textContent = 'نسخه جدید ' + data.version + ' در دسترس است.';
+        showUpdate(data, url);
+        return true;
+      } catch (_) {
+        if (manual) {
+          if (status) status.textContent = 'بررسی بروزرسانی انجام نشد؛ اتصال اینترنت را بررسی کنید.';
+          else alert('بررسی بروزرسانی انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.');
+        } else {
+          try { localStorage.removeItem(CHECK_KEY); } catch (_) {}
+        }
+        return false;
+      } finally {
+        clearTimeout(timeout);
+        activeCheck = null;
+      }
+    })();
+    return activeCheck;
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check, { once: true });
-  else check();
+  window.OfoqUpdateChecker = { check: function (manual) { return check(manual !== false); } };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { check(false); }, { once: true });
+  } else {
+    check(false);
+  }
 })();
