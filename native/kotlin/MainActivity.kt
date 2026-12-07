@@ -28,6 +28,7 @@ class MainActivity : BridgeActivity() {
         // Disable and cancel any update checks scheduled by older builds.
         WorkManager.getInstance(applicationContext).cancelUniqueWork("ofoq_app_update_check_periodic")
         WorkManager.getInstance(applicationContext).cancelUniqueWork("ofoq_app_update_check_initial")
+        AnnouncementWorker.sync(applicationContext)
         handleAzan(intent)
     }
 
