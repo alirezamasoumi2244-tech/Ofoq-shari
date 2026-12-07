@@ -942,3 +942,11 @@ body[data-mode="light"] .chip-hol {
   text-align:center;
 }
 #azanScreen .ov-school-notice[hidden]{display:none!important}
+
+/* Ensure the compact calendar size also wins over the older loaded-state rule. */
+#adSlotCalendar .ad-slot.loaded{
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  padding:4px 10px!important;
+}
