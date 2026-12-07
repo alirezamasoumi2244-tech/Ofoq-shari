@@ -53,8 +53,9 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
                 val source = n.optString("sourceUrl", "")
                 if (id.isBlank() || id in seen || n.optBoolean("verified", false).not()) continue
                 if (n.optString("sourceName", "").isBlank() || !source.startsWith("https://")) continue
-                if (nCity != city && nCity !in ALL_CITY_LABELS) continue
-                if (nProvince.isNotBlank() && province.isNotBlank() && nProvince != province && nProvince != "همه" && nProvince != "سراسری") continue
+                if (normalize(nCity) != normalize(city) && nCity !in ALL_CITY_LABELS) continue
+                if (nProvince.isNotBlank() && province.isNotBlank() &&
+                    normalize(nProvince) != normalize(province) && nProvince !in ALL_PROVINCE_LABELS) continue
                 if (end < today) continue
                 val title = n.optString("title", "اطلاعیه مدارس")
                 val mode = n.optString("mode", "وضعیت آموزشی")
@@ -128,6 +129,8 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_BASE + (id.hashCode() and 0x3fff), notification)
     }
 
+    private fun normalize(value: String): String = value.trim().replace("ي", "ی").replace("ك", "ک").replace(Regex("\\s+"), " ")
+
     private fun parseDate(value: String): String? = value.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
 
     companion object {
@@ -136,6 +139,7 @@ class SchoolClosureWorker(context: Context, params: WorkerParameters) : Worker(c
         private const val NOTIFICATION_BASE = 45000
         private const val SEEN_KEY = "ofoq_school_seen_native_v1"
         private val ALL_CITY_LABELS = setOf("همه", "سراسری", "همه شهرها", "تمام شهرها", "کل استان", "استانی")
+        private val ALL_PROVINCE_LABELS = setOf("همه", "سراسری", "همه استان‌ها", "کل کشور")
         // Prefer main after merge; fall back to the working feature branch during review.
         private val FEED_URLS = listOf(
             // Match the exact feed bundled in the 1.8.5 working branch while it is under review.
