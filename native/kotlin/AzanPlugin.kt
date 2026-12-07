@@ -258,6 +258,18 @@ class AzanPlugin : Plugin() {
         call.resolve()
     }
 
+    /** Shows a rewarded video and resolves true only when Adivery confirms the reward. */
+    @PluginMethod
+    fun showRewarded(call: PluginCall) {
+        try {
+            AzanRewardedAds.show(activity) { rewarded ->
+                call.resolve(JSObject().put("rewarded", rewarded))
+            }
+        } catch (e: Exception) {
+            call.resolve(JSObject().put("rewarded", false).put("error", e.message ?: "rewarded ad error"))
+        }
+    }
+
     /** Shows a preloaded Adivery interstitial; if unavailable, the caller continues immediately. */
     @PluginMethod
     fun showInterstitial(call: PluginCall) {
