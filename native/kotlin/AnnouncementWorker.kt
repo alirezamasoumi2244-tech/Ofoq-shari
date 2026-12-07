@@ -137,7 +137,17 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
             )
         }
 
-        fun scheduleBackgroundCheck(context: Context) {\n            val next = OneTimeWorkRequestBuilder<AnnouncementWorker>()\n                .setInitialDelay(1, TimeUnit.HOURS)\n                .setConstraints(constraints())\n                .build()\n            WorkManager.getInstance(context).enqueueUniqueWork(\n                CHAIN_NAME, ExistingWorkPolicy.REPLACE, next\n            )\n        }\n\n        fun sync(context: Context) {
+        fun scheduleBackgroundCheck(context: Context) {
+            val next = OneTimeWorkRequestBuilder<AnnouncementWorker>()
+                .setInitialDelay(1, TimeUnit.HOURS)
+                .setConstraints(constraints())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                CHAIN_NAME, ExistingWorkPolicy.REPLACE, next
+            )
+        }
+
+        fun sync(context: Context) {
             val manager = WorkManager.getInstance(context)
             manager.cancelUniqueWork("ofoq_announcements_periodic")
             val initial = OneTimeWorkRequestBuilder<AnnouncementWorker>()
