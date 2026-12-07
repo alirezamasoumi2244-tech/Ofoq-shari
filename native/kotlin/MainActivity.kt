@@ -68,6 +68,7 @@ class MainActivity : BridgeActivity() {
 
     override fun onStop() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        AnnouncementWorker.scheduleBackgroundCheck(applicationContext)
         super.onStop()
     }
 
