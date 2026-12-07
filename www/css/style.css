@@ -908,3 +908,37 @@ body[data-mode="light"] .chip-hol {
 /* Large native placement fixed at the bottom of the calendar page. */
 #adSlotCalendar .ad-slot{height:140px;min-height:140px;max-height:140px;padding:8px;border-radius:14px}
 #adSlotCalendar .ad-slot.loaded{height:140px!important;min-height:140px!important;max-height:140px!important}
+
+
+/* v1.8.5: Native ad placeholders stay invisible until Adivery confirms a successful load. */
+.ad-slot:not(.loaded){visibility:hidden!important}
+.ad-slot.loaded{visibility:visible}
+#adSlotCalendar{
+  position:sticky;
+  bottom:calc(var(--nav-h) + var(--sb) + 8px);
+  z-index:24;
+  width:100%;
+  margin:10px auto 0;
+  border-radius:12px;
+}
+#adSlotCalendar .ad-slot{
+  height:64px;
+  min-height:64px;
+  max-height:64px;
+  border-radius:12px;
+  padding:4px 10px;
+}
+#azanScreen .ov-school-notice{
+  width:min(100%,390px);
+  box-sizing:border-box;
+  margin:10px auto;
+  padding:9px 12px;
+  border:1px solid rgba(255,205,120,.32);
+  border-radius:12px;
+  background:rgba(255,190,90,.12);
+  color:#ffe2b7;
+  font-size:.78rem;
+  line-height:1.8;
+  text-align:center;
+}
+#azanScreen .ov-school-notice[hidden]{display:none!important}
