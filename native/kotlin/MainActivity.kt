@@ -24,6 +24,7 @@ class MainActivity : BridgeActivity() {
             Log.e("AzanAds", "Adivery initialization failed", e)
         }
         AzanAds.show(this, bridge?.webView)
+        UpdateChecker.sync(applicationContext)
         handleAzan(intent)
     }
 
