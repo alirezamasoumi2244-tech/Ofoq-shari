@@ -19,7 +19,7 @@
     try {
       const settings = JSON.parse(localStorage.getItem('azango') || '{}');
       if (settings.custom && settings.custom.name) {
-        return { province: '', city: settings.custom.name, grade: 'همه مقاطع' };
+        return { province: settings.custom.prov || settings.custom.province || '', city: settings.custom.name, grade: 'همه مقاطع' };
       }
       const selected = typeof CITIES !== 'undefined'
         ? CITIES.find(item => item.id === settings.cityId)
@@ -83,7 +83,7 @@
     }
   }
   function matchesFilter(notice, target = filter) {
-    const allCity = ['همه', 'سراسری'].includes(String(notice.city || '').trim());
+    const allCity = ['همه', 'سراسری', 'همه شهرها', 'تمام شهرها', 'کل استان', 'استانی'].includes(String(notice.city || '').trim());
     const allProvince = ['همه', 'سراسری'].includes(String(notice.province || '').trim());
     const provinceMatch = !target.province || notice.province === target.province || allProvince;
     const cityMatch = !target.city || notice.city === target.city || allCity;
