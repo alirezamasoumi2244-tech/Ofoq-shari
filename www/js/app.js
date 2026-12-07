@@ -738,6 +738,7 @@
       '</ul>' +
       '<p class="hint">تنظیمات و داده‌های شخصی برنامه روی دستگاه ذخیره می‌شوند. امکانات آنلاین فقط داده‌های ضروری هر درخواست مانند مختصات شهر را برای ارائه سرویس دریافت می‌کنند.</p>' +
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
+      '<section class="card"><h3>حمایت از افق شرعی</h3><p>با تماشای یک ویدئوی تبلیغاتی، به ادامهٔ توسعه و بهتر شدن افق شرعی کمک کنید. این کار کاملاً اختیاری است.</p><button class="btn wide" id="supportUsBtn">تماشای تبلیغ و حمایت از ما</button><p class="hint" id="supportUsStatus"></p></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
       '<p class="hint" style="text-align:center;margin-top:12px">تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند. · ساخته‌شده با عشق برای کاربران فارسی‌زبان</p>';
@@ -1215,7 +1216,7 @@
     if (button) button.disabled = true;
     if (out) out.innerHTML = '<p class="hint">در حال آماده‌سازی ویدئوی جایزه‌ای…</p>';
     try {
-      const result = await Native.showRewarded();
+      const result = await Native.showRewarded('233d3469-bd9f-49d3-8476-c8dd6fc94cf8');
       if (result && result.rewarded) runConvert();
       else if (out) out.innerHTML = '<p class="hint">ویدئو کامل نشد یا تبلیغ در دسترس نبود؛ برای تبدیل دوباره تلاش کنید.</p>';
     } catch (_) {
@@ -1766,6 +1767,22 @@ function renderFaq() {
       if (!S.qada) S.qada = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, fast: 0 };
       S.qada[k] = Math.max(0, (S.qada[k] || 0) + Number(dd));
       save(false); renderQada();
+    }
+    if (el.id === 'supportUsBtn') {
+      el.disabled = true;
+      const status = document.getElementById('supportUsStatus');
+      if (status) status.textContent = 'در حال آماده‌سازی تبلیغ…';
+      try {
+        const result = await Native.showRewarded('c7871eee-f181-4793-be40-b01e230a811b');
+        if (status) status.textContent = result && result.rewarded
+          ? 'ممنون از حمایتت! ❤️'
+          : 'تبلیغ کامل نشد یا فعلاً در دسترس نیست. می‌توانی بعداً دوباره تلاش کنی.';
+      } catch (_) {
+        if (status) status.textContent = 'نمایش تبلیغ ممکن نشد. کمی بعد دوباره تلاش کن.';
+      } finally {
+        if (el.isConnected) el.disabled = false;
+      }
+      return;
     }
     if (el.id === 'cvGo') { await runConvertWithReward(); }
     if (el.id === 'cvToday') {
