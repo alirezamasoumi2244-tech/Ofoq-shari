@@ -33,6 +33,7 @@ object AzanAds {
         "ca80369f-f3ef-4e91-91d4-a514706cfb9d"
     )
     private const val RETRY_MS = 30_000L
+    private const val HOME_REFRESH_MS = 10_000L
     private const val REFRESH_MS = 30_000L
     private const val JS_RECTS = "window.__azanAdRects ? window.__azanAdRects() : 'null'"
 
@@ -61,7 +62,7 @@ object AzanAds {
     private var attached = false
     private var bridgeAttached = false
     private var active = false
-    private var refreshHomeOnNextLayout = false
+    private var lastPage = ""
     @Volatile private var sdkState = "وضعیت SDK هنوز ثبت نشده"
 
     fun setSdkState(value: String) { sdkState = value }
@@ -78,7 +79,7 @@ object AzanAds {
         webView = wv ?: findWebView(act)
         ensureViews(act)
         active = true
-        refreshHomeOnNextLayout = true
+        // Repeated render/sync calls must not invalidate an already loaded home ad.
         readRectsViaJs()
     }
 
@@ -121,7 +122,7 @@ object AzanAds {
                     layoutParams = AbsoluteLayout.LayoutParams(1, 1, 0, 0)
                     visibility = View.GONE
                     background = GradientDrawable().apply {
-                        setColor(Color.rgb(36, 28, 20))
+                        setColor(Color.TRANSPARENT)
                         cornerRadius = 14f * act.resources.displayMetrics.density
                     }
                 }
@@ -228,15 +229,14 @@ object AzanAds {
         } catch (e: Exception) { Log.w(TAG, "rect parse failed: " + e.message) }
 
         if (page == "home") {
-            if (!homeSlot.pageVisible && homeSlot.loaded) notifySlotState(homeSlot, true)
-            homeSlot.pageVisible = true
-            if (homeSlot.loaded) scheduleRefresh(homeSlot)
-            if (refreshHomeOnNextLayout && homeSlot.loaded) {
+            if (lastPage.isNotEmpty() && lastPage != "home" && homeSlot.loaded) {
                 homeSlot.loaded = false
                 homeSlot.adView?.visibility = View.GONE
                 notifySlotState(homeSlot, false)
             }
-            refreshHomeOnNextLayout = false
+            if (!homeSlot.pageVisible && homeSlot.loaded) notifySlotState(homeSlot, true)
+            homeSlot.pageVisible = true
+            if (homeSlot.loaded) scheduleRefresh(homeSlot)
             homeSlot.visible = true
             if (!homeSlot.loaded && !homeSlot.loading && homeSlot.retry == null) load(homeSlot)
         } else {
@@ -281,13 +281,12 @@ object AzanAds {
         azanSlots.forEachIndexed { index, slot ->
             place(slot, rectOf(azan?.optJSONArray(index)), wv.width, wv.height, wv.scrollX, wv.scrollY)
             if (azanActive) {
-                // Refresh every azan placement while the azan page is open,
-                // including slots currently outside the visible scroll area.
                 slot.visible = true
                 if (!slot.loaded && !slot.loading && slot.retry == null) load(slot)
                 if (slot.loaded) scheduleRefresh(slot)
             }
         }
+        lastPage = page
     }
     private fun rectOf(a: JSONArray?): IntArray? {
         if (a == null || a.length() != 4) return null
@@ -390,7 +389,7 @@ object AzanAds {
             }
         }
         slot.refresh = r
-        main.postDelayed(r, REFRESH_MS)
+        main.postDelayed(r, if (slot.name == "home") HOME_REFRESH_MS else REFRESH_MS)
     }
 
     private fun cancelRefresh(slot: Slot) {
