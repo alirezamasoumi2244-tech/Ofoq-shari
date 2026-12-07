@@ -262,7 +262,7 @@ class AzanPlugin : Plugin() {
     @PluginMethod
     fun showRewarded(call: PluginCall) {
         try {
-            AzanRewardedAds.show(activity) { rewarded ->
+            AzanRewardedAds.show(activity, call.getString("placementId") ?: "233d3469-bd9f-49d3-8476-c8dd6fc94cf8") { rewarded ->
                 call.resolve(JSObject().put("rewarded", rewarded))
             }
         } catch (e: Exception) {
