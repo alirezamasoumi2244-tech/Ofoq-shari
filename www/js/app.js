@@ -1307,7 +1307,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets', 'school'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
