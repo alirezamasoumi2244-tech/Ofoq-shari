@@ -12,7 +12,7 @@ import com.adivery.sdk.AdiveryListener
 object AzanRewardedAds {
     private const val TAG = "AzanRewardedAds"
     private const val CONVERT_PLACEMENT_ID = "233d3469-bd9f-49d3-8476-c8dd6fc94cf8"
-    private const val SUPPORT_PLACEMENT_ID = "c7871eee-f181-4793-be40-b01e230a811b"
+    private const val SUPPORT_PLACEMENT_ID = "f9d61aca-85a0-44fc-9c35-398f77f03649"
     private var activePlacementId = CONVERT_PLACEMENT_ID
     private const val LOAD_TIMEOUT_MS = 45_000L
 
