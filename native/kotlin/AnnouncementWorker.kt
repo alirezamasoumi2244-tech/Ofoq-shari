@@ -27,7 +27,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
     override fun doWork(): Result {
         return try {
             val root = JSONObject(fetchFeed())
-            val items = root.optJSONArray("announcements") ?: return Result.success()
+            val items = root.optJSONArray("announcements") ?: run { scheduleNext(applicationContext); return Result.success() }
             val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val seen = (prefs.getStringSet(SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
             val delivered = mutableSetOf<String>()
@@ -127,23 +127,24 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
 
         private fun scheduleNext(context: Context) {
             val next = OneTimeWorkRequestBuilder<AnnouncementWorker>()
-                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setInitialDelay(1, TimeUnit.HOURS)
                 .setConstraints(constraints())
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 CHAIN_NAME,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.REPLACE,
                 next
             )
         }
 
-        fun sync(context: Context) {
+        fun scheduleBackgroundCheck(context: Context) {\n            val next = OneTimeWorkRequestBuilder<AnnouncementWorker>()\n                .setInitialDelay(1, TimeUnit.HOURS)\n                .setConstraints(constraints())\n                .build()\n            WorkManager.getInstance(context).enqueueUniqueWork(\n                CHAIN_NAME, ExistingWorkPolicy.REPLACE, next\n            )\n        }\n\n        fun sync(context: Context) {
             val manager = WorkManager.getInstance(context)
             manager.cancelUniqueWork("ofoq_announcements_periodic")
             val initial = OneTimeWorkRequestBuilder<AnnouncementWorker>()
                 .setConstraints(constraints())
                 .build()
-            manager.enqueueUniqueWork(CHAIN_NAME, ExistingWorkPolicy.KEEP, initial)
+            manager.cancelUniqueWork(CHAIN_NAME)
+            manager.enqueueUniqueWork(CHAIN_NAME, ExistingWorkPolicy.REPLACE, initial)
         }
     }
 }
