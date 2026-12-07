@@ -28,7 +28,7 @@
     /* تبلیغات تپسل — بنر پایین صفحه اذان (در مرورگر بی‌اثر است) */
     adsShow: () => call('adsShow'),
     showInterstitial: placementId => call('showInterstitial', { placementId }),
-    showRewarded: () => call('showRewarded'),
+    showRewarded: placementId => call('showRewarded', { placementId }),
     adsHide: () => call('adsHide'),
     weatherUpdate: (city, lat, lon, temperature, code) => call('weatherUpdate', { city, lat, lon, temperature, code }),
     weatherAlerts: enabled => call('weatherAlerts', { enabled: !!enabled })
