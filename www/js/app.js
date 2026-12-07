@@ -145,6 +145,10 @@
     } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
   }
   function save(resched) { localStorage.setItem('azango', JSON.stringify(S)); if (resched !== false) schedule(); }
+  window.setSchoolNotificationsEnabled = function (enabled) {
+    S.schoolNotifEnabled = !!enabled;
+    save();
+  };
 
   /* ---------- location & times ---------- */
   function place() {
