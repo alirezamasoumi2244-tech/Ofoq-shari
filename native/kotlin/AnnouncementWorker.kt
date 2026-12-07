@@ -8,11 +8,9 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
@@ -54,6 +52,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 prefs.edit().putStringSet(SEEN_KEY, seen.toList().takeLast(1000).toSet()).apply()
             }
             prefs.edit().putLong(LAST_CHECK_KEY, System.currentTimeMillis()).apply()
+            scheduleNext(applicationContext)
             Result.success()
         } catch (e: Exception) {
             Log.w(TAG, "Announcement feed refresh failed", e)
@@ -118,29 +117,33 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
         private const val CHANNEL = "ofoq_announcements"
         private const val DEFAULT_TITLE = "اطلاعیه افق شرعی"
         private const val NOTIFICATION_BASE = 52000
-        private const val PERIODIC_NAME = "ofoq_announcements_periodic"
+        private const val CHAIN_NAME = "ofoq_announcements_minute_chain"
         private const val INITIAL_NAME = "ofoq_announcements_initial"
         private val FEED_URLS = listOf("https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/announcements.json", "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-weather-school-integration/www/data/announcements.json")
 
+        private fun constraints() = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        private fun scheduleNext(context: Context) {
+            val next = OneTimeWorkRequestBuilder<AnnouncementWorker>()
+                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setConstraints(constraints())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                CHAIN_NAME,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                next
+            )
+        }
+
         fun sync(context: Context) {
             val manager = WorkManager.getInstance(context)
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val periodic = PeriodicWorkRequestBuilder<AnnouncementWorker>(1, TimeUnit.HOURS)
-                .setConstraints(constraints)
-                .build()
-            manager.enqueueUniquePeriodicWork(
-                PERIODIC_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                periodic
-            )
-
+            manager.cancelUniqueWork("ofoq_announcements_periodic")
             val initial = OneTimeWorkRequestBuilder<AnnouncementWorker>()
-                .setConstraints(constraints)
+                .setConstraints(constraints())
                 .build()
-            manager.enqueueUniqueWork(INITIAL_NAME, ExistingWorkPolicy.KEEP, initial)
+            manager.enqueueUniqueWork(CHAIN_NAME, ExistingWorkPolicy.KEEP, initial)
         }
     }
 }
