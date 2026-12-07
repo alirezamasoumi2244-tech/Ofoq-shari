@@ -433,6 +433,10 @@
   function goRoot(pg) { stack = [pg]; try { history.replaceState({ i: 0 }, ''); } catch (e) {} show(pg); }
   function goBack(fb) { if (stack.length > 1) history.back(); else go(fb || 'home'); }
   window.go = go; window.goBack = goBack;
+  window.setSchoolNotificationsEnabled = function (enabled) {
+    S.schoolNotifEnabled = !!enabled;
+    save(); // Persist the preference and synchronize/cancel the native WorkManager job.
+  };
   // Called by MainActivity for the physical/system Back button.
   // At the root screen it deliberately does nothing instead of exiting.
   window.handleAndroidBack = function () {
