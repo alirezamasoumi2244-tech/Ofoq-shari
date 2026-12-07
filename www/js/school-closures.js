@@ -80,8 +80,11 @@
     const gradeMatch = target.grade === 'همه مقاطع' || !Array.isArray(notice.grades) || notice.grades.includes(target.grade) || notice.grades.includes('همه مقاطع');
     return provinceMatch && cityMatch && gradeMatch;
   }
+  function notificationsEnabled() {
+    try { return JSON.parse(localStorage.getItem('azango') || '{}').schoolNotifEnabled !== false; } catch (_) { return true; }
+  }
   function notifyNew() {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!notificationsEnabled() || !('Notification' in window) || Notification.permission !== 'granted') return;
     let seen = [];
     try {
       const stored = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
@@ -112,9 +115,7 @@
       const matches = matchesFilter(n);
       return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
-    let notificationsEnabled = true;
-    try { notificationsEnabled = JSON.parse(localStorage.getItem('azango') || '{}').schoolNotifEnabled !== false; } catch (_) {}
-    const notifyLabel = notificationsEnabled ? 'خاموش کردن اعلان‌ها' : 'فعال کردن اعلان‌ها';
+    const notifyLabel = notificationsEnabled() ? 'خاموش کردن اعلان‌ها' : 'فعال کردن اعلان‌ها';
     host.innerHTML = `
       <header class="hbar"><button class="ibtn" id="scBack" aria-label="بازگشت">‹</button><b>تعطیلی مدارس</b><span></span></header>
       <section class="card" style="padding:16px;margin:12px 0">
@@ -162,8 +163,7 @@
     $('#scRefresh').onclick = async () => { await load(); render(); };
     $('#scArchive').onclick = () => { showArchive = !showArchive; render(); };
     $('#scNotify').onclick = () => {
-      let enabled = true;
-      try { enabled = JSON.parse(localStorage.getItem('azango') || '{}').schoolNotifEnabled !== false; } catch (_) {}
+      const enabled = notificationsEnabled();
       if (typeof window.setSchoolNotificationsEnabled === 'function') {
         window.setSchoolNotificationsEnabled(!enabled);
         render();
