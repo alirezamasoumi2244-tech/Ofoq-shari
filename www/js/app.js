@@ -442,12 +442,12 @@
     save(); // Persist the preference and synchronize/cancel the native WorkManager job.
   };
   // Called by MainActivity for the physical/system Back button.
-  // At the root screen it deliberately does nothing instead of exiting.
+  // Return false only at the app root so Android can close the activity.
   window.handleAndroidBack = function () {
     if (!ov.hidden) { closeAzan(); return true; }
     if (stack.length > 1) { goBack(); return true; }
     if (page !== 'home' && page !== 'setup') { goRoot('home'); return true; }
-    return true;
+    return false;
   };
 
   function header(title, back) {
@@ -1290,7 +1290,14 @@ function renderFaq() {
 
 
   function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
-  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  function renderSchoolClosuresPage() {
+    if (window.OfoqSchoolClosures && typeof window.OfoqSchoolClosures.renderPage === 'function') {
+      window.OfoqSchoolClosures.renderPage();
+    } else {
+      app.innerHTML = header('تعطیلی مدارس', 'home') + '<section class="card" style="padding:16px">در حال بارگذاری بخش تعطیلی مدارس…</section>';
+    }
+  }
+  const R = { school: renderSchoolClosuresPage, weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
