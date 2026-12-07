@@ -91,7 +91,8 @@
     preEnabled: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     preFajr: null,           // null = use global pre; else minutes only for fajr
     vibratePre: true,        // vibrate on pre-azan notification
-    preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
+    preOnlyEnabledAzan: true, // only pre-notify for azans that are enabled
+    schoolNotifEnabled: true
   };
   const APP_VERSION = '1.8.5';
   const METHOD_LABELS = {
@@ -354,7 +355,7 @@
       lat: Number(p.lat),
       lng: Number(p.lng),
       weatherEnabled: true,
-      schoolNotifEnabled: true,
+      schoolNotifEnabled: S.schoolNotifEnabled !== false,
       today: today,
       method: S.method || 'tehran',
       vibrate: !!S.vibrateAzan,
@@ -386,6 +387,10 @@
     if (page === 'qibla' && pg !== 'qibla') stopQiblaCompass();
     page = pg; cal.first = null; render(); window.scrollTo(0, 0); syncAwake(pg);
     if (app.classList) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); }
+    if (typeof pushAdRects === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(pushAdRects));
+      setTimeout(pushAdRects, 90);
+    }
   }
   /* screen stays on only in the tasbih / rak'at pages (never while the azan screen manages it itself) */
   let pageAwake = false;
@@ -417,13 +422,13 @@
   function go(pg) {
     if (pg === page) return show(pg);
     const placement = INTERSTITIAL_PLACEMENTS[pg];
-    if (!placement || !Native.available()) return goDirect(pg);
-    if (adNavigationPending) return;
-    adNavigationPending = true;
-    Promise.resolve(Native.showInterstitial(placement)).catch(() => null).finally(() => {
-      adNavigationPending = false;
-      goDirect(pg);
-    });
+    goDirect(pg); // Do not block page changes on a fullscreen-ad callback.
+    if (placement && Native.available() && !adNavigationPending) {
+      adNavigationPending = true;
+      Promise.resolve(Native.showInterstitial(placement)).catch(() => null).finally(() => {
+        adNavigationPending = false;
+      });
+    }
   }
   function goRoot(pg) { stack = [pg]; try { history.replaceState({ i: 0 }, ''); } catch (e) {} show(pg); }
   function goBack(fb) { if (stack.length > 1) history.back(); else go(fb || 'home'); }
@@ -688,6 +693,7 @@
         '<div class="mi"><span><b>ساعات سکوت شب</b><small>یادآوری غیرصبح در شب قطع شود</small></span><button class="sw' + (S.quietHours ? ' on' : '') + '" data-quiet="1"></button></div>' +
         '<div class="mi"><span><b>راهنمای رمضان</b><small>متن اضافه برای مغرب</small></span><button class="sw' + (S.ramadanHint !== false ? ' on' : '') + '" data-ramhint="1"></button></div>' +
       '</section>' +
+      '<h2>تعطیلی مدارس</h2><section class="menu"><div class="mi"><span><b>اعلان تعطیلی مدارس</b><small>دریافت اطلاعیه‌های رسمی؛ بررسی پس‌زمینه هر ۲۰ دقیقه</small></span><button class="sw' + (S.schoolNotifEnabled !== false ? ' on' : '') + '" data-schoolnotif="1"></button></div></section>' +
       (S.quietHours ? '<section class="form"><label>شروع سکوت<select id="qStart">' +
         Array.from({length:24},(_,h)=>'<option value="'+h+'"'+((S.quietStart||23)===h?' selected':'')+'>'+fa(h)+'</option>').join('') +
         '</select></label><label>پایان سکوت<select id="qEnd">' +
@@ -1193,6 +1199,24 @@
       '<div style="margin:6px 0"><b>ISO:</b> <span dir="ltr">' + esc(all.iso) + '</span></div>';
   }
 
+  async function runConvertWithReward() {
+    const button = document.getElementById('cvGo');
+    const out = document.getElementById('cvOut');
+    if (!_cvParse((document.getElementById('cvIn') || {}).value)) { runConvert(); return; }
+    if (!Native.available()) { runConvert(); return; }
+    if (button) button.disabled = true;
+    if (out) out.innerHTML = '<p class="hint">در حال آماده‌سازی ویدئوی جایزه‌ای…</p>';
+    try {
+      const result = await Native.showRewarded();
+      if (result && result.rewarded) runConvert();
+      else if (out) out.innerHTML = '<p class="hint">ویدئو کامل نشد یا تبلیغ در دسترس نبود؛ برای تبدیل دوباره تلاش کنید.</p>';
+    } catch (_) {
+      if (out) out.innerHTML = '<p class="hint">نمایش ویدئوی جایزه‌ای ممکن نشد. کمی بعد دوباره تلاش کنید.</p>';
+    } finally {
+      if (button && button.isConnected) button.disabled = false;
+    }
+  }
+
   function renderWeek() {
     const p = place();
     let html = header('اوقات هفته', 'tools') + '<section class="list">';
@@ -1447,6 +1471,7 @@ function renderFaq() {
     ov.innerHTML = '<div class="ov-glow"></div><div class="ov-wave"></div><div class="ov-wave w2"></div><div class="ov-in">' +
       adSlotHtml('adSlotAzan', 4) +                       /* نوارهای تبلیغ در ابتدای صفحه */
       '<div class="ov-pill">' + ic('pin') + ' ' + esc(p.name) + '</div>' +
+      '<div id="ovSchoolNotice" class="ov-school-notice" hidden></div>' +
       '<div class="ov-icon">' + (ICON[k] || ic('moon')) + '</div>' +
       '<div class="ov-sub">' + (s.name ? 'وقت اذان' : 'آزمایش صدای اذان') + '</div>' +
       '<div class="ov-title">' + (s.name ? esc(s.name) : 'اذان') + '</div>' +
@@ -1463,6 +1488,17 @@ function renderFaq() {
       '<div id="ovNext" class="ov-next"></div>' +
       '<div class="ov-hint">با پایان اذان این صفحه خودکار بسته می‌شود. برای بستن زودتر، دکمه بازگشت گوشی یا «بستن» را بزنید.</div></div>';
   }
+  async function updateAzanSchoolNotice() {
+    const box = document.getElementById('ovSchoolNotice');
+    if (!box || !window.OfoqSchoolClosures || !window.OfoqSchoolClosures.getCurrentNotice) return;
+    try {
+      const notice = await window.OfoqSchoolClosures.getCurrentNotice();
+      if (!box.isConnected) return;
+      if (!notice) { box.hidden = true; box.textContent = ''; return; }
+      box.hidden = false;
+      box.textContent = 'اطلاعیه مدارس · ' + (notice.mode || 'تعطیلی') + ' · ' + (notice.title || notice.reason || 'اطلاعیه رسمی');
+    } catch (_) { box.hidden = true; }
+  }
   async function pollAzan() {
     if (document.hidden || ovBusy) return;
     ovBusy = true;
@@ -1476,6 +1512,7 @@ function renderFaq() {
         ovKey = s.startedAt; ovShown = false; ovDone = false;
         ovBuild(s, p);
         ov.hidden = false; ov.scrollTop = 0;
+        updateAzanSchoolNotice();
         if (!ovHist) { try { history.pushState({ azan: 1 }, ''); ovHist = true; } catch (e) {} }
         syncAds();                                // روی صفحه پخش اذان، بنر تپسل پنهان شود
       }
@@ -1512,6 +1549,11 @@ function renderFaq() {
     if (el.dataset.calNav) { calMonth(+el.dataset.calNav); return refreshCal(); }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
+    if (el.dataset.schoolnotif !== undefined) {
+      S.schoolNotifEnabled = S.schoolNotifEnabled === false;
+      save();
+      return renderNotif();
+    }
     if (el.dataset.city) {
       S.cityId = el.dataset.city; S.custom = null; save(false);
       if (page === 'setup') return renderSetup();
@@ -1710,7 +1752,7 @@ function renderFaq() {
       S.qada[k] = Math.max(0, (S.qada[k] || 0) + Number(dd));
       save(false); renderQada();
     }
-    if (el.id === 'cvGo') { runConvert(); }
+    if (el.id === 'cvGo') { await runConvertWithReward(); }
     if (el.id === 'cvToday') {
       const d = new Date();
       const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1718,7 +1760,7 @@ function renderFaq() {
       if (sel) sel.value = 'greg';
       const inp = document.getElementById('cvIn');
       if (inp) inp.value = iso;
-      runConvert();
+      await runConvertWithReward();
     }
     if (el.id === 'shareTimes') {
       const p = place(), tms = timesFor(dayStart(p, 0), p);
