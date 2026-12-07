@@ -5,7 +5,7 @@ name: Build AzanGo APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, fix/1.8.5-weather-school-integration]
 
 jobs:
   build:
