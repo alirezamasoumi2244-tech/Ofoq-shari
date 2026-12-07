@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.WindowManager
 import com.adivery.sdk.Adivery
 import com.getcapacitor.BridgeActivity
+import androidx.work.WorkManager
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,15 +25,24 @@ class MainActivity : BridgeActivity() {
             Log.e("AzanAds", "Adivery initialization failed", e)
         }
         AzanAds.show(this, bridge?.webView)
-        UpdateChecker.sync(applicationContext)
+        // Disable and cancel any update checks scheduled by older builds.
+        WorkManager.getInstance(applicationContext).cancelUniqueWork("ofoq_app_update_check_periodic")
+        WorkManager.getInstance(applicationContext).cancelUniqueWork("ofoq_app_update_check_initial")
         handleAzan(intent)
     }
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        bridge?.webView?.evaluateJavascript(
-            "if (window.handleAndroidBack) { window.handleAndroidBack(); }", null
-        )
+        val webView = bridge?.webView
+        if (webView == null) {
+            finish()
+            return
+        }
+        webView.evaluateJavascript(
+            "(function(){ return window.handleAndroidBack ? window.handleAndroidBack() : false; })()"
+        ) { result ->
+            if (result == "false" || result == "null") finish()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
