@@ -72,6 +72,14 @@
       loading = false;
     }
   }
+  function matchesFilter(notice, target = filter) {
+    const allCity = ['همه', 'سراسری'].includes(String(notice.city || '').trim());
+    const allProvince = ['همه', 'سراسری'].includes(String(notice.province || '').trim());
+    const provinceMatch = !target.province || notice.province === target.province || allProvince;
+    const cityMatch = !target.city || notice.city === target.city || (allCity && (target.province ? provinceMatch : allProvince));
+    const gradeMatch = target.grade === 'همه مقاطع' || !Array.isArray(notice.grades) || notice.grades.includes(target.grade) || notice.grades.includes('همه مقاطع');
+    return provinceMatch && cityMatch && gradeMatch;
+  }
   function notifyNew() {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     let seen = [];
@@ -81,10 +89,7 @@
     } catch (_) {}
     const fresh = notices.filter(n => {
       const current = endOfDay(n.endAt || n.date) >= Date.now();
-      const matchesCity = (!filter.province || n.province === filter.province) &&
-        (!filter.city || n.city === filter.city) &&
-        (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
-      return current && matchesCity && !seen.includes(String(n.id));
+      return current && matchesFilter(n) && !seen.includes(String(n.id));
     });
     fresh.forEach(n => {
       try {
@@ -104,9 +109,7 @@
     const now = Date.now();
     const rows = notices.filter(n => {
       const end = endOfDay(n.endAt || n.date);
-      const matches = (!filter.province || n.province === filter.province) &&
-        (!filter.city || n.city === filter.city) &&
-        (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
+      const matches = matchesFilter(n);
       return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
     const notifyLabel = ('Notification' in window && Notification.permission === 'granted')
@@ -200,6 +203,17 @@
       if (document.visibilityState === 'visible') await load();
     }, 15 * 60 * 1000);
   }
+  window.OfoqSchoolClosures = {
+    getCurrentNotice: async function () {
+      await load();
+      const target = selectedCityFilter();
+      const now = Date.now();
+      return notices.filter(n => {
+        const start = Date.parse(n.date + 'T00:00:00');
+        return matchesFilter(n, target) && start <= now && endOfDay(n.endAt || n.date) >= now;
+      }).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+    }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
