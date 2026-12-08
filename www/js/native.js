@@ -26,6 +26,7 @@
     vibrate: pat => call('vibrate', { pattern: [].concat(pat).join(',') }),
     openUrl: url => call('openUrl', { url: url || '' }),
     /* تبلیغات تپسل — بنر پایین صفحه اذان (در مرورگر بی‌اثر است) */
+    supportDonate: () => call('supportDonate'),
     adsShow: () => call('adsShow'),
     showInterstitial: placementId => call('showInterstitial', { placementId }),
     adsHide: () => call('adsHide'),
