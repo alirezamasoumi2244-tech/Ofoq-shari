@@ -1,11 +1,11 @@
 
 name: Build AzanGo APK
-# Re-run after fixing the Tapsell manifest placeholder patch
+# Build and verify the 1.8.5 branch with Myket support billing
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, feature/1.8.5-final-enhancements]
 
 jobs:
   build:

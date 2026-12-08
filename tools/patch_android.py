@@ -15,6 +15,8 @@ import json, os, re, shutil, sys
 # ════════════════════════════════════════════════════════════════════════════
 ADIVERY_APP_KEY = "4a24d53f-b4ae-47dc-a3a3-7417ed51894f"
 ADIVERY_VERSION = "4.10.0"
+MYKET_PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCxUxdYJP8Ss7lCr2S7IXYgQ+5Sqmj1wWjzvsuqH7AuARVE/M6SmvnrLRVzVhShnnZWP1b7vFqGI6jF9zGXExHXnP7eJgvkgoQ0psRky/gCEgzVbicuwQf4aKD9XSXdpXTHumtnnN0K/Y0ICsuCq6H+bP+Lz1Pk43tQy5UDuSQwnQIDAQAB"
+MYKET_BILLING_VERSION = "2.2"
 
 # Android build toolchain
 AGP_VERSION = "8.7.3"
@@ -189,6 +191,60 @@ if dependency not in b:
 open(ag, "w", encoding="utf-8").write(b)
 print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 
+# 6b) Myket in-app billing — one-time consumable support purchase.
+# The RSA public key is a public verification key, not a private credential.
+settings_file = os.path.join(A, "settings.gradle")
+if os.path.isfile(settings_file):
+    settings = open(settings_file, encoding="utf-8").read()
+    # Capacitor root build.gradle declares Google/Maven repositories. Avoid a FAIL_ON_PROJECT_REPOS conflict.
+    settings = settings.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_PROJECT")
+    settings = settings.replace("RepositoriesMode.PREFER_SETTINGS", "RepositoriesMode.PREFER_PROJECT")
+    if "https://maven.myket.ir" not in settings:
+        start = settings.find("dependencyResolutionManagement")
+        if start >= 0:
+            repo_pos = settings.find("repositories", start)
+            open_pos = settings.find("{", repo_pos)
+            if repo_pos < 0 or open_pos < 0:
+                raise SystemExit("Could not locate dependency repositories in android/settings.gradle")
+            settings = settings[:open_pos + 1] + "\n        maven { url 'https://maven.myket.ir' }" + settings[open_pos + 1:]
+        else:
+            settings += """
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.myket.ir' }
+    }
+}
+"""
+        open(settings_file, "w", encoding="utf-8").write(settings)
+
+b = open(ag, encoding="utf-8").read()
+billing_dep = "implementation 'ir.myket:billing:" + MYKET_BILLING_VERSION + "'"
+if billing_dep not in b:
+    b = b.replace("dependencies {", "dependencies {\n    " + billing_dep, 1)
+
+if "marketApplicationId" not in b:
+    default_config = f'''        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
+        buildConfigField "String", "IAB_PUBLIC_KEY", '"{MYKET_PUBLIC_KEY}"'
+'''
+    b, n = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + default_config, b, count=1)
+    if n == 0:
+        raise SystemExit("Could not add Myket configuration to android/app/build.gradle")
+
+if "buildFeatures" not in b:
+    b, n = re.subn(r"(android\s*\{)", r"\1\n    buildFeatures { buildConfig true }", b, count=1)
+    if n == 0:
+        raise SystemExit("Could not enable BuildConfig generation in android/app/build.gradle")
+
+open(ag, "w", encoding="utf-8").write(b)
+print("Myket Billing SDK applied:", MYKET_BILLING_VERSION, "(SKU support_ofoq)")
+
+
 # 7) ارتقای ابزارهای اندروید — برای androidx.work:2.10.5 (وابستگی تپسل) compileSdk 35 لازم است.
 #    AGP/Gradle/compileSdk قالب Capacitor به‌طور خودکار بالا می‌بریم (idempotent).
 def _ver(s):
@@ -209,6 +265,20 @@ if mg:
         print("AGP already", cur)
 else:
     print("Warning: AGP classpath not found in android/build.gradle — upgrade manually to", AGP_VERSION)
+
+# Project repositories take precedence in PREFER_PROJECT mode; include Myket here too.
+if "https://maven.myket.ir" not in g:
+    g2, n = re.subn(
+        r"(allprojects\s*\{\s*repositories\s*\{)",
+        r"\1\n        maven { url 'https://maven.myket.ir' }",
+        g, count=1
+    )
+    if n:
+        g = g2
+        open(bg, "w", encoding="utf-8").write(g)
+        print("Myket Maven repository added to allprojects")
+    else:
+        print("Warning: allprojects repositories block not found; Myket repository remains in settings.gradle")
 
 # 7b) Gradle wrapper (gradle-wrapper.properties)
 wp = os.path.join(A, "gradle", "wrapper", "gradle-wrapper.properties")

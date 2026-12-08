@@ -228,25 +228,18 @@
   function dates(p) {
     const c = cityNow(p.tz);
     const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
-    const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);
+    let shParts;
+    try { shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
+    catch (_) { shParts = new Intl.DateTimeFormat('fa-IR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
     const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';
     const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
-    // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
-    // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
-    const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
-    let qamari, lp;
-    try {
-      qamari = fmt('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
-    } catch (e) {
-      qamari = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
-    }
+    // Hijri dates come from the cached AlAdhan Umm al-Qura calendar; use Intl only offline.
+    const hp=hijriPartsFor(c.getTime());
+    const qamari=hijriLabel(hp);
     const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
-    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }).formatToParts(c);
-    const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
-    const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
-    const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
+    const sp = parts(_fP, c.getTime());
+    const shamsiMD = sp.month + '/' + sp.day;
+    const lunarMD = hp.month + '/' + hp.day;
     return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(get(sp, 'year')), lunarMD };
   }
 
@@ -391,7 +384,14 @@
     if (!want && typeof ov !== 'undefined' && !ov.hidden) return;
     Native.keepAwake(want);
   }
-  function go(pg) {
+  const INTERSTITIAL_PLACEMENTS = {
+    mosques: 'f43a9d84-2f35-4de1-9a14-ab06415df30a',
+    quran: '177a34de-4685-4cc2-ad50-8992b1cc1654',
+    weather: '4350147d-b3a4-4c5c-8ace-d8bd7fe32225',
+    convert: '6bc6bafb-f39e-4060-8b66-6b949b8b8cf8'
+  };
+  let adNavigationPending = false;
+  function goDirect(pg) {
     if (pg === page) return show(pg);
     const k = stack.lastIndexOf(pg);
     if (k >= 0) { history.go(k - (stack.length - 1)); return; }          // already open below: step back to it
@@ -401,6 +401,17 @@
     }
     stack.push(pg); try { history.pushState({ i: stack.length - 1 }, ''); } catch (e) {}
     show(pg);
+  }
+  function go(pg) {
+    if (pg === page) return show(pg);
+    const placement = INTERSTITIAL_PLACEMENTS[pg];
+    if (!placement || !Native.available()) return goDirect(pg);
+    if (adNavigationPending) return;
+    adNavigationPending = true;
+    Promise.resolve(Native.showInterstitial(placement)).catch(() => null).finally(() => {
+      adNavigationPending = false;
+      goDirect(pg);
+    });
   }
   function goRoot(pg) { stack = [pg]; try { history.replaceState({ i: 0 }, ''); } catch (e) {} show(pg); }
   function goBack(fb) { if (stack.length > 1) history.back(); else go(fb || 'home'); }
@@ -429,38 +440,100 @@
   const SH_M = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
   const WK = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
   const DAYMS = 86400000;
-  const _fP = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
-  const _fH = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  // Some Android System WebView/ICU builds do not expose every calendar.
+  // Never let an unsupported Intl calendar prevent the entire app from starting.
+  function safeCalendarFormatter(calendar, options) {
+    try { return new Intl.DateTimeFormat('en-US-u-ca-' + calendar, options); }
+    catch (e) { console.warn('Calendar unavailable:', calendar, e); return new Intl.DateTimeFormat('en-US', options); }
+  }
+  const _fP = safeCalendarFormatter('persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  const _fH = safeCalendarFormatter('islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  const _fHU = safeCalendarFormatter('islamic-umalqura', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const parts = (f, ms) => { const o = {}; f.formatToParts(new Date(ms)).forEach(x => { if (x.type === 'year' || x.type === 'month' || x.type === 'day') o[x.type] = parseInt(x.value, 10); }); return o; };
   const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
+  const HIJRI_MONTHS_FA = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذیقعده','ذیحجه'];
+  const hijriCache = (() => { try { return JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}'); } catch (_) { return {}; } })();
+  const hijriMonthJobs = new Map();
+  const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  const dateFromApi = value => {
+    const m=String(value||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    return m ? Date.UTC(+m[3],+m[2]-1,+m[1],12) : NaN;
+  };
+  function fallbackHijriParts(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    try { return parts(_fHU,ms+offset); } catch (_) { return parts(_fH,ms+offset); }
+  }
+  function hijriPartsFor(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    const cached=hijriCache[dateKey(ms+offset)];
+    return cached ? {day:cached.day,month:cached.month,year:cached.year} : fallbackHijriParts(ms);
+  }
+  function hijriLabel(h) { return fa(h.day)+' '+(HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
+  function hijriMonthLabel(h) { return (HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
+  async function ensureHijriGregorianMonth(month,year) {
+    const id=year+'-'+String(month).padStart(2,'0');
+    const monthStart=Date.UTC(year,month-1,1,12), monthEnd=Date.UTC(year,month,0,12);
+    if(hijriCache[dateKey(monthStart)]&&hijriCache[dateKey(monthEnd)])return Promise.resolve(0);
+    if(hijriMonthJobs.has(id))return hijriMonthJobs.get(id);
+    const job=(async()=>{
+      const response=await fetch('https://api.aladhan.com/v1/gToHCalendar/'+month+'/'+year+'?calendarMethod=UAQ',{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('Hijri calendar service returned '+response.status);
+      const json=await response.json();
+      if(!json||json.code!==200||!Array.isArray(json.data))throw new Error('Invalid Hijri calendar response');
+      let added=0;
+      json.data.forEach(item=>{
+        const ms=dateFromApi(item&&item.gregorian&&item.gregorian.date), h=item&&item.hijri;
+        const day=Number(h&&h.day),m=Number(h&&h.month&&h.month.number),y=Number(h&&h.year);
+        if(Number.isFinite(ms)&&day>=1&&day<=30&&m>=1&&m<=12&&y>0){hijriCache[dateKey(ms)]={day,month:m,year:y};added++;}
+      });
+      if(added) {
+        const keys=Object.keys(hijriCache).sort();
+        while(keys.length>500)delete hijriCache[keys.shift()];
+        try{localStorage.setItem('ofoq_hijri_month_cache',JSON.stringify(hijriCache));}catch(_){}
+      }
+      if(!added)throw new Error('No Hijri dates in response');
+      return added;
+    })().finally(()=>hijriMonthJobs.delete(id));
+    hijriMonthJobs.set(id,job);
+    return job;
+  }
+  async function ensureHijriRange(first,last) {
+    const dates=[first,last], months=new Set();
+    dates.forEach(ms=>{const d=new Date(ms);months.add((d.getUTCMonth()+1)+'/'+d.getUTCFullYear());});
+    // Jalali months can cross a Gregorian month boundary; include the middle month too.
+    const mid=first+Math.floor((last-first)/2), md=new Date(mid);months.add((md.getUTCMonth()+1)+'/'+md.getUTCFullYear());
+    await Promise.all([...months].map(v=>{const p=v.split('/').map(Number);return ensureHijriGregorianMonth(p[0],p[1]);}));
+  }
   function calMonth(n) {
     const t = calToday();
     cal.first = n > 0 ? monthFirst(cal.first + 31 * DAYMS) : monthFirst(cal.first - DAYMS);
     cal.sel = (monthFirst(t) === cal.first) ? t : cal.first;
   }
   function calHtml() {
-    const today = calToday(), off = (S.hijriOffset || 0) * DAYMS;
+    const today = calToday();
     if (cal.first == null) { cal.first = monthFirst(today); cal.sel = today; }
     const first = cal.first, len = Math.round((monthFirst(first + 31 * DAYMS) - first) / DAYMS), last = first + (len - 1) * DAYMS;
     const sp0 = parts(_fP, first), lead = (new Date(first).getUTCDay() + 1) % 7;
     const rng = (loc, o, a, b) => { const f = new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)), x = f.format(new Date(a)), y = f.format(new Date(b)); return x === y ? x : x + ' – ' + y; };
-    const hSub = rng('fa-IR-u-ca-islamic-civil', { month: 'long', year: 'numeric' }, first + off, last + off);
+    const hFirst=hijriPartsFor(first), hLast=hijriPartsFor(last);
+    const hSub=hijriMonthLabel(hFirst)+(hFirst.month!==hLast.month||hFirst.year!==hLast.year?' – '+hijriMonthLabel(hLast):'');
     const gSub = rng('en-GB', { month: 'short', year: 'numeric' }, first, last);
     let cells = '';
     for (let i = 0; i < lead; i++) cells += '<span class="cday blank"></span>';
     for (let i = 0; i < len; i++) {
-      const ms = first + i * DAYMS, hp = parts(_fH, ms + off), wd = new Date(ms).getUTCDay();
+      const ms = first + i * DAYMS, hp = hijriPartsFor(ms), wd = new Date(ms).getUTCDay();
       const oc = occOf({ month: sp0.month, day: i + 1 }, hp);
       const isHol = oc.some(o => o.holiday);
       const isFri = wd === 5;
       cells += '<button class="cday' + (isFri ? ' fri' : '') + (oc.length ? ' occ' : '') + (isHol ? ' hol' : '') + (ms === today ? ' today' : '') + (ms === cal.sel ? ' sel' : '') + '" data-cal-day="' + ms + '">' +
         '<b>' + fa(i + 1) + '</b><small><span>' + new Date(ms).getUTCDate() + '</span><span>' + fa(hp.day) + '</span></small></button>';
     }
-    const sel = cal.sel, sp = parts(_fP, sel), hs = parts(_fH, sel + off), oc = occOf(sp, hs);
-    const a = _cvFormatAll(new Date(sel)), q = _cvFormatAll(new Date(sel + off)).qamari;
+    const sel = cal.sel, sp = parts(_fP, sel), hs = hijriPartsFor(sel), oc = occOf(sp, hs);
+    const selectedDate = new Date(sel);
+    const a = _cvFormatAll(selectedDate), q = hijriLabel(hs);
     return '<div class="cal-h"><button class="cal-nav" data-cal-nav="-1" aria-label="ماه قبل">' + ic('back') + '</button>' +
       '<div class="t"><b>' + SH_M[sp0.month - 1] + ' ' + fa(sp0.year) + '</b><small>' + esc(hSub) + ' · <span dir="ltr">' + esc(gSub) + '</span></small></div>' +
       '<button class="cal-nav" data-cal-nav="1" aria-label="ماه بعد">' + ic('chev') + '</button></div>' +
@@ -474,7 +547,10 @@
   window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>';
+      '<button class="btn alt wide" onclick="go(\\'convert\\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+      adSlotHtml('adSlotCalendar');
+    const first=cal.first, last=first+31*DAYMS;
+    ensureHijriRange(first,last).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{});
   }
 
   /* ---------- pages ---------- */
@@ -531,6 +607,8 @@
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
     tick();
+    const calendarFirst=cal.first, calendarLast=calendarFirst+31*DAYMS;
+    ensureHijriRange(calendarFirst,calendarLast).then(()=>{if(page==='home'&&cal.first===calendarFirst)renderHome();}).catch(()=>{});
     // bind prayer checks
     app.querySelectorAll('[data-pray]').forEach(btn => {
       btn.addEventListener('click', e => {
@@ -680,9 +758,54 @@
         (s.fullScreen === undefined ? '' : '<br>نمایش اذان روی صفحه قفل: <b>' + (s.fullScreen ? 'مجاز' : 'غیرمجاز') + '</b>' + (s.fullScreen ? '' : '<br><button class="btn" id="nFs" style="margin-top:8px">اجازه نمایش روی صفحه قفل</button>'));
     });
   }
+  window.supportOfoq = async function (buttonId, statusId) {
+    const button = document.getElementById(buttonId || 'supportOfoqButton');
+    const status = document.getElementById(statusId || 'supportOfoqStatus');
+    if (!window.Native || !Native.available()) {
+      if (status) status.textContent = 'پرداخت در نسخه اندروید و از طریق مایکت در دسترس است.';
+      return;
+    }
+    if (button) { button.disabled = true; if (buttonId) button.querySelector('span').textContent = 'در حال اتصال به مایکت…'; else button.textContent = 'در حال اتصال به مایکت…'; }
+    if (status) status.textContent = 'لطفاً پنجره پرداخت مایکت را تکمیل کنید.';
+    try {
+      const result = await Native.supportDonate();
+      if (!result || result.error || result.success !== true) throw new Error((result && result.error) || 'پرداخت تکمیل نشد.');
+      if (status) status.textContent = 'از حمایت ارزشمند شما سپاسگزاریم. 🌱';
+    } catch (e) {
+      if (status) status.textContent = String(e && e.message || 'پرداخت انجام نشد. در صورت تمایل دوباره تلاش کنید.');
+    } finally {
+      if (button) { button.disabled = false; if (buttonId) button.querySelector('span').textContent = 'حمایت مالی از ما'; else button.textContent = 'حمایت از ما · ۱۰۰٬۰۰۰ تومان'; }
+    }
+  };
+
+  window.supportViaAd = async function () {
+    const button = document.getElementById('supportAdTools');
+    const status = document.getElementById('supportToolsStatus');
+    if (!window.Native || !Native.available()) {
+      if (status) status.textContent = 'تماشای تبلیغ حمایتی در نسخه اندروید در دسترس است.';
+      return;
+    }
+    if (button) { button.disabled = true; button.querySelector('span').textContent = 'در حال آماده‌سازی تبلیغ…'; }
+    if (status) status.textContent = 'اگر تبلیغ بارگذاری شود، پس از تماشای کامل آن از برنامه حمایت می‌کنید.';
+    try {
+      const result = await Native.showInterstitial('6bc6bafb-f39e-4060-8b66-6b949b8b8cf8');
+      if (result && result.shown === true) {
+        if (status) status.textContent = 'ممنون! با تماشای تبلیغ از ادامه توسعه افق شرعی حمایت کردید. 🌱';
+      } else {
+        if (status) status.textContent = 'در حال حاضر تبلیغ حمایتی در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.';
+      }
+    } catch (_) {
+      if (status) status.textContent = 'تبلیغ در حال حاضر پخش نشد. کمی بعد دوباره تلاش کنید.';
+    } finally {
+      if (button) { button.disabled = false; button.querySelector('span').textContent = 'حمایت با تماشای تبلیغ'; }
+    }
+  };
+
   function renderAbout() {
     app.innerHTML = header('درباره برنامه', 'settings') +
       '<section class="card"><h3>افق شرعی</h3><p class="hint">نسخه ' + APP_VERSION + '</p>' +
+      '<button class="btn alt wide" id="checkAppUpdate" onclick="window.OfoqUpdateChecker && window.OfoqUpdateChecker.check(true)">بررسی بروزرسانی برنامه</button>' +
+      '<p id="updateCheckStatus" class="hint" style="text-align:center">برای بررسی نسخه جدید، دکمه را بزنید.</p>' +
       '' +
       '<p>افق شرعی یک برنامه کاملاً فارسی و راست‌چین برای نمایش اوقات شرعی، پخش اذان، قبله‌نما و ابزارهای عبادی است. رابط کاربری بزرگ، ساده و مناسب سالمندان طراحی شده تا همه بتوانند به راحتی از آن استفاده کنند.</p>' +
       '<p>روش پیش‌فرض محاسبه اوقات، <b>مؤسسه ژئوفیزیک دانشگاه تهران</b> است که برای شهرهای ایران دقیق‌ترین نتیجه را می‌دهد. در تنظیمات می‌توانید روش‌های دیگر (MWL، ISNA، مصر، کراچی، ام‌القرى، جعفری و …) را انتخاب کنید.</p>' +
@@ -699,6 +822,10 @@
       '</ul>' +
       '<p class="hint">تنظیمات و داده‌های شخصی برنامه روی دستگاه ذخیره می‌شوند. امکانات آنلاین فقط داده‌های ضروری هر درخواست مانند مختصات شهر را برای ارائه سرویس دریافت می‌کنند.</p>' +
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
+      '<section class="card"><h3>حمایت از افق شرعی</h3>' +
+      '<p>اگر افق شرعی برای شما مفید بوده، می‌توانید با پرداخت اختیاری ۱۰۰٬۰۰۰ تومان از ادامه توسعه آن حمایت کنید. این پرداخت صرفاً حمایتی است و هیچ قابلیت یا امکانات ویژه‌ای به برنامه اضافه نمی‌کند.</p>' +
+      '<button class="btn wide" id="supportOfoqButton" onclick="window.supportOfoq()">حمایت از ما · ۱۰۰٬۰۰۰ تومان</button>' +
+      '<p id="supportOfoqStatus" class="hint" style="text-align:center" aria-live="polite">پرداخت از طریق مایکت انجام می‌شود و امکان حمایت مجدد وجود دارد.</p></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
       '<p class="hint" style="text-align:center;margin-top:12px">تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند. · ساخته‌شده با عشق برای کاربران فارسی‌زبان</p>';
@@ -1000,7 +1127,11 @@
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
       '<div class="sgroup-t">' + t + '</div><div class="tgrid">' +
       items.map(([id, icn, title]) => '<button class="tbtn" onclick="go(\'' + id + '\')"><i>' + ic(icn) + '</i><span>' + title + '</span></button>').join('') + '</div>'
-    ).join('');
+    ).join('') +
+      '<div class="sgroup-t">حمایت از افق شرعی</div><div class="tgrid">' +
+      '<button class="tbtn" id="supportDonateTools" onclick="window.supportOfoq(\'supportDonateTools\',\'supportToolsStatus\')"><i>' + ic('heart') + '</i><span>حمایت مالی از ما</span></button>' +
+      '<button class="tbtn" id="supportAdTools" onclick="window.supportViaAd()"><i>' + ic('play-circle') + '</i><span>حمایت با تماشای تبلیغ</span></button></div>' +
+      '<p class="hint" id="supportToolsStatus" style="text-align:center">می‌توانید با پرداخت اختیاری یا تماشای تبلیغ از ادامه توسعه برنامه حمایت کنید.</p>';
   }
   /* count inside the current round (دور), total and ring progress */
   const DK_C = 653.45;
@@ -1128,12 +1259,15 @@
     };
     return tryRange(-60, 60) || tryRange(-450, 450);
   }
-  function _cvFormatAll(dt) {
+  function _cvFormatAll(dt, weekdayDate) {
     if (!dt || isNaN(dt.getTime())) return null;
-    const fmt = (loc, o) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(dt);
+    const fmt = (loc, o, date = dt) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
+    // Weekday belongs to the actual civil day, not the one-day Hijri date correction.
+    const weekday = fmt('fa-IR-u-ca-persian', { weekday: 'long' }, weekdayDate || dt);
+    const qamariDate = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, dt);
     return {
       shamsi: fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-      qamari: fmt('fa-IR-u-ca-islamic-civil', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      qamari: weekday + '، ' + qamariDate,
       greg: fmt('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       gregEn: fmt('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       iso: fmt('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -1254,7 +1388,7 @@ function renderFaq() {
     if (!Native.available()) return '';
     const total = count || 1;
     const slots = Array.from({ length: total }, (_, i) => {
-      const name = id === 'adSlotHome' ? 'home' : 'azan' + (i + 1);
+      const name = id === 'adSlotHome' ? 'home' : (id === 'adSlotCalendar' ? 'calendar' : 'azan' + (i + 1));
       return '<div class="ad-slot" data-ad-name="' + name + '"></div>';
     }).join('');
     return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
@@ -1294,7 +1428,8 @@ function renderFaq() {
     }
     const azan = ov.hidden ? null : many('adSlotAzan');
     const home = ov.hidden ? one('adSlotHome') : null;
-    return JSON.stringify({ home: home, azan: azan, page: page || '', setup: !!S.setupDone });
+    const calendar = ov.hidden && page === 'calendar' ? one('adSlotCalendar') : null;
+    return JSON.stringify({ home: home, calendar: calendar, azan: azan, page: page || '', setup: !!S.setupDone });
   }
   window.__azanAdRects = function () { return adRectsJson(); };
   /* ارسال فوری مختصات به کد بومی — با requestAnimationFrame حداکثر یک‌بار در هر فریم */
@@ -1480,7 +1615,7 @@ function renderFaq() {
     const el = e.target.closest('button'); if (!el) return;
     const msg = id => document.getElementById(id);
     if (el.dataset.calDay) { cal.sel = +el.dataset.calDay; return refreshCal(); }
-    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); return refreshCal(); }
+    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); const first=cal.first; ensureHijriRange(first,first+31*DAYMS).then(()=>{if((page==='calendar'||page==='home')&&cal.first===first)refreshCal();}).catch(()=>{}); return; }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
