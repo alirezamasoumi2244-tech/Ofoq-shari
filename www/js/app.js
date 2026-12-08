@@ -700,9 +700,9 @@
         (s.fullScreen === undefined ? '' : '<br>نمایش اذان روی صفحه قفل: <b>' + (s.fullScreen ? 'مجاز' : 'غیرمجاز') + '</b>' + (s.fullScreen ? '' : '<br><button class="btn" id="nFs" style="margin-top:8px">اجازه نمایش روی صفحه قفل</button>'));
     });
   }
-  window.supportOfoq = async function () {
-    const button = document.getElementById('supportOfoqButton');
-    const status = document.getElementById('supportOfoqStatus');
+  window.supportOfoq = async function (buttonId, statusId) {
+    const button = document.getElementById(buttonId || 'supportOfoqButton');
+    const status = document.getElementById(statusId || 'supportOfoqStatus');
     if (!window.Native || !Native.available()) {
       if (status) status.textContent = 'پرداخت در نسخه اندروید و از طریق مایکت در دسترس است.';
       return;
@@ -717,6 +717,29 @@
       if (status) status.textContent = String(e && e.message || 'پرداخت انجام نشد. در صورت تمایل دوباره تلاش کنید.');
     } finally {
       if (button) { button.disabled = false; button.textContent = 'حمایت از ما · ۱۰۰٬۰۰۰ تومان'; }
+    }
+  };
+
+  window.supportViaAd = async function () {
+    const button = document.getElementById('supportAdTools');
+    const status = document.getElementById('supportToolsStatus');
+    if (!window.Native || !Native.available()) {
+      if (status) status.textContent = 'تماشای تبلیغ حمایتی در نسخه اندروید در دسترس است.';
+      return;
+    }
+    if (button) { button.disabled = true; button.querySelector('span').textContent = 'در حال آماده‌سازی تبلیغ…'; }
+    if (status) status.textContent = 'اگر تبلیغ بارگذاری شود، پس از تماشای کامل آن از برنامه حمایت می‌کنید.';
+    try {
+      const result = await Native.showInterstitial('6bc6bafb-f39e-4060-8b66-6b949b8b8cf8');
+      if (result && result.shown === true) {
+        if (status) status.textContent = 'ممنون! با تماشای تبلیغ از ادامه توسعه افق شرعی حمایت کردید. 🌱';
+      } else {
+        if (status) status.textContent = 'در حال حاضر تبلیغ حمایتی در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.';
+      }
+    } catch (_) {
+      if (status) status.textContent = 'تبلیغ در حال حاضر پخش نشد. کمی بعد دوباره تلاش کنید.';
+    } finally {
+      if (button) { button.disabled = false; button.querySelector('span').textContent = 'حمایت با تماشای تبلیغ'; }
     }
   };
 
@@ -1046,7 +1069,11 @@
     app.innerHTML = header('ابزارها') + G.map(([t, items]) =>
       '<div class="sgroup-t">' + t + '</div><div class="tgrid">' +
       items.map(([id, icn, title]) => '<button class="tbtn" onclick="go(\'' + id + '\')"><i>' + ic(icn) + '</i><span>' + title + '</span></button>').join('') + '</div>'
-    ).join('');
+    ).join('') +
+      '<div class="sgroup-t">حمایت از افق شرعی</div><div class="tgrid">' +
+      '<button class="tbtn" id="supportDonateTools" onclick="window.supportOfoq(\'supportDonateTools\',\'supportToolsStatus\')"><i>' + ic('heart') + '</i><span>حمایت مالی از ما</span></button>' +
+      '<button class="tbtn" id="supportAdTools" onclick="window.supportViaAd()"><i>' + ic('play-circle') + '</i><span>حمایت با تماشای تبلیغ</span></button></div>' +
+      '<p class="hint" id="supportToolsStatus" style="text-align:center">می‌توانید با پرداخت اختیاری یا تماشای تبلیغ از ادامه توسعه برنامه حمایت کنید.</p>';
   }
   /* count inside the current round (دور), total and ring progress */
   const DK_C = 653.45;
