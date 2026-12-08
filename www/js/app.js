@@ -1608,7 +1608,7 @@ function renderFaq() {
     const el = e.target.closest('button'); if (!el) return;
     const msg = id => document.getElementById(id);
     if (el.dataset.calDay) { cal.sel = +el.dataset.calDay; return refreshCal(); }
-    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); const first=cal.first; ensureHijriRange(first,first+31*DAYMS).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{}); return; }
+    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); const first=cal.first; ensureHijriRange(first,first+31*DAYMS).then(()=>{if((page==='calendar'||page==='home')&&cal.first===first)refreshCal();}).catch(()=>{}); return; }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
