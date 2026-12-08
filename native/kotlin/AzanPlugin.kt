@@ -72,7 +72,7 @@ class AzanPlugin : Plugin() {
                     if (!consumeResult.isSuccess) {
                         call.reject("تکمیل پرداخت قبلی ناموفق بود. دوباره تلاش کنید.")
                     } else {
-                        launchSupportCheckout(helper, call)
+                        call.resolve(JSObject().put("success", true).put("message", "پرداخت قبلی با موفقیت تکمیل شد. از حمایت شما سپاسگزاریم."))
                     }
                 }
             } else {
