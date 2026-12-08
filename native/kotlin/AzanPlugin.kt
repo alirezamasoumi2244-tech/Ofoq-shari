@@ -27,12 +27,87 @@ import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import org.json.JSONArray
 import java.io.File
+import java.util.UUID
+import ir.myket.billingclient.IabHelper
+import ir.myket.billingclient.util.Purchase
 
 @CapacitorPlugin(
     name = "AzanPlugin",
     permissions = [Permission(alias = "location", strings = [Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION])]
 )
 class AzanPlugin : Plugin() {
+    private var myketHelper: IabHelper? = null
+    private var myketReady = false
+    private val supportSku = "support_ofoq"
+
+    @PluginMethod
+    fun supportDonate(call: PluginCall) {
+        val helper = myketHelper ?: IabHelper(context, BuildConfig.IAB_PUBLIC_KEY).also {
+            it.enableDebugLogging(BuildConfig.DEBUG, "OfoqMyket")
+            myketHelper = it
+        }
+        if (myketReady) {
+            continueSupportPurchase(helper, call)
+            return
+        }
+        helper.startSetup { result ->
+            if (!result.isSuccess) {
+                call.reject("اتصال به پرداخت مایکت برقرار نشد: ${result.message}")
+                return@startSetup
+            }
+            myketReady = true
+            continueSupportPurchase(helper, call)
+        }
+    }
+
+    private fun continueSupportPurchase(helper: IabHelper, call: PluginCall) {
+        helper.queryInventoryAsync(true, listOf(supportSku)) { result, inventory ->
+            if (result.isFailure) {
+                call.reject("بررسی خریدهای قبلی ناموفق بود: ${result.message}")
+                return@queryInventoryAsync
+            }
+            val pending = inventory?.getPurchase(supportSku)
+            if (pending != null) {
+                helper.consumeAsync(pending) { _, consumeResult ->
+                    if (!consumeResult.isSuccess) {
+                        call.reject("تکمیل پرداخت قبلی ناموفق بود. دوباره تلاش کنید.")
+                    } else {
+                        launchSupportCheckout(helper, call)
+                    }
+                }
+            } else {
+                launchSupportCheckout(helper, call)
+            }
+        }
+    }
+
+    private fun launchSupportCheckout(helper: IabHelper, call: PluginCall) {
+        val payload = UUID.randomUUID().toString()
+        helper.launchPurchaseFlow(activity, supportSku, { result, purchase ->
+            if (result.isFailure || purchase == null) {
+                call.reject(if (result.message.contains("cancel", true)) "پرداخت لغو شد." else "پرداخت انجام نشد: ${result.message}")
+                return@launchPurchaseFlow
+            }
+            if (purchase.sku != supportSku || purchase.developerPayload != payload) {
+                call.reject("اعتبارسنجی اطلاعات خرید ناموفق بود.")
+                return@launchPurchaseFlow
+            }
+            helper.consumeAsync(purchase) { _, consumeResult ->
+                if (consumeResult.isSuccess) {
+                    call.resolve(JSObject().put("success", true).put("message", "از حمایت شما سپاسگزاریم."))
+                } else {
+                    call.reject("پرداخت ثبت شد، اما تکمیل آن ناموفق بود. برای جلوگیری از پرداخت دوباره، دوباره وارد بخش حمایت شوید.")
+                }
+            }
+        }, payload)
+    }
+
+    override fun handleOnDestroy() {
+        try { myketHelper?.dispose() } catch (_: Exception) {}
+        myketHelper = null
+        myketReady = false
+    }
+
 
     @PluginMethod
     fun schedule(call: PluginCall) {
