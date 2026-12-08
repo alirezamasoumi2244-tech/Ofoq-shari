@@ -197,10 +197,25 @@ settings_file = os.path.join(A, "settings.gradle")
 if os.path.isfile(settings_file):
     settings = open(settings_file, encoding="utf-8").read()
     if "https://maven.myket.ir" not in settings:
-        pattern = r"(dependencyResolutionManagement\s*\{[\s\S]*?repositories\s*\{)"
-        settings, n = re.subn(pattern, r"\1\n        maven { url 'https://maven.myket.ir' }", settings, count=1)
-        if n == 0:
-            raise SystemExit("Could not add Myket Maven repository to android/settings.gradle")
+        start = settings.find("dependencyResolutionManagement")
+        if start >= 0:
+            repo_pos = settings.find("repositories", start)
+            open_pos = settings.find("{", repo_pos)
+            if repo_pos < 0 or open_pos < 0:
+                raise SystemExit("Could not locate dependency repositories in android/settings.gradle")
+            settings = settings[:open_pos + 1] + "\n        maven { url 'https://maven.myket.ir' }" + settings[open_pos + 1:]
+        else:
+            settings += """
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.myket.ir' }
+    }
+}
+"""
         open(settings_file, "w", encoding="utf-8").write(settings)
 
 b = open(ag, encoding="utf-8").read()
