@@ -700,6 +700,26 @@
         (s.fullScreen === undefined ? '' : '<br>نمایش اذان روی صفحه قفل: <b>' + (s.fullScreen ? 'مجاز' : 'غیرمجاز') + '</b>' + (s.fullScreen ? '' : '<br><button class="btn" id="nFs" style="margin-top:8px">اجازه نمایش روی صفحه قفل</button>'));
     });
   }
+  window.supportOfoq = async function () {
+    const button = document.getElementById('supportOfoqButton');
+    const status = document.getElementById('supportOfoqStatus');
+    if (!window.Native || !Native.available()) {
+      if (status) status.textContent = 'پرداخت در نسخه اندروید و از طریق مایکت در دسترس است.';
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'در حال اتصال به مایکت…'; }
+    if (status) status.textContent = 'لطفاً پنجره پرداخت مایکت را تکمیل کنید.';
+    try {
+      const result = await Native.supportDonate();
+      if (!result || result.error || result.success !== true) throw new Error((result && result.error) || 'پرداخت تکمیل نشد.');
+      if (status) status.textContent = 'از حمایت ارزشمند شما سپاسگزاریم. 🌱';
+    } catch (e) {
+      if (status) status.textContent = String(e && e.message || 'پرداخت انجام نشد. در صورت تمایل دوباره تلاش کنید.');
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'حمایت از ما · ۱۰۰٬۰۰۰ تومان'; }
+    }
+  };
+
   function renderAbout() {
     app.innerHTML = header('درباره برنامه', 'settings') +
       '<section class="card"><h3>افق شرعی</h3><p class="hint">نسخه ' + APP_VERSION + '</p>' +
@@ -721,6 +741,10 @@
       '</ul>' +
       '<p class="hint">تنظیمات و داده‌های شخصی برنامه روی دستگاه ذخیره می‌شوند. امکانات آنلاین فقط داده‌های ضروری هر درخواست مانند مختصات شهر را برای ارائه سرویس دریافت می‌کنند.</p>' +
       '<div class="form"><label>اصلاح تاریخ قمری (اگر یک روز عقب/جلو است)<select id="hj">' + [-3,-2,-1,0,1,2,3].map(v => '<option value="' + v + '"' + ((S.hijriOffset != null ? S.hijriOffset : 1) === v ? ' selected' : '') + '>' + (v > 0 ? '+' : '') + fa(v) + ' روز' + (v === 1 ? ' (پیشنهادی)' : '') + '</option>').join('') + '</select></label><p class="hint">تقویم قمری جدولی گاهی یک روز با اعلام رسمی فرق دارد. پیش‌فرض +۱ روز است.</p></div></section>' +
+      '<section class="card"><h3>حمایت از افق شرعی</h3>' +
+      '<p>اگر افق شرعی برای شما مفید بوده، می‌توانید با پرداخت اختیاری ۱۰۰٬۰۰۰ تومان از ادامه توسعه آن حمایت کنید. این پرداخت صرفاً حمایتی است و هیچ قابلیت یا امکانات ویژه‌ای به برنامه اضافه نمی‌کند.</p>' +
+      '<button class="btn wide" id="supportOfoqButton" onclick="window.supportOfoq()">حمایت از ما · ۱۰۰٬۰۰۰ تومان</button>' +
+      '<p id="supportOfoqStatus" class="hint" style="text-align:center" aria-live="polite">پرداخت از طریق مایکت انجام می‌شود و امکان حمایت مجدد وجود دارد.</p></section>' +
       '<section class="card"><h3>هشدار — نسخه رسمی</h3>' +
       '<p class="hint">فقط نسخه رسمی افق شرعی را از استورهای رسمی <b>کافه بازار</b> و <b>مایکت</b> نصب کنید. نسخه‌های غیررسمی ممکن است ویروسی یا دستکاری‌شده باشند و <b>تیم برنامه‌نویسی B-Z هیچ مسئولیتی در قبال نسخه‌های غیررسمی و ویروسی نمی‌پذیرد</b>.</p></section>' +
       '<p class="hint" style="text-align:center;margin-top:12px">تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند. · ساخته‌شده با عشق برای کاربران فارسی‌زبان</p>';
