@@ -469,6 +469,8 @@
   function hijriMonthLabel(h) { return (HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
   async function ensureHijriGregorianMonth(month,year) {
     const id=year+'-'+String(month).padStart(2,'0');
+    const monthStart=Date.UTC(year,month-1,1,12), monthEnd=Date.UTC(year,month,0,12);
+    if(hijriCache[dateKey(monthStart)]&&hijriCache[dateKey(monthEnd)])return Promise.resolve(0);
     if(hijriMonthJobs.has(id))return hijriMonthJobs.get(id);
     const job=(async()=>{
       const response=await fetch('https://api.aladhan.com/v1/gToHCalendar/'+month+'/'+year+'?calendarMethod=UAQ',{headers:{Accept:'application/json'}});
@@ -1605,7 +1607,7 @@ function renderFaq() {
     const el = e.target.closest('button'); if (!el) return;
     const msg = id => document.getElementById(id);
     if (el.dataset.calDay) { cal.sel = +el.dataset.calDay; return refreshCal(); }
-    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); return refreshCal(); }
+    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); const first=cal.first; ensureHijriRange(first,first+31*DAYMS).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{}); return; }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
