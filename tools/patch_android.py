@@ -197,8 +197,8 @@ settings_file = os.path.join(A, "settings.gradle")
 if os.path.isfile(settings_file):
     settings = open(settings_file, encoding="utf-8").read()
     if "https://maven.myket.ir" not in settings:
-        pattern = r"(dependencyResolutionManagement\\s*\\{[\\s\\S]*?repositories\\s*\\{)"
-        settings, n = re.subn(pattern, r"\\1\\n        maven { url 'https://maven.myket.ir' }", settings, count=1)
+        pattern = r"(dependencyResolutionManagement\s*\{[\s\S]*?repositories\s*\{)"
+        settings, n = re.subn(pattern, r"\1\n        maven { url 'https://maven.myket.ir' }", settings, count=1)
         if n == 0:
             raise SystemExit("Could not add Myket Maven repository to android/settings.gradle")
         open(settings_file, "w", encoding="utf-8").write(settings)
@@ -206,21 +206,20 @@ if os.path.isfile(settings_file):
 b = open(ag, encoding="utf-8").read()
 billing_dep = "implementation 'ir.myket:billing:" + MYKET_BILLING_VERSION + "'"
 if billing_dep not in b:
-    b = b.replace("dependencies {", "dependencies {\\n    " + billing_dep, 1)
+    b = b.replace("dependencies {", "dependencies {\n    " + billing_dep, 1)
 
 if "marketApplicationId" not in b:
-    default_config = (
-        '        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"\\n'
-        '        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"\\n'
-        '        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"\\n'
-        '        buildConfigField "String", "IAB_PUBLIC_KEY", "\\\\"' + MYKET_PUBLIC_KEY + '\\\\"\\n'
-    )
-    b, n = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + default_config, b, count=1)
+    default_config = f'''        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
+        buildConfigField "String", "IAB_PUBLIC_KEY", '"{MYKET_PUBLIC_KEY}"'
+'''
+    b, n = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + default_config, b, count=1)
     if n == 0:
         raise SystemExit("Could not add Myket configuration to android/app/build.gradle")
 
 if "buildFeatures" not in b:
-    b, n = re.subn(r"(android\\s*\\{)", r"\\1\\n    buildFeatures { buildConfig true }", b, count=1)
+    b, n = re.subn(r"(android\s*\{)", r"\1\n    buildFeatures { buildConfig true }", b, count=1)
     if n == 0:
         raise SystemExit("Could not enable BuildConfig generation in android/app/build.gradle")
 
