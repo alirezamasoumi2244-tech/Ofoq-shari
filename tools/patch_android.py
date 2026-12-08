@@ -15,6 +15,8 @@ import json, os, re, shutil, sys
 # ════════════════════════════════════════════════════════════════════════════
 ADIVERY_APP_KEY = "4a24d53f-b4ae-47dc-a3a3-7417ed51894f"
 ADIVERY_VERSION = "4.10.0"
+MYKET_PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCxUxdYJP8Ss7lCr2S7IXYgQ+5Sqmj1wWjzvsuqH7AuARVE/M6SmvnrLRVzVhShnnZWP1b7vFqGI6jF9zGXExHXnP7eJgvkgoQ0psRky/gCEgzVbicuwQf4aKD9XSXdpXTHumtnnN0K/Y0ICsuCq6H+bP+Lz1Pk43tQy5UDuSQwnQIDAQAB"
+MYKET_BILLING_VERSION = "2.2"
 
 # Android build toolchain
 AGP_VERSION = "8.7.3"
@@ -188,6 +190,39 @@ if dependency not in b:
         b += "\n\ndependencies {\n    " + dependency + "\n}\n"
 open(ag, "w", encoding="utf-8").write(b)
 print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
+
+# 6b) Myket in-app billing — one-time consumable support purchase.
+# The RSA public key is not a private credential; it is used by the SDK for signature checks.
+settings_file = os.path.join(A, "settings.gradle")
+if os.path.isfile(settings_file):
+    settings = open(settings_file, encoding="utf-8").read()
+    if "https://maven.myket.ir" not in settings:
+        pattern = r"(dependencyResolutionManagement\\s*\\{[\\s\\S]*?repositories\\s*\\{)"
+        settings, n = re.subn(pattern, r"\\1\\n        maven { url 'https://maven.myket.ir' }", settings, count=1)
+        if n == 0:
+            raise SystemExit("Could not add Myket Maven repository to android/settings.gradle")
+        open(settings_file, "w", encoding="utf-8").write(settings)
+
+b = open(ag, encoding="utf-8").read()
+billing_dep = "implementation 'ir.myket:billing:" + MYKET_BILLING_VERSION + "'"
+if billing_dep not in b:
+    b = b.replace("dependencies {", "dependencies {\\n    " + billing_dep, 1)
+if "marketApplicationId" not in b:
+    default_config = """    defaultConfig {
+        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
+        buildConfigField "String", "IAB_PUBLIC_KEY", "\\\"""" + MYKET_PUBLIC_KEY + """\\\""
+    }
+"""
+    b, n = re.subn(r"(android\\s*\\{)", r"\\1\\n" + default_config, b, count=1)
+    if n == 0:
+        raise SystemExit("Could not add Myket configuration to android/app/build.gradle")
+if "buildFeatures" not in b:
+    b = re.sub(r"(android\\s*\\{)", r"\\1\\n    buildFeatures { buildConfig true }", b, count=1)
+open(ag, "w", encoding="utf-8").write(b)
+print("Myket Billing SDK applied:", MYKET_BILLING_VERSION, "(SKU support_ofoq)")
+
 
 # 7) ارتقای ابزارهای اندروید — برای androidx.work:2.10.5 (وابستگی تپسل) compileSdk 35 لازم است.
 #    AGP/Gradle/compileSdk قالب Capacitor به‌طور خودکار بالا می‌بریم (idempotent).
