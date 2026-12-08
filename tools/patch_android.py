@@ -196,6 +196,8 @@ print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 settings_file = os.path.join(A, "settings.gradle")
 if os.path.isfile(settings_file):
     settings = open(settings_file, encoding="utf-8").read()
+    # Capacitor root build.gradle declares Google/Maven repositories. Avoid a FAIL_ON_PROJECT_REPOS conflict.
+    settings = settings.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_SETTINGS")
     if "https://maven.myket.ir" not in settings:
         start = settings.find("dependencyResolutionManagement")
         if start >= 0:
