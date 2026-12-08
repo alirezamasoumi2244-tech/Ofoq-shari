@@ -228,23 +228,38 @@
   function dates(p) {
     const c = cityNow(p.tz);
     const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
-    const shamsi = fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, c);
-    // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
-    // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
+    const parts = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).formatToParts(d);
+    const get = (items, type) => (items.find(x => x.type === type) || {}).value || '';
+    let shamsi, sp;
+    // Some Android System WebView/ICU builds do not include the Persian calendar.
+    // Never let an unsupported Intl calendar abort the first screen render.
+    try {
+      shamsi = fmt('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, c);
+      sp = parts('en-US-u-ca-persian', { month: 'numeric', day: 'numeric' }, c);
+    } catch (e) {
+      shamsi = fmt('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, c);
+      sp = parts('en-US', { month: 'numeric', day: 'numeric' }, c);
+    }
+    // Hijri: prefer Umm al-Qura, then islamic-civil, then a safe Gregorian fallback.
     const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
     let qamari, lp;
     try {
       qamari = fmt('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
+      lp = parts('en-US-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }, h);
     } catch (e) {
-      qamari = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
+      try {
+        qamari = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, h);
+        lp = parts('en-US-u-ca-islamic-civil', { month: 'numeric', day: 'numeric' }, h);
+      } catch (fallbackError) {
+        qamari = fmt('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }, h);
+        lp = parts('en-US', { month: 'numeric', day: 'numeric' }, h);
+      }
     }
-    const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
-    const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(c);
-    const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
-    const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
-    const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
+    let greg;
+    try { greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c); }
+    catch (e) { greg = [c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate()].join('/'); }
+    const shamsiMD = (get(sp, 'month') || (c.getUTCMonth() + 1)) + '/' + (get(sp, 'day') || c.getUTCDate());
+    const lunarMD = (get(lp, 'month') || (h.getUTCMonth() + 1)) + '/' + (get(lp, 'day') || h.getUTCDate());
     return { shamsi, qamari, greg, shamsiMD, lunarMD };
   }
 
@@ -1770,7 +1785,14 @@ function renderFaq() {
   }
   if (!S.setupDone) page = 'setup';
   stack = [page]; try { history.replaceState({ i: 0 }, ''); } catch (e) {}
-  render();
+  try {
+    render();
+  } catch (startupError) {
+    console.error('Ofoq Shari startup render failed:', startupError);
+    app.innerHTML = '<section class="card" style="margin:24px 0;padding:22px;text-align:center"><h2>بارگذاری برنامه کامل نشد</h2><p class="hint">یک خطای سازگاری در نمایشگر گوشی رخ داده است. با زدن دکمه زیر دوباره تلاش کنید.</p><button class="btn primary wide" onclick="location.reload()">تلاش دوباره</button></section>';
+    nav.innerHTML = '';
+    nav.style.display = 'none';
+  }
   if (S.setupDone) schedule();
   setInterval(tick, 1000);
   setInterval(pollAzan, 1000);
