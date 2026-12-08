@@ -197,7 +197,8 @@ settings_file = os.path.join(A, "settings.gradle")
 if os.path.isfile(settings_file):
     settings = open(settings_file, encoding="utf-8").read()
     # Capacitor root build.gradle declares Google/Maven repositories. Avoid a FAIL_ON_PROJECT_REPOS conflict.
-    settings = settings.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_SETTINGS")
+    settings = settings.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_PROJECT")
+    settings = settings.replace("RepositoriesMode.PREFER_SETTINGS", "RepositoriesMode.PREFER_PROJECT")
     if "https://maven.myket.ir" not in settings:
         start = settings.find("dependencyResolutionManagement")
         if start >= 0:
@@ -264,6 +265,20 @@ if mg:
         print("AGP already", cur)
 else:
     print("Warning: AGP classpath not found in android/build.gradle — upgrade manually to", AGP_VERSION)
+
+# Project repositories take precedence in PREFER_PROJECT mode; include Myket here too.
+if "https://maven.myket.ir" not in g:
+    g2, n = re.subn(
+        r"(allprojects\s*\{\s*repositories\s*\{)",
+        r"\1\n        maven { url 'https://maven.myket.ir' }",
+        g, count=1
+    )
+    if n:
+        g = g2
+        open(bg, "w", encoding="utf-8").write(g)
+        print("Myket Maven repository added to allprojects")
+    else:
+        print("Warning: allprojects repositories block not found; Myket repository remains in settings.gradle")
 
 # 7b) Gradle wrapper (gradle-wrapper.properties)
 wp = os.path.join(A, "gradle", "wrapper", "gradle-wrapper.properties")
