@@ -192,7 +192,7 @@ open(ag, "w", encoding="utf-8").write(b)
 print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 
 # 6b) Myket in-app billing — one-time consumable support purchase.
-# The RSA public key is not a private credential; it is used by the SDK for signature checks.
+# The RSA public key is a public verification key, not a private credential.
 settings_file = os.path.join(A, "settings.gradle")
 if os.path.isfile(settings_file):
     settings = open(settings_file, encoding="utf-8").read()
@@ -207,19 +207,23 @@ b = open(ag, encoding="utf-8").read()
 billing_dep = "implementation 'ir.myket:billing:" + MYKET_BILLING_VERSION + "'"
 if billing_dep not in b:
     b = b.replace("dependencies {", "dependencies {\\n    " + billing_dep, 1)
+
 if "marketApplicationId" not in b:
-    default_config = """    defaultConfig {
-        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
-        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
-        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
-        buildConfigField "String", "IAB_PUBLIC_KEY", "\\\"""" + MYKET_PUBLIC_KEY + """\\\""
-    }
-"""
-    b, n = re.subn(r"(android\\s*\\{)", r"\\1\\n" + default_config, b, count=1)
+    default_config = (
+        '        manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"\\n'
+        '        manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"\\n'
+        '        manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"\\n'
+        '        buildConfigField "String", "IAB_PUBLIC_KEY", "\\\\"' + MYKET_PUBLIC_KEY + '\\\\"\\n'
+    )
+    b, n = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + default_config, b, count=1)
     if n == 0:
         raise SystemExit("Could not add Myket configuration to android/app/build.gradle")
+
 if "buildFeatures" not in b:
-    b = re.sub(r"(android\\s*\\{)", r"\\1\\n    buildFeatures { buildConfig true }", b, count=1)
+    b, n = re.subn(r"(android\\s*\\{)", r"\\1\\n    buildFeatures { buildConfig true }", b, count=1)
+    if n == 0:
+        raise SystemExit("Could not enable BuildConfig generation in android/app/build.gradle")
+
 open(ag, "w", encoding="utf-8").write(b)
 print("Myket Billing SDK applied:", MYKET_BILLING_VERSION, "(SKU support_ofoq)")
 
