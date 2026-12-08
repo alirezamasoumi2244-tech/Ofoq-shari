@@ -231,22 +231,15 @@
     const shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c);
     const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';
     const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
-    // Hijri: islamic-civil is tabular and often 1 day behind common Iranian/announced dates.
-    // Default offset +1; user can fine-tune in settings. Umm al-Qura used when available.
-    const h = new Date(c.getTime() + (S.hijriOffset != null ? S.hijriOffset : 1) * 86400000);
-    let qamari, lp;
-    try {
-      qamari = fmt('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
-    } catch (e) {
-      qamari = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, h);
-      lp = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).formatToParts(h);
-    }
+    // Hijri dates come from the cached AlAdhan Umm al-Qura calendar; use Intl only offline.
+    const hp=hijriPartsFor(c.getTime());
+    const qamari=hijriLabel(hp);
+    const lp=[{type:'month',value:String(hp.month)},{type:'day',value:String(hp.day)}];
     const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
     const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }).formatToParts(c);
     const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
     const shamsiMD = get(sp, 'month') + '/' + get(sp, 'day');
-    const lunarMD = get(lp, 'month') + '/' + get(lp, 'day');
+    const lunarMD = hp.month + '/' + hp.day;
     return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(get(sp, 'year')), lunarMD };
   }
 
@@ -449,37 +442,90 @@
   const DAYMS = 86400000;
   const _fP = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fH = new Intl.DateTimeFormat('en-US-u-ca-islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  const _fHU = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const parts = (f, ms) => { const o = {}; f.formatToParts(new Date(ms)).forEach(x => { if (x.type === 'year' || x.type === 'month' || x.type === 'day') o[x.type] = parseInt(x.value, 10); }); return o; };
   const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
+  const HIJRI_MONTHS_FA = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذیقعده','ذیحجه'];
+  const hijriCache = (() => { try { return JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}'); } catch (_) { return {}; } })();
+  const hijriMonthJobs = new Map();
+  const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  const dateFromApi = value => {
+    const m=String(value||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    return m ? Date.UTC(+m[3],+m[2]-1,+m[1],12) : NaN;
+  };
+  function fallbackHijriParts(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    try { return parts(_fHU,ms+offset); } catch (_) { return parts(_fH,ms+offset); }
+  }
+  function hijriPartsFor(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    const cached=hijriCache[dateKey(ms+offset)];
+    return cached ? {day:cached.day,month:cached.month,year:cached.year} : fallbackHijriParts(ms);
+  }
+  function hijriLabel(h) { return fa(h.day)+' '+(HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
+  function hijriMonthLabel(h) { return (HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
+  async function ensureHijriGregorianMonth(month,year) {
+    const id=year+'-'+String(month).padStart(2,'0');
+    if(hijriMonthJobs.has(id))return hijriMonthJobs.get(id);
+    const job=(async()=>{
+      const response=await fetch('https://api.aladhan.com/v1/gToHCalendar/'+month+'/'+year+'?calendarMethod=UAQ',{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('Hijri calendar service returned '+response.status);
+      const json=await response.json();
+      if(!json||json.code!==200||!Array.isArray(json.data))throw new Error('Invalid Hijri calendar response');
+      let added=0;
+      json.data.forEach(item=>{
+        const ms=dateFromApi(item&&item.gregorian&&item.gregorian.date), h=item&&item.hijri;
+        const day=Number(h&&h.day),m=Number(h&&h.month&&h.month.number),y=Number(h&&h.year);
+        if(Number.isFinite(ms)&&day>=1&&day<=30&&m>=1&&m<=12&&y>0){hijriCache[dateKey(ms)]={day,month:m,year:y};added++;}
+      });
+      if(added) {
+        const keys=Object.keys(hijriCache).sort();
+        while(keys.length>500)delete hijriCache[keys.shift()];
+        try{localStorage.setItem('ofoq_hijri_month_cache',JSON.stringify(hijriCache));}catch(_){}
+      }
+      if(!added)throw new Error('No Hijri dates in response');
+      return added;
+    })().finally(()=>hijriMonthJobs.delete(id));
+    hijriMonthJobs.set(id,job);
+    return job;
+  }
+  async function ensureHijriRange(first,last) {
+    const dates=[first,last], months=new Set();
+    dates.forEach(ms=>{const d=new Date(ms);months.add((d.getUTCMonth()+1)+'/'+d.getUTCFullYear());});
+    // Jalali months can cross a Gregorian month boundary; include the middle month too.
+    const mid=first+Math.floor((last-first)/2), md=new Date(mid);months.add((md.getUTCMonth()+1)+'/'+md.getUTCFullYear());
+    await Promise.all([...months].map(v=>{const p=v.split('/').map(Number);return ensureHijriGregorianMonth(p[0],p[1]);}));
+  }
   function calMonth(n) {
     const t = calToday();
     cal.first = n > 0 ? monthFirst(cal.first + 31 * DAYMS) : monthFirst(cal.first - DAYMS);
     cal.sel = (monthFirst(t) === cal.first) ? t : cal.first;
   }
   function calHtml() {
-    const today = calToday(), off = (S.hijriOffset || 0) * DAYMS;
+    const today = calToday();
     if (cal.first == null) { cal.first = monthFirst(today); cal.sel = today; }
     const first = cal.first, len = Math.round((monthFirst(first + 31 * DAYMS) - first) / DAYMS), last = first + (len - 1) * DAYMS;
     const sp0 = parts(_fP, first), lead = (new Date(first).getUTCDay() + 1) % 7;
     const rng = (loc, o, a, b) => { const f = new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)), x = f.format(new Date(a)), y = f.format(new Date(b)); return x === y ? x : x + ' – ' + y; };
-    const hSub = rng('fa-IR-u-ca-islamic-civil', { month: 'long', year: 'numeric' }, first + off, last + off);
+    const hFirst=hijriPartsFor(first), hLast=hijriPartsFor(last);
+    const hSub=hijriMonthLabel(hFirst)+(hFirst.month!==hLast.month||hFirst.year!==hLast.year?' – '+hijriMonthLabel(hLast):'');
     const gSub = rng('en-GB', { month: 'short', year: 'numeric' }, first, last);
     let cells = '';
     for (let i = 0; i < lead; i++) cells += '<span class="cday blank"></span>';
     for (let i = 0; i < len; i++) {
-      const ms = first + i * DAYMS, hp = parts(_fH, ms + off), wd = new Date(ms).getUTCDay();
+      const ms = first + i * DAYMS, hp = hijriPartsFor(ms), wd = new Date(ms).getUTCDay();
       const oc = occOf({ month: sp0.month, day: i + 1 }, hp);
       const isHol = oc.some(o => o.holiday);
       const isFri = wd === 5;
       cells += '<button class="cday' + (isFri ? ' fri' : '') + (oc.length ? ' occ' : '') + (isHol ? ' hol' : '') + (ms === today ? ' today' : '') + (ms === cal.sel ? ' sel' : '') + '" data-cal-day="' + ms + '">' +
         '<b>' + fa(i + 1) + '</b><small><span>' + new Date(ms).getUTCDate() + '</span><span>' + fa(hp.day) + '</span></small></button>';
     }
-    const sel = cal.sel, sp = parts(_fP, sel), hs = parts(_fH, sel + off), oc = occOf(sp, hs);
+    const sel = cal.sel, sp = parts(_fP, sel), hs = hijriPartsFor(sel), oc = occOf(sp, hs);
     const selectedDate = new Date(sel);
-    const a = _cvFormatAll(selectedDate), q = _cvFormatAll(new Date(sel + off), selectedDate).qamari;
+    const a = _cvFormatAll(selectedDate), q = hijriLabel(hs);
     return '<div class="cal-h"><button class="cal-nav" data-cal-nav="-1" aria-label="ماه قبل">' + ic('back') + '</button>' +
       '<div class="t"><b>' + SH_M[sp0.month - 1] + ' ' + fa(sp0.year) + '</b><small>' + esc(hSub) + ' · <span dir="ltr">' + esc(gSub) + '</span></small></div>' +
       '<button class="cal-nav" data-cal-nav="1" aria-label="ماه بعد">' + ic('chev') + '</button></div>' +
@@ -551,6 +597,8 @@
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
     tick();
+    const todayMs=calToday();
+    ensureHijriRange(todayMs,todayMs+DAYMS).then(()=>{if(page==='home')renderHome();}).catch(()=>{});
     // bind prayer checks
     app.querySelectorAll('[data-pray]').forEach(btn => {
       btn.addEventListener('click', e => {
