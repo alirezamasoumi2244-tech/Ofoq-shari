@@ -130,10 +130,22 @@
     if (window.__ofoqLeafletPromise) return window.__ofoqLeafletPromise;
     window.__ofoqLeafletPromise = new Promise((resolve,reject) => {
       if (!document.querySelector('link[data-ofoq-leaflet]')) {
-        const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; css.dataset.ofoqLeaflet='1'; document.head.appendChild(css);
+        const css=document.createElement('link'); css.rel='stylesheet';
+        css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+        css.dataset.ofoqLeaflet='1'; document.head.appendChild(css);
       }
-      const script=document.createElement('script'); script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.onload=resolve; script.onerror=()=>{window.__ofoqLeafletPromise=null;reject(new Error('کتابخانه نقشه بارگذاری نشد. اینترنت یا دسترسی به unpkg را بررسی کنید.'));}; document.head.appendChild(script);
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+      script.onload=resolve;
+      script.onerror=()=>{
+        script.remove();
+        const fallback=document.createElement('script');
+        fallback.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        fallback.onload=resolve;
+        fallback.onerror=()=>{window.__ofoqLeafletPromise=null;reject(new Error('کتابخانه نقشه بارگذاری نشد؛ دسترسی اینترنت به سرویس نقشه برقرار نیست.'));};
+        document.head.appendChild(fallback);
+      };
+      document.head.appendChild(script);
     });
     return window.__ofoqLeafletPromise;
   }
