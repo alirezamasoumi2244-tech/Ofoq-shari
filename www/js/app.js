@@ -234,7 +234,6 @@
     // Hijri dates come from the cached AlAdhan Umm al-Qura calendar; use Intl only offline.
     const hp=hijriPartsFor(c.getTime());
     const qamari=hijriLabel(hp);
-    const lp=[{type:'month',value:String(hp.month)},{type:'day',value:String(hp.day)}];
     const greg = fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }, c);
     const sp = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }).formatToParts(c);
     const get = (parts, type) => (parts.find(x => x.type === type) || {}).value;
@@ -541,8 +540,10 @@
   window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+      '<button class="btn alt wide" onclick="go(\\'convert\\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
       adSlotHtml('adSlotCalendar');
+    const first=cal.first, last=first+31*DAYMS;
+    ensureHijriRange(first,last).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{});
   }
 
   /* ---------- pages ---------- */
@@ -599,8 +600,8 @@
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
     tick();
-    const todayMs=calToday();
-    ensureHijriRange(todayMs,todayMs+DAYMS).then(()=>{if(page==='home')renderHome();}).catch(()=>{});
+    const calendarFirst=cal.first, calendarLast=calendarFirst+31*DAYMS;
+    ensureHijriRange(calendarFirst,calendarLast).then(()=>{if(page==='home'&&cal.first===calendarFirst)renderHome();}).catch(()=>{});
     // bind prayer checks
     app.querySelectorAll('[data-pray]').forEach(btn => {
       btn.addEventListener('click', e => {
