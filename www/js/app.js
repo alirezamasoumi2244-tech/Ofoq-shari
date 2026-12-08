@@ -707,7 +707,7 @@
       if (status) status.textContent = 'پرداخت در نسخه اندروید و از طریق مایکت در دسترس است.';
       return;
     }
-    if (button) { button.disabled = true; button.textContent = 'در حال اتصال به مایکت…'; }
+    if (button) { button.disabled = true; if (buttonId) button.querySelector('span').textContent = 'در حال اتصال به مایکت…'; else button.textContent = 'در حال اتصال به مایکت…'; }
     if (status) status.textContent = 'لطفاً پنجره پرداخت مایکت را تکمیل کنید.';
     try {
       const result = await Native.supportDonate();
@@ -716,7 +716,7 @@
     } catch (e) {
       if (status) status.textContent = String(e && e.message || 'پرداخت انجام نشد. در صورت تمایل دوباره تلاش کنید.');
     } finally {
-      if (button) { button.disabled = false; button.textContent = 'حمایت از ما · ۱۰۰٬۰۰۰ تومان'; }
+      if (button) { button.disabled = false; if (buttonId) button.querySelector('span').textContent = 'حمایت مالی از ما'; else button.textContent = 'حمایت از ما · ۱۰۰٬۰۰۰ تومان'; }
     }
   };
 
