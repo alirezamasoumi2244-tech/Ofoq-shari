@@ -352,7 +352,8 @@
     const today = {};
     PRAYERS.forEach(([k]) => { today[k] = hm(tms[k].min); });
     if (tms.imsak) today.imsak = hm(tms.imsak.min);
-    const occ = ((typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : []).concat(window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(d.shamsiYear, ...d.shamsiMD.split('/')) : []);
+    const scheduleMs = cityNow(p.tz).getTime();
+    const occ = occOf(parts(_fP, scheduleMs), hijriPartsFor(scheduleMs));
     Native.schedule(buildEvents(), {
       path: muezzin().path || '',
       volume: S.volume,
@@ -483,7 +484,7 @@
       catch (_) { return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }; }
     }
   };
-  const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
+  const occOf = (sp, hp) => { if (Number(sp.year) === 1405) return window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(1405, sp.month, sp.day) : []; const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
@@ -658,7 +659,8 @@
   /* ---------- pages ---------- */
   function renderHome() {
     const p = place(), d = dates(p), tms = timesFor(dayStart(p, 0), p), nx = nextPrayer(p), now = Date.now();
-    const occ = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(d.shamsiMD, d.lunarMD) : [];
+    const homeMs = cityNow(p.tz).getTime();
+    const occ = occOf(parts(_fP, homeMs), hijriPartsFor(homeMs));
     const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';
     const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
     let ramadan = '';
