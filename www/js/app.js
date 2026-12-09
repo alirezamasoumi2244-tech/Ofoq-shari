@@ -504,8 +504,105 @@
     const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
     return parts(_fHU,ms+offset);
   }
+  // Official Hijri date anchors transcribed from Tehran University's 1405 calendar.
+  // Each anchor is the first day of a Hijri month in Gregorian UTC date.
+  const TEHRAN_HIJRI_1405 = [
+  {
+    "date": "2026-03-21",
+    "day": 1,
+    "month": 10,
+    "year": 1447
+  },
+  {
+    "date": "2026-04-08",
+    "day": 1,
+    "month": 11,
+    "year": 1447
+  },
+  {
+    "date": "2026-05-18",
+    "day": 1,
+    "month": 12,
+    "year": 1447
+  },
+  {
+    "date": "2026-06-16",
+    "day": 1,
+    "month": 1,
+    "year": 1448
+  },
+  {
+    "date": "2026-07-16",
+    "day": 1,
+    "month": 2,
+    "year": 1448
+  },
+  {
+    "date": "2026-08-14",
+    "day": 1,
+    "month": 3,
+    "year": 1448
+  },
+  {
+    "date": "2026-09-13",
+    "day": 1,
+    "month": 4,
+    "year": 1448
+  },
+  {
+    "date": "2026-10-12",
+    "day": 1,
+    "month": 5,
+    "year": 1448
+  },
+  {
+    "date": "2026-11-11",
+    "day": 1,
+    "month": 6,
+    "year": 1448
+  },
+  {
+    "date": "2026-12-11",
+    "day": 1,
+    "month": 7,
+    "year": 1448
+  },
+  {
+    "date": "2027-01-10",
+    "day": 1,
+    "month": 8,
+    "year": 1448
+  },
+  {
+    "date": "2027-02-08",
+    "day": 1,
+    "month": 9,
+    "year": 1448
+  },
+  {
+    "date": "2027-03-10",
+    "day": 1,
+    "month": 10,
+    "year": 1448
+  }
+];
+  function officialTehranHijri1405(ms) {
+    const d=new Date(ms);
+    const date=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+    const start=Date.UTC(2026,2,21), end=Date.UTC(2027,2,21);
+    if(date<start||date>=end)return null;
+    let anchor=null, anchorMs=0;
+    for(const item of TEHRAN_HIJRI_1405){
+      const p=item.date.split('-').map(Number), at=Date.UTC(p[0],p[1]-1,p[2]);
+      if(at<=date&&at>=anchorMs){anchor=item;anchorMs=at;}
+    }
+    if(!anchor)return null;
+    return {day:anchor.day+Math.floor((date-anchorMs)/DAYMS),month:anchor.month,year:anchor.year};
+  }
   function hijriPartsFor(ms) {
     const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    const official=officialTehranHijri1405(ms+offset);
+    if(official)return official;
     const cached=hijriCache[dateKey(ms+offset)];
     if (cached) {
       const day=Number(cached.day), month=Number(cached.month), year=Number(cached.year);
