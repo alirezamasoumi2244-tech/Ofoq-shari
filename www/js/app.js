@@ -254,7 +254,7 @@
     const sp = parts(_fP, c.getTime());
     const shamsiMD = sp.month + '/' + sp.day;
     const lunarMD = hp.month + '/' + hp.day;
-    return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(get(sp, 'year')), lunarMD };
+    return { shamsi, qamari, greg, shamsiMD, shamsiYear: Number(sp.year), lunarMD };
   }
 
 
