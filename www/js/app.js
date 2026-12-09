@@ -488,22 +488,6 @@
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
   const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
   const HIJRI_MONTHS_FA = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذیقعده','ذیحجه'];
-  const hijriCache = (() => {
-    try {
-      const value = JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}');
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch (_) { return {}; }
-  })();
-  const hijriMonthJobs = new Map();
-  const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
-  const dateFromApi = value => {
-    const m=String(value||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
-    return m ? Date.UTC(+m[3],+m[2]-1,+m[1],12) : NaN;
-  };
-  function fallbackHijriParts(ms) {
-    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
-    return parts(_fHU,ms+offset);
-  }
   // Official Hijri date anchors transcribed from Tehran University's 1405 calendar.
   // Each anchor is the first day of a Hijri month in Gregorian UTC date.
   const TEHRAN_HIJRI_1405 = [
@@ -600,56 +584,16 @@
     return {day:anchor.day+Math.floor((date-anchorMs)/DAYMS),month:anchor.month,year:anchor.year};
   }
   function hijriPartsFor(ms) {
-    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
-    // The app's default +1 correction is already reflected in this official table; only deviations from +1 shift it.
-    const official=officialTehranHijri1405(ms+offset-DAYMS);
-    if(official)return official;
-    const cached=hijriCache[dateKey(ms+offset)];
-    if (cached) {
-      const day=Number(cached.day), month=Number(cached.month), year=Number(cached.year);
-      if (Number.isInteger(day)&&day>=1&&day<=30&&Number.isInteger(month)&&month>=1&&month<=12&&Number.isFinite(year)&&year>0) return {day,month,year};
-    }
-    try { return fallbackHijriParts(ms); }
-    catch (error) {
-      console.warn('Hijri date unavailable; using Gregorian fallback:', error);
-      const d=new Date(ms); return {day:d.getUTCDate(),month:d.getUTCMonth()+1,year:d.getUTCFullYear()};
-    }
+    const offset=((S.hijriOffset==null?1:S.hijriOffset)-1)*DAYMS;
+    // Hijri dates are sourced only from the locally bundled University of Tehran 1405 calendar.
+    const official=officialTehranHijri1405(ms+offset);
+    return official || {day:'—',month:0,year:0};
   }
-  function hijriLabel(h) { return fa(h.day)+' '+(HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
-  function hijriMonthLabel(h) { return (HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
-  async function ensureHijriGregorianMonth(month,year) {
-    const id=year+'-'+String(month).padStart(2,'0');
-    const monthStart=Date.UTC(year,month-1,1,12), monthEnd=Date.UTC(year,month,0,12);
-    if(hijriCache[dateKey(monthStart)]&&hijriCache[dateKey(monthEnd)])return Promise.resolve(0);
-    if(hijriMonthJobs.has(id))return hijriMonthJobs.get(id);
-    const job=(async()=>{
-      const response=await fetch('https://api.aladhan.com/v1/gToHCalendar/'+month+'/'+year+'?calendarMethod=UAQ',{headers:{Accept:'application/json'}});
-      if(!response.ok)throw new Error('Hijri calendar service returned '+response.status);
-      const json=await response.json();
-      if(!json||json.code!==200||!Array.isArray(json.data))throw new Error('Invalid Hijri calendar response');
-      let added=0;
-      json.data.forEach(item=>{
-        const ms=dateFromApi(item&&item.gregorian&&item.gregorian.date), h=item&&item.hijri;
-        const day=Number(h&&h.day),m=Number(h&&h.month&&h.month.number),y=Number(h&&h.year);
-        if(Number.isFinite(ms)&&day>=1&&day<=30&&m>=1&&m<=12&&y>0){hijriCache[dateKey(ms)]={day,month:m,year:y};added++;}
-      });
-      if(added) {
-        const keys=Object.keys(hijriCache).sort();
-        while(keys.length>500)delete hijriCache[keys.shift()];
-        try{localStorage.setItem('ofoq_hijri_month_cache',JSON.stringify(hijriCache));}catch(_){}
-      }
-      if(!added)throw new Error('No Hijri dates in response');
-      return added;
-    })().finally(()=>hijriMonthJobs.delete(id));
-    hijriMonthJobs.set(id,job);
-    return job;
+  function hijriLabel(h) {
+    return h && h.month >= 1 ? fa(h.day)+' '+HIJRI_MONTHS_FA[h.month-1]+' '+fa(h.year) : 'اطلاعات قمری این سال در تقویم رسمی موجود نیست';
   }
-  async function ensureHijriRange(first,last) {
-    const dates=[first,last], months=new Set();
-    dates.forEach(ms=>{const d=new Date(ms);months.add((d.getUTCMonth()+1)+'/'+d.getUTCFullYear());});
-    // Jalali months can cross a Gregorian month boundary; include the middle month too.
-    const mid=first+Math.floor((last-first)/2), md=new Date(mid);months.add((md.getUTCMonth()+1)+'/'+md.getUTCFullYear());
-    await Promise.all([...months].map(v=>{const p=v.split('/').map(Number);return ensureHijriGregorianMonth(p[0],p[1]);}));
+  function hijriMonthLabel(h) {
+    return h && h.month >= 1 ? HIJRI_MONTHS_FA[h.month-1]+' '+fa(h.year) : 'اطلاعات قمری موجود نیست';
   }
   function calMonth(n) {
     const t = calToday();
@@ -693,8 +637,6 @@
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
       '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
       adSlotHtml('adSlotCalendar');
-    const first=cal.first, last=first+31*DAYMS;
-    ensureHijriRange(first,last).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{});
   }
 
   /* ---------- pages ---------- */
@@ -751,8 +693,6 @@
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
     tick();
-    const calendarFirst=cal.first, calendarLast=calendarFirst+31*DAYMS;
-    ensureHijriRange(calendarFirst,calendarLast).then(()=>{if(page==='home'&&cal.first===calendarFirst)renderHome();}).catch(()=>{});
     // bind prayer checks
     app.querySelectorAll('[data-pray]').forEach(btn => {
       btn.addEventListener('click', e => {
@@ -1759,7 +1699,7 @@ function renderFaq() {
     const el = e.target.closest('button'); if (!el) return;
     const msg = id => document.getElementById(id);
     if (el.dataset.calDay) { cal.sel = +el.dataset.calDay; return refreshCal(); }
-    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); const first=cal.first; ensureHijriRange(first,first+31*DAYMS).then(()=>{if((page==='calendar'||page==='home')&&cal.first===first)refreshCal();}).catch(()=>{}); return; }
+    if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); return; }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
     if (el.dataset.sw) { S.enabled[el.dataset.sw] = !S.enabled[el.dataset.sw]; save(); return renderAzan(); }
     if (el.dataset.city) {
