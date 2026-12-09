@@ -5,7 +5,7 @@ name: Build AzanGo APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, feature/update-notifier-1.8.5]
 
 jobs:
   build:
