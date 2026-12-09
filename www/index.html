@@ -9,63 +9,53 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <main id="app" class="enter"></main>
+  <nav id="nav"></nav>
   <script>
     (function () {
-      function showFatal(message, source, line, column, stack) {
-        try {
-          var panel = document.getElementById('ofoq-fatal-debug');
-          if (!panel) {
-            panel = document.createElement('pre');
-            panel.id = 'ofoq-fatal-debug';
-            panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#210d0d;color:#fff;padding:14px;border:2px solid #f66;border-radius:10px;font:13px monospace';
-            (document.body || document.documentElement).appendChild(panel);
-          }
-          panel.textContent = 'OFOQ SHARI 1.8.5 — STARTUP ERROR\\n' +
-            String(message || 'Unknown error') + '\\n' +
-            'Source: ' + String(source || 'unknown') + '\\n' +
-            'Line: ' + String(line || 0) + '  Column: ' + String(column || 0) + '\\n' +
-            String(stack || '');
-        } catch (_) {}
+      'use strict';
+      var stage = 'آماده‌سازی صفحه';
+      var timer;
+      function fail(message) {
+        if (document.getElementById('ofoq-fatal-debug')) return;
+        var panel = document.createElement('pre');
+        panel.id = 'ofoq-fatal-debug';
+        panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:rtl;text-align:right;background:#210d0d;color:#fff;padding:16px;border:2px solid #f66;border-radius:10px;font:14px/2 Tahoma,sans-serif';
+        panel.textContent = 'خطا در اجرای افق شرعی ۱.۸.۵\nمرحله: ' + stage + '\n' + String(message || 'برنامه در زمان تعیین‌شده شروع نشد.');
+        (document.body || document.documentElement).appendChild(panel);
       }
-      window.addEventListener('error', function (event) {
-        showFatal(event.message || (event.target && event.target.src ? 'Resource failed: ' + event.target.src : 'Resource load failed'),
-          event.filename || (event.target && (event.target.src || event.target.href)) || '',
-          event.lineno, event.colno, event.error && event.error.stack);
-      }, true);
-      window.addEventListener('unhandledrejection', function (event) {
-        var reason = event.reason;
-        showFatal('Unhandled promise rejection: ' + (reason && reason.message || reason),
-          'Promise', 0, 0, reason && reason.stack);
-      });
-    })();
-  </script>
-  <main id="app" class="enter"><section id="ofoq-startup-status" style="margin:24px 8px;padding:18px;border:1px solid #8b6b3d;border-radius:16px;background:#241c14;color:#f7efe4;text-align:center;font:16px Tahoma,sans-serif">افق شرعی — در حال راه‌اندازی برنامه…</section></main>
-  <nav id="nav"></nav>
-  <script src="js/praytimes.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('praytimes.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('praytimes.js')"></script>
-  <script src="js/cities.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('cities.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('cities.js')"></script>
-  <script src="js/content.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('content.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('content.js')"></script>
-  <script src="js/native.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('native.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('native.js')"></script>
-  <script src="js/edition-features.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('edition-features.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('edition-features.js')"></script>
-  <script src="js/app.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('app.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('app.js')"></script>
-  <script src="js/school-closures.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('school-closures.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('school-closures.js')"></script>
-  <script src="js/update-notifier.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('update-notifier.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('update-notifier.js')"></script>
-  <script>
-    setTimeout(function () {
-      var app = document.getElementById('app');
-      if (app && !app.children.length) {
-        var panel = document.getElementById('ofoq-boot-diagnostic');
-        if (!panel) {
-          panel = document.createElement('pre');
-          panel.id = 'ofoq-boot-diagnostic';
-          panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483646;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#101820;color:#fff;padding:14px;border:2px solid #e8b86d;border-radius:10px;font:13px monospace';
-          document.body.appendChild(panel);
+      window.addEventListener('error', function (e) {
+        if (e.target && (e.target.src || e.target.href)) {
+          fail('بارگذاری فایل ناموفق: ' + (e.target.src || e.target.href));
+        } else {
+          fail((e.message || 'خطای جاوااسکریپت') + '\n' + (e.filename || '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0) + '\n' + (e.error && e.error.stack || ''));
         }
-        panel.textContent = 'OFOQ BOOT DIAGNOSTIC 1.8.5\\nLoaded: ' +
-          (window.__ofoqLoaded || []).join(', ') + '\\nFailed: ' +
-          (window.__ofoqFailed || []).join(', ') + '\\nApp children: ' +
-          (app ? app.children.length : 'missing') + '\\nReady state: ' + document.readyState;
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        fail('خطای Promise: ' + (r && r.stack || r && r.message || r));
+      });
+      timer = setTimeout(function () {
+        if (!window.__OFOQ_APP_STARTED) fail('زمان شروع برنامه تمام شد. آخرین مرحله: ' + stage + '. فایل‌های بارگذاری‌شده: ' +
+          Array.prototype.map.call(document.scripts, function (s) { return s.src ? s.src.split('/').pop() : 'inline'; }).join('، '));
+      }, 12000);
+      var files = ['js/praytimes.js', 'js/cities.js', 'js/content.js', 'js/native.js',
+        'js/edition-features.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'];
+      function loadNext(i) {
+        if (i >= files.length) {
+          stage = 'اجرای برنامه';
+          return;
+        }
+        stage = 'بارگذاری ' + files[i];
+        var script = document.createElement('script');
+        script.src = files[i];
+        script.onload = function () { loadNext(i + 1); };
+        script.onerror = function () { fail('فایل جاوااسکریپت پیدا نشد یا قابل خواندن نیست: ' + files[i]); };
+        document.body.appendChild(script);
       }
-    }, 1800);
+      window.__OFOQ_BOOT_TIMER = timer;
+      loadNext(0);
+    })();
   </script>
 </body>
 </html>
