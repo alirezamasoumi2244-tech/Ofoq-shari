@@ -561,7 +561,7 @@
   window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
   function renderCalendar() {
     app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\\'convert\\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
       adSlotHtml('adSlotCalendar');
     const first=cal.first, last=first+31*DAYMS;
     ensureHijriRange(first,last).then(()=>{if(page==='calendar'&&cal.first===first)refreshCal();}).catch(()=>{});
