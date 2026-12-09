@@ -9,6 +9,36 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <script>
+    (function () {
+      function showFatal(message, source, line, column, stack) {
+        try {
+          var panel = document.getElementById('ofoq-fatal-debug');
+          if (!panel) {
+            panel = document.createElement('pre');
+            panel.id = 'ofoq-fatal-debug';
+            panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#210d0d;color:#fff;padding:14px;border:2px solid #f66;border-radius:10px;font:13px monospace';
+            (document.body || document.documentElement).appendChild(panel);
+          }
+          panel.textContent = 'OFOQ SHARI 1.8.5 — STARTUP ERROR\\n' +
+            String(message || 'Unknown error') + '\\n' +
+            'Source: ' + String(source || 'unknown') + '\\n' +
+            'Line: ' + String(line || 0) + '  Column: ' + String(column || 0) + '\\n' +
+            String(stack || '');
+        } catch (_) {}
+      }
+      window.addEventListener('error', function (event) {
+        showFatal(event.message || (event.target && event.target.src ? 'Resource failed: ' + event.target.src : 'Resource load failed'),
+          event.filename || (event.target && (event.target.src || event.target.href)) || '',
+          event.lineno, event.colno, event.error && event.error.stack);
+      }, true);
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason;
+        showFatal('Unhandled promise rejection: ' + (reason && reason.message || reason),
+          'Promise', 0, 0, reason && reason.stack);
+      });
+    })();
+  </script>
   <main id="app" class="enter"></main>
   <nav id="nav"></nav>
   <script src="js/praytimes.js"></script>
