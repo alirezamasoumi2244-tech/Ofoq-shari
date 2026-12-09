@@ -21,8 +21,8 @@ jobs:
 
           OSM_FILE="$RUNNER_TEMP/iran-latest.osm.pbf"
           MIRRORS=(
-            "https://download.openstreetmap.fr/extracts/asia/iran-latest.osm.pbf"
             "https://download.geofabrik.de/asia/iran-latest.osm.pbf"
+            "https://download-ext2.geofabrik.de/asia/iran-latest.osm.pbf"
           )
 
           downloaded=false
