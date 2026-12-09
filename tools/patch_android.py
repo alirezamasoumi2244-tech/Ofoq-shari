@@ -194,7 +194,7 @@ print("Adivery SDK applied:", ADIVERY_APP_KEY, "(SDK " + ADIVERY_VERSION + ")")
 # 6a) WorkManager is required for GitHub announcement checks.
 work_dependency = "implementation 'androidx.work:work-runtime-ktx:2.10.5'"
 if work_dependency not in b:
-    b = b.replace("dependencies {", "dependencies {\\n    " + work_dependency, 1)
+    b = b.replace("dependencies {", "dependencies {\n    " + work_dependency, 1)
     open(ag, "w", encoding="utf-8").write(b)
     print("WorkManager added for GitHub announcements")
 
