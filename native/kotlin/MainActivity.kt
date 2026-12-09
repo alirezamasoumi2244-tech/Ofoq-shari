@@ -7,7 +7,6 @@ import android.util.Log
 import android.view.WindowManager
 import com.adivery.sdk.Adivery
 import com.getcapacitor.BridgeActivity
-import androidx.work.WorkManager
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
