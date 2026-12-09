@@ -2041,7 +2041,7 @@ function renderFaq() {
       if(!lock){
         lock=document.createElement('div'); lock.id='ofoqVpnLock';
         lock.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#020b2b;display:flex;align-items:center;justify-content:center;overflow:auto';
-        const img=document.createElement('img'); img.src='assets/vpn-block.svg';
+        const img=document.createElement('img'); img.src='assets/vpn-block.webp';
         img.alt='استفاده از VPN در اپلیکیشن افق شرعی مجاز نیست؛ لطفاً VPN خود را خاموش کنید.';
         img.style.cssText='width:100%;height:100%;object-fit:contain;display:block';
         lock.appendChild(img); document.body.appendChild(lock);
