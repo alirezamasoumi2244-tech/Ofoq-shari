@@ -5,7 +5,7 @@ name: Build AzanGo APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar]
 
 jobs:
   build:
