@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.WindowManager
 import com.adivery.sdk.Adivery
 import com.getcapacitor.BridgeActivity
+import androidx.work.WorkManager
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +24,7 @@ class MainActivity : BridgeActivity() {
             Log.e("AzanAds", "Adivery initialization failed", e)
         }
         AzanAds.show(this, bridge?.webView)
+        AnnouncementWorker.sync(applicationContext)
         handleAzan(intent)
     }
 
@@ -62,6 +64,7 @@ class MainActivity : BridgeActivity() {
 
     override fun onStop() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        AnnouncementWorker.scheduleBackgroundCheck(applicationContext)
         super.onStop()
     }
 
