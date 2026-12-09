@@ -1940,6 +1940,8 @@ function renderFaq() {
   if (!S.setupDone) page = 'setup';
   stack = [page]; try { history.replaceState({ i: 0 }, ''); } catch (e) {}
   render();
+  window.__OFOQ_APP_STARTED = true;
+  if (window.__OFOQ_BOOT_TIMER) clearTimeout(window.__OFOQ_BOOT_TIMER);
   if (S.setupDone) schedule();
   setInterval(tick, 1000);
   setInterval(pollAzan, 1000);
