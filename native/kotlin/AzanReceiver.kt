@@ -24,7 +24,11 @@ class AzanReceiver : BroadcastReceiver() {
                     AzanCore.notifyPre(c, name, i.getIntExtra("min", 0))
                     p.edit().putLong("last", t).apply()
                 }
-                else -> try {
+                else -> if (AzanService.isCallActive(c)) {
+                    // Skip this prayer-time event permanently; do not replay after the call ends.
+                    android.util.Log.i("AzanGo", "Azan skipped because a phone/voice call is active")
+                    p.edit().putLong("last", t).apply()
+                } else try {
                     ContextCompat.startForegroundService(
                         c, Intent(c, AzanService::class.java).putExtra("name", name)
                     )
