@@ -1,5 +1,5 @@
-name: Build AzanGo APK (1.8.5 offline calendar)
-# Build and verify the 1.8.5 branch with Myket support billing
+name: Build AzanGo APK (1.8.5.1 offline calendar)
+# Build and verify the 1.8.5.1 APK (same app content and announcement text)
 
 on:
   workflow_dispatch:
@@ -135,12 +135,12 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           source = path.read_text(encoding="utf-8")
-          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>185", source, count=1)
-          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(['"][^'"]*['"])""", r'\g<1>"1.8.5"', source, count=1)
+          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>1851", source, count=1)
+          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(['"][^'"]*['"])""", r'\g<1>"1.8.5.1"', source, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Could not set version metadata (versionCode matches={code_count}, versionName matches={name_count})")
           path.write_text(source, encoding="utf-8")
-          print("Release metadata set: versionCode=185, versionName=1.8.5")
+          print("Release metadata set: versionCode=1851, versionName=1.8.5.1")
           PY
 
           grep -n "versionCode\|versionName" android/app/build.gradle
