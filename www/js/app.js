@@ -601,7 +601,8 @@
   }
   function hijriPartsFor(ms) {
     const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
-    const official=officialTehranHijri1405(ms+offset);
+    // The app's default +1 correction is already reflected in this official table; only deviations from +1 shift it.
+    const official=officialTehranHijri1405(ms+offset-DAYMS);
     if(official)return official;
     const cached=hijriCache[dateKey(ms+offset)];
     if (cached) {
