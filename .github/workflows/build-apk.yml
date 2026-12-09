@@ -1,4 +1,3 @@
-
 name: Build AzanGo APK (1.8.5 offline calendar)
 # Build and verify the 1.8.5 branch with Myket support billing
 
@@ -19,10 +18,34 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y osmium-tool python3-shapely
-          curl --fail --location --retry 3 --retry-delay 2 \
-            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
-            --output "$RUNNER_TEMP/iran-latest.osm.pbf"
-          osmium tags-filter "$RUNNER_TEMP/iran-latest.osm.pbf" \
+
+          OSM_FILE="$RUNNER_TEMP/iran-latest.osm.pbf"
+          MIRRORS=(
+            "https://download.openstreetmap.fr/extracts/asia/iran-latest.osm.pbf"
+            "https://download.geofabrik.de/asia/iran-latest.osm.pbf"
+          )
+
+          downloaded=false
+          for url in "${MIRRORS[@]}"; do
+            echo "Trying OpenStreetMap data mirror: $url"
+            if curl --fail --location --retry 3 --retry-all-errors --retry-delay 3 \
+              --connect-timeout 30 --max-time 1800 "$url" --output "$OSM_FILE"; then
+              if [ -s "$OSM_FILE" ]; then
+                downloaded=true
+                echo "Downloaded Iran OSM extract successfully."
+                break
+              fi
+            fi
+            rm -f "$OSM_FILE"
+            echo "Mirror unavailable; trying the next source."
+          done
+
+          if [ "$downloaded" != true ]; then
+            echo "::error::Could not download the Iran OSM extract from any configured mirror."
+            exit 1
+          fi
+
+          osmium tags-filter "$OSM_FILE" \
             nwr/amenity=mosque nwr/building=mosque nwr/amenity=place_of_worship \
             --output "$RUNNER_TEMP/mosques.osm.pbf" --overwrite
           osmium export "$RUNNER_TEMP/mosques.osm.pbf" \
