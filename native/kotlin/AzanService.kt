@@ -69,17 +69,18 @@ class AzanService : Service() {
         }
         AzanCore.ensureChannels(this)
         isTest = intent?.getBooleanExtra("test", false) == true
-        if (!isTest && isCallActive(this)) {
-            Log.i("AzanGo", "Azan skipped because a phone/voice call is active")
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
         name = if (isTest) "" else (intent?.getStringExtra("name") ?: "")
         muted = false; playing = true; startedAt = System.currentTimeMillis(); duration = 0
         try {
             ServiceCompat.startForeground(this, NOTIF_ID, notification(),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } catch (e: Exception) { Log.e("AzanGo", "startForeground failed", e) }
+        // Keep the foreground-service contract, but never start audio during an active call.
+        if (!isTest && isCallActive(this)) {
+            Log.i("AzanGo", "Azan skipped because a phone/voice call is active")
+            stopAll()
+            return START_NOT_STICKY
+        }
         val cfg = AzanCore.config(this)
         val path = if (isTest) intent?.getStringExtra("path") ?: "" else cfg.optString("path", "")
         vol = (if (isTest) intent?.getFloatExtra("volume", 1f) ?: 1f else cfg.optDouble("volume", 1.0).toFloat()).coerceIn(0.05f, 1f)
