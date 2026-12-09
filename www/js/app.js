@@ -486,7 +486,25 @@
   const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
-  const month  function hijriPartsFor(ms) {
+  const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
+  const HIJRI_MONTHS_FA = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذیقعده','ذیحجه'];
+  const hijriCache = (() => {
+    try {
+      const value = JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (_) { return {}; }
+  })();
+  const hijriMonthJobs = new Map();
+  const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  const dateFromApi = value => {
+    const m=String(value||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    return m ? Date.UTC(+m[3],+m[2]-1,+m[1],12) : NaN;
+  };
+  function fallbackHijriParts(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    return parts(_fHU,ms+offset);
+  }
+  function hijriPartsFor(ms) {
     const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
     const cached=hijriCache[dateKey(ms+offset)];
     if (cached) {
@@ -498,21 +516,6 @@
       console.warn('Hijri date unavailable; using Gregorian fallback:', error);
       const d=new Date(ms); return {day:d.getUTCDate(),month:d.getUTCMonth()+1,year:d.getUTCFullYear()};
     }
-  } = JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch (_) { return {}; } })();
-  const hijriMonthJobs = new Map();
-  const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
-  const dateFromApi = value => {
-    const m=String(value||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
-    return m ? Date.UTC(+m[3],+m[2]-1,+m[1],12) : NaN;
-  };
-  function fallbackHijriParts(ms) {
-    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
-    try { return parts(_fHU,ms+offset); } catch (_) { return parts(_fH,ms+offset); }
-  }
-  function hijriPartsFor(ms) {
-    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
-    const cached=hijriCache[dateKey(ms+offset)];
-    return cached ? {day:cached.day,month:cached.month,year:cached.year} : fallbackHijriParts(ms);
   }
   function hijriLabel(h) { return fa(h.day)+' '+(HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
   function hijriMonthLabel(h) { return (HIJRI_MONTHS_FA[h.month-1]||'')+' '+fa(h.year); }
