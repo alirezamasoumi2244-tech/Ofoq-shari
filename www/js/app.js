@@ -2052,7 +2052,7 @@ function renderFaq() {
     return active;
   };
   window.checkVpnAndLock().then(blocked=>{
-    if(blocked){window.__OFOQ_APP_STARTED=true;if(window.__OFOQ_BOOT_TIMER)clearTimeout(window.__OFOQ_BOOT_TIMER);return;}
+    if(blocked){if(window.__OFOQ_BOOT_TIMER)clearTimeout(window.__OFOQ_BOOT_TIMER);return;}
     startOfoqApp();
   }).catch(()=>startOfoqApp());
   // shake → dhikr count
