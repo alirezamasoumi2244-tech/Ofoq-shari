@@ -463,13 +463,42 @@
   const _fP = safeCalendarFormatter('persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fH = safeCalendarFormatter('islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fHU = safeCalendarFormatter('islamic-umalqura', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
-  const parts = (f, ms) => { const o = {}; f.formatToParts(new Date(ms)).forEach(x => { if (x.type === 'year' || x.type === 'month' || x.type === 'day') o[x.type] = parseInt(x.value, 10); }); return o; };
+  // Never allow a missing/unsupported ICU calendar implementation in Android WebView to stop app startup.
+  const _fallbackGregorianParts = safeDateTimeFormat('en-GB', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+  const parts = (f, ms) => {
+    const date = new Date(ms);
+    const read = formatter => {
+      if (!formatter || typeof formatter.formatToParts !== 'function') throw new Error('formatToParts unavailable');
+      const out = {};
+      formatter.formatToParts(date).forEach(x => {
+        if (x.type === 'year' || x.type === 'month' || x.type === 'day') out[x.type] = parseInt(x.value, 10);
+      });
+      if (![out.year, out.month, out.day].every(Number.isFinite)) throw new Error('Incomplete calendar date parts');
+      return out;
+    };
+    try { return read(f); }
+    catch (error) {
+      console.warn('Calendar formatter failed; using Gregorian fallback:', error);
+      try { return read(_fallbackGregorianParts); }
+      catch (_) { return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }; }
+    }
+  };
   const occOf = (sp, hp) => { const base = (typeof CONTENT !== 'undefined' && CONTENT.occFor) ? CONTENT.occFor(sp.month + '/' + sp.day, hp.month + '/' + hp.day) : []; const official = window.OfoqFeatures ? window.OfoqFeatures.getCalendarEvents(sp.year, sp.month, sp.day) : []; return base.concat(official); };
   const cal = { first: null, sel: null };
   const calToday = () => { const c = cityNow(place().tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(), 12); };
-  const monthFirst = ms => ms - (parts(_fP, ms).day - 1) * DAYMS;
-  const HIJRI_MONTHS_FA = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذیقعده','ذیحجه'];
-  const hijriCache = (() => { try { return JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}'); } catch (_) { return {}; } })();
+  const month  function hijriPartsFor(ms) {
+    const offset=(S.hijriOffset==null?1:S.hijriOffset)*DAYMS;
+    const cached=hijriCache[dateKey(ms+offset)];
+    if (cached) {
+      const day=Number(cached.day), month=Number(cached.month), year=Number(cached.year);
+      if (Number.isInteger(day)&&day>=1&&day<=30&&Number.isInteger(month)&&month>=1&&month<=12&&Number.isFinite(year)&&year>0) return {day,month,year};
+    }
+    try { return fallbackHijriParts(ms); }
+    catch (error) {
+      console.warn('Hijri date unavailable; using Gregorian fallback:', error);
+      const d=new Date(ms); return {day:d.getUTCDate(),month:d.getUTCMonth()+1,year:d.getUTCFullYear()};
+    }
+  } = JSON.parse(localStorage.getItem('ofoq_hijri_month_cache') || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch (_) { return {}; } })();
   const hijriMonthJobs = new Map();
   const dateKey = ms => { const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
   const dateFromApi = value => {
