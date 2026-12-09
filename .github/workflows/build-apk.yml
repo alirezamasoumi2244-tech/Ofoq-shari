@@ -1,5 +1,5 @@
 
-name: Build AzanGo APK
+name: Build AzanGo APK (1.8.5 offline calendar)
 # Build and verify the 1.8.5 branch with Myket support billing
 
 on:
