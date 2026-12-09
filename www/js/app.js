@@ -2018,6 +2018,7 @@ function renderFaq() {
   });
 
   function startOfoqApp() {
+    if (window.__OFOQ_APP_STARTED) return;
     applyUiPrefs();
     if (window.matchMedia) {
       const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -2047,6 +2048,7 @@ function renderFaq() {
       }
       nav.style.display='none';
     }else if(lock){lock.remove();nav.style.display='';}
+    if (!active && !window.__OFOQ_APP_STARTED) startOfoqApp();
     return active;
   };
   window.checkVpnAndLock().then(blocked=>{
