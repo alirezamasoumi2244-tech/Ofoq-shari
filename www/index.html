@@ -41,13 +41,31 @@
   </script>
   <main id="app" class="enter"><section id="ofoq-startup-status" style="margin:24px 8px;padding:18px;border:1px solid #8b6b3d;border-radius:16px;background:#241c14;color:#f7efe4;text-align:center;font:16px Tahoma,sans-serif">افق شرعی — در حال راه‌اندازی برنامه…</section></main>
   <nav id="nav"></nav>
-  <script src="js/praytimes.js"></script>
-  <script src="js/cities.js"></script>
-  <script src="js/content.js"></script>
-  <script src="js/native.js"></script>
-  <script src="js/edition-features.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/school-closures.js"></script>
-  <script src="js/update-notifier.js"></script>
+  <script src="js/praytimes.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('praytimes.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('praytimes.js')"></script>
+  <script src="js/cities.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('cities.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('cities.js')"></script>
+  <script src="js/content.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('content.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('content.js')"></script>
+  <script src="js/native.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('native.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('native.js')"></script>
+  <script src="js/edition-features.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('edition-features.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('edition-features.js')"></script>
+  <script src="js/app.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('app.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('app.js')"></script>
+  <script src="js/school-closures.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('school-closures.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('school-closures.js')"></script>
+  <script src="js/update-notifier.js" onload="window.__ofoqLoaded=(window.__ofoqLoaded||[]).concat('update-notifier.js')" onerror="window.__ofoqFailed=(window.__ofoqFailed||[]).concat('update-notifier.js')"></script>
+  <script>
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (app && !app.children.length) {
+        var panel = document.getElementById('ofoq-boot-diagnostic');
+        if (!panel) {
+          panel = document.createElement('pre');
+          panel.id = 'ofoq-boot-diagnostic';
+          panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483646;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#101820;color:#fff;padding:14px;border:2px solid #e8b86d;border-radius:10px;font:13px monospace';
+          document.body.appendChild(panel);
+        }
+        panel.textContent = 'OFOQ BOOT DIAGNOSTIC 1.8.5\\nLoaded: ' +
+          (window.__ofoqLoaded || []).join(', ') + '\\nFailed: ' +
+          (window.__ofoqFailed || []).join(', ') + '\\nApp children: ' +
+          (app ? app.children.length : 'missing') + '\\nReady state: ' + document.readyState;
+      }
+    }, 1800);
+  </script>
 </body>
 </html>
