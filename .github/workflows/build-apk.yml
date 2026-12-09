@@ -5,7 +5,7 @@ name: Build AzanGo APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk]
 
 jobs:
   build:
@@ -14,6 +14,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate JavaScript syntax (1.8.5)
+        run: |
+          node --check www/js/app.js
+          node --check www/js/native.js
+          node --check www/js/edition-features.js
+          node --check www/js/school-closures.js
+          node --check www/js/update-notifier.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
