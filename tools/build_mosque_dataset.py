@@ -38,7 +38,7 @@ def main():
         street = props.get("addr:street") or ""
         city = props.get("addr:city") or props.get("addr:town") or ""
         address = "، ".join(x for x in (street, city) if x)
-        osm_id = str(props.get("@id") or props.get("id") or "")
+        osm_id = str(props.get("@id") or props.get("id") or props.get("osm_id") or "")
         dedupe = (round(lat, 5), round(lon, 5), name.strip())
         if dedupe in seen:
             continue
@@ -54,6 +54,7 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "source": "OpenStreetMap contributors",
+        "coverage": "Iran - mapped mosque features in the Geofabrik Iran extract",
         "license": "ODbL-1.0",
         "generatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
         "count": len(rows),

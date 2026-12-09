@@ -15,6 +15,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Build nationwide offline mosque database
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool python3-shapely
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
+            --output "$RUNNER_TEMP/iran-latest.osm.pbf"
+          osmium tags-filter "$RUNNER_TEMP/iran-latest.osm.pbf" \
+            nwr/amenity=mosque nwr/building=mosque nwr/amenity=place_of_worship \
+            --output "$RUNNER_TEMP/mosques.osm.pbf" --overwrite
+          osmium export "$RUNNER_TEMP/mosques.osm.pbf" \
+            --output "$RUNNER_TEMP/mosques.geojson" --overwrite
+          python3 tools/build_mosque_dataset.py \
+            "$RUNNER_TEMP/mosques.geojson" www/data/mosques.json
+          test -s www/data/mosques.json
+
       - name: Validate JavaScript syntax (1.8.5)
         run: |
           node --check www/js/app.js

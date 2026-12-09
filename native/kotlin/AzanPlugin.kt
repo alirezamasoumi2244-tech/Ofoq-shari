@@ -8,6 +8,8 @@ import android.content.Intent
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import android.provider.OpenableColumns
@@ -187,6 +189,16 @@ class AzanPlugin : Plugin() {
         val fine = getPermissionState("location") == com.getcapacitor.PermissionState.GRANTED
         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         call.resolve(JSObject().put("granted", fine || coarse).put("precise", fine))
+    }
+
+    @PluginMethod
+    fun vpnStatus(call: PluginCall) {
+        try {
+            val cm = context.getSystemService(ConnectivityManager::class.java)
+            val network = cm.activeNetwork
+            val caps = if (network != null) cm.getNetworkCapabilities(network) else null
+            call.resolve(JSObject().put("vpnActive", caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true))
+        } catch (e: Exception) { call.reject("بررسی وضعیت VPN ناموفق بود: ${e.message}") }
     }
 
     @PluginMethod

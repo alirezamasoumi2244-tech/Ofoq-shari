@@ -53,6 +53,13 @@ class MainActivity : BridgeActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    override fun onResume() {
+        super.onResume()
+        bridge?.webView?.post {
+            bridge?.webView?.evaluateJavascript("if (window.checkVpnAndLock) { window.checkVpnAndLock(); }", null)
+        }
+    }
+
     override fun onStop() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onStop()

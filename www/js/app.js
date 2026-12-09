@@ -2017,22 +2017,42 @@ function renderFaq() {
     }
   });
 
-  // اولین ورود: راه‌اندازی شهر و دسترسی‌ها
-  applyUiPrefs();
-  if (window.matchMedia) {
-    const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSystemThemeChange = () => { if (S.themeMode === 'system') applyUiPrefs(); };
-    if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', onSystemThemeChange);
-    else if (systemThemeQuery.addListener) systemThemeQuery.addListener(onSystemThemeChange);
+  function startOfoqApp() {
+    applyUiPrefs();
+    if (window.matchMedia) {
+      const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const onSystemThemeChange = () => { if (S.themeMode === 'system') applyUiPrefs(); };
+      if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', onSystemThemeChange);
+      else if (systemThemeQuery.addListener) systemThemeQuery.addListener(onSystemThemeChange);
+    }
+    if (!S.setupDone) page = 'setup';
+    stack = [page]; try { history.replaceState({ i: 0 }, ''); } catch (e) {}
+    render(); window.__OFOQ_APP_STARTED = true;
+    if (window.__OFOQ_BOOT_TIMER) clearTimeout(window.__OFOQ_BOOT_TIMER);
+    if (S.setupDone) schedule();
+    setInterval(tick, 1000); setInterval(pollAzan, 1000);
   }
-  if (!S.setupDone) page = 'setup';
-  stack = [page]; try { history.replaceState({ i: 0 }, ''); } catch (e) {}
-  render();
-  window.__OFOQ_APP_STARTED = true;
-  if (window.__OFOQ_BOOT_TIMER) clearTimeout(window.__OFOQ_BOOT_TIMER);
-  if (S.setupDone) schedule();
-  setInterval(tick, 1000);
-  setInterval(pollAzan, 1000);
+  window.checkVpnAndLock = async function () {
+    let active=false;
+    try { const status=await Native.vpnStatus(); active=!!(status&&status.vpnActive); } catch (_) {}
+    let lock=document.getElementById('ofoqVpnLock');
+    if(active){
+      if(!lock){
+        lock=document.createElement('div'); lock.id='ofoqVpnLock';
+        lock.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#020b2b;display:flex;align-items:center;justify-content:center;overflow:auto';
+        const img=document.createElement('img'); img.src='assets/vpn-block.jpg';
+        img.alt='استفاده از VPN در اپلیکیشن افق شرعی مجاز نیست؛ لطفاً VPN خود را خاموش کنید.';
+        img.style.cssText='width:100%;height:100%;object-fit:contain;display:block';
+        lock.appendChild(img); document.body.appendChild(lock);
+      }
+      nav.style.display='none';
+    }else if(lock){lock.remove();nav.style.display='';}
+    return active;
+  };
+  window.checkVpnAndLock().then(blocked=>{
+    if(blocked){window.__OFOQ_APP_STARTED=true;if(window.__OFOQ_BOOT_TIMER)clearTimeout(window.__OFOQ_BOOT_TIMER);return;}
+    startOfoqApp();
+  }).catch(()=>startOfoqApp());
   // shake → dhikr count
   let lastShake = 0;
   window.addEventListener('devicemotion', e => {

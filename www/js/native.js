@@ -13,6 +13,7 @@
     play: (path, volume) => call('play', { path: path || '', volume }),
     stop: () => call('stop'),
     status: () => call('status'),
+    vpnStatus: () => call('vpnStatus'),
     askNotifications: () => call('askNotifications'),
     askLocation: () => call('askLocation'),
     batterySettings: () => call('batterySettings'),
