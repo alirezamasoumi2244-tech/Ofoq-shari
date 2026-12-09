@@ -631,12 +631,28 @@
       (oc.length ? '<div>' + oc.map(o => '<span class="chip' + (o.holiday ? ' chip-hol' : '') + '">' + (o.holiday ? 'تعطیل · ' : '') + esc(o.text) + '</span>').join('') + '</div>' : '') + '</div>' +
       ((monthFirst(today) !== first || sel !== today) ? '<button class="btn alt wide" data-cal-today="1" style="margin-top:10px">برگشت به امروز</button>' : '');
   }
-  function refreshCal() { const h = document.getElementById('calHost'); if (h) h.innerHTML = calHtml(); }
-  window.refreshCalendarEvents = function () { if (page === 'home') renderHome(); if (page === 'calendar') refreshCal(); };
+  function refreshCal() {
+    const h = document.getElementById('calHost');
+    if (!h) return;
+    try { h.innerHTML = calHtml(); }
+    catch (error) {
+      console.error('Calendar render failed:', error);
+      h.innerHTML = '<div class="hint" role="status">نمایش تقویم با خطا روبه‌رو شد. لطفاً برنامه را به‌روزرسانی کنید.</div>';
+    }
+  }
+  window.refreshCalendarEvents = function () {
+    if (page === 'home') renderHome();
+    if (page === 'calendar') refreshCal();
+  };
   function renderCalendar() {
-    app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
-      '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
-      adSlotHtml('adSlotCalendar');
+    try {
+      app.innerHTML = header('تقویم') + '<section class="card cal" id="calHost">' + calHtml() + '</section>' +
+        '<button class="btn alt wide" onclick="go(\'convert\')">' + ic('cal') + ' تبدیل تاریخ</button>' +
+        adSlotHtml('adSlotCalendar');
+    } catch (error) {
+      console.error('Calendar page failed:', error);
+      app.innerHTML = header('تقویم') + '<section class="card cal"><p class="hint">تقویم نتوانست بارگذاری شود. اطلاعات خطا ثبت شد و برنامه از کار نمی‌افتد.</p></section>';
+    }
   }
 
   /* ---------- pages ---------- */
