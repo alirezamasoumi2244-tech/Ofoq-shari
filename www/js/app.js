@@ -94,6 +94,20 @@
     preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
   };
   const APP_VERSION = '1.8.5';
+
+  // Guard startup against Android WebViews with incomplete ICU calendar support.
+  function safeDateTimeFormat(locale, options) {
+    try {
+      return new Intl.DateTimeFormat(locale, options);
+    } catch (firstError) {
+      const baseLocale = String(locale || 'en').split('-u-')[0] || 'en';
+      try {
+        return new Intl.DateTimeFormat(baseLocale, options);
+      } catch (secondError) {
+        return new Intl.DateTimeFormat('en-GB', options);
+      }
+    }
+  }
   const METHOD_LABELS = {
     tehran: 'مؤسسه ژئوفیزیک تهران',
     mwl: 'لیگ جهانی مسلمانان',
@@ -227,10 +241,10 @@
   /* ---------- calendars (Intl, no network) ---------- */
   function dates(p) {
     const c = cityNow(p.tz);
-    const fmt = (loc, o, d) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
+    const fmt = (loc, o, d) => safeDateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(d);
     let shParts;
-    try { shParts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
-    catch (_) { shParts = new Intl.DateTimeFormat('fa-IR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
+    try { shParts = safeDateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
+    catch (_) { shParts = safeDateTimeFormat('fa-IR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(c); }
     const shGet = type => (shParts.find(x => x.type === type) || {}).value || '';
     const shamsi = shGet('weekday') + '، ' + shGet('day') + ' ' + shGet('month') + ' ' + shGet('year');
     // Hijri dates come from the cached AlAdhan Umm al-Qura calendar; use Intl only offline.
@@ -443,8 +457,8 @@
   // Some Android System WebView/ICU builds do not expose every calendar.
   // Never let an unsupported Intl calendar prevent the entire app from starting.
   function safeCalendarFormatter(calendar, options) {
-    try { return new Intl.DateTimeFormat('en-US-u-ca-' + calendar, options); }
-    catch (e) { console.warn('Calendar unavailable:', calendar, e); return new Intl.DateTimeFormat('en-US', options); }
+    try { return safeDateTimeFormat('en-US-u-ca-' + calendar, options); }
+    catch (e) { console.warn('Calendar unavailable:', calendar, e); return safeDateTimeFormat('en-US', options); }
   }
   const _fP = safeCalendarFormatter('persian', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
   const _fH = safeCalendarFormatter('islamic-civil', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
@@ -517,7 +531,7 @@
     if (cal.first == null) { cal.first = monthFirst(today); cal.sel = today; }
     const first = cal.first, len = Math.round((monthFirst(first + 31 * DAYMS) - first) / DAYMS), last = first + (len - 1) * DAYMS;
     const sp0 = parts(_fP, first), lead = (new Date(first).getUTCDay() + 1) % 7;
-    const rng = (loc, o, a, b) => { const f = new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)), x = f.format(new Date(a)), y = f.format(new Date(b)); return x === y ? x : x + ' – ' + y; };
+    const rng = (loc, o, a, b) => { const f = safeDateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)), x = f.format(new Date(a)), y = f.format(new Date(b)); return x === y ? x : x + ' – ' + y; };
     const hFirst=hijriPartsFor(first), hLast=hijriPartsFor(last);
     const hSub=hijriMonthLabel(hFirst)+(hFirst.month!==hLast.month||hFirst.year!==hLast.year?' – '+hijriMonthLabel(hLast):'');
     const gSub = rng('en-GB', { month: 'short', year: 'numeric' }, first, last);
@@ -1251,7 +1265,7 @@
     const tryRange = (from, to) => {
       for (let delta = from; delta <= to; delta++) {
         const dt = new Date(guess + delta * 86400000);
-        const parts = new Intl.DateTimeFormat('en-US-u-ca-' + cal, { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(dt);
+        const parts = safeDateTimeFormat('en-US-u-ca-' + cal, { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(dt);
         const get = ty => +(parts.find(x => x.type === ty) || {}).value;
         if (get('year') === y && get('month') === mo && get('day') === d) return dt;
       }
@@ -1261,7 +1275,7 @@
   }
   function _cvFormatAll(dt, weekdayDate) {
     if (!dt || isNaN(dt.getTime())) return null;
-    const fmt = (loc, o, date = dt) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
+    const fmt = (loc, o, date = dt) => safeDateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)).format(date);
     // Weekday belongs to the actual civil day, not the one-day Hijri date correction.
     const weekday = fmt('fa-IR-u-ca-persian', { weekday: 'long' }, weekdayDate || dt);
     const qamariDate = fmt('fa-IR-u-ca-islamic-civil', { day: 'numeric', month: 'long', year: 'numeric' }, dt);
@@ -1306,7 +1320,7 @@
       const ds = dayStart(p, i);
       const d = new Date(ds);
       const tms = timesFor(ds, p);
-      const label = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(d);
+      const label = safeDateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(d);
       html += '<div class="row" style="flex-wrap:wrap;gap:4px 12px"><span style="width:100%;font-weight:700">' + esc(label) + '</span>' +
         AZAN.map(k => '<small>' + SHORT[k] + ' ' + hm(tms[k].min) + '</small>').join(' · ') + '</div>';
     }
