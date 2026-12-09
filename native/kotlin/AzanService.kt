@@ -34,6 +34,10 @@ class AzanService : Service() {
         @Volatile var duration = 0
         @Volatile var volume = 1f
         @Volatile private var live: MediaPlayer? = null
+        fun isCallActive(context: android.content.Context): Boolean = try {
+            val mode = context.getSystemService(AudioManager::class.java).mode
+            mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+        } catch (_: Exception) { false }
         /** Position of the azan in ms (read by the web UI to draw the progress bar). */
         fun position(): Int = try { live?.currentPosition ?: 0 } catch (_: Exception) { 0 }
     }
@@ -65,6 +69,11 @@ class AzanService : Service() {
         }
         AzanCore.ensureChannels(this)
         isTest = intent?.getBooleanExtra("test", false) == true
+        if (!isTest && isCallActive(this)) {
+            Log.i("AzanGo", "Azan skipped because a phone/voice call is active")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         name = if (isTest) "" else (intent?.getStringExtra("name") ?: "")
         muted = false; playing = true; startedAt = System.currentTimeMillis(); duration = 0
         try {
@@ -145,7 +154,10 @@ class AzanService : Service() {
                     ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             }
             mp.setVolume(vol, vol)
-            mp.setOnPreparedListener { duration = try { it.duration } catch (_: Exception) { 0 }; it.start() }
+            mp.setOnPreparedListener {
+                duration = try { it.duration } catch (_: Exception) { 0 }
+                if (!isTest && isCallActive(this)) stopAll() else it.start()
+            }
             mp.setOnCompletionListener { stopAll() }
             mp.setOnErrorListener { _, w, e -> Log.e("AzanGo", "player error $w/$e"); stopAll(); true }
             mp.prepareAsync()
