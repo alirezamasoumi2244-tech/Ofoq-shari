@@ -108,14 +108,14 @@
     const fresh = notices.filter(n => {
       const current = endOfDay(n.endAt || n.date) >= Date.now();
       const matchesCity = (!filter.province || n.province === filter.province) &&
-        (!filter.city || n.city === filter.city) &&
+        (!filter.city || n.city === '*' || n.city === filter.city) &&
         (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
       return current && matchesCity && !seen.includes(String(n.id));
     });
     fresh.forEach(n => {
       try {
         new Notification('تعطیلی مدارس · افق شرعی', {
-          body: (n.city || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')
+          body: ((n.city === '*' ? n.province : n.city) || '') + ' — ' + (n.title || n.mode || 'اطلاعیه جدید')
         });
       } catch (_) {}
     });
@@ -131,7 +131,7 @@
     const rows = notices.filter(n => {
       const end = endOfDay(n.endAt || n.date);
       const matches = (!filter.province || n.province === filter.province) &&
-        (!filter.city || n.city === filter.city) &&
+        (!filter.city || n.city === '*' || n.city === filter.city) &&
         (filter.grade === 'همه مقاطع' || !Array.isArray(n.grades) || n.grades.includes(filter.grade));
       return matches && (showArchive ? end < now : end >= now);
     }).sort((a, b) => b.date.localeCompare(a.date));
