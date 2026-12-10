@@ -43,7 +43,7 @@ def _doh_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
     try:
         return _ORIGINAL_GETADDRINFO(host, port, family, type, proto, flags)
     except socket.gaierror:
-        if not (host.endswith(".medu.ir") or host.endswith(".tehranedu.ir")):
+        if not (host.endswith(".medu.ir") or host.endswith(".medu.gov.ir") or host.endswith(".tehranedu.ir")):
             raise
         if host not in _DNS_CACHE:
             addresses=[]
@@ -170,39 +170,67 @@ def parse_official_channel(session):
                 item=make_notice(province,city,title,text,source_url,"مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",post_date)
                 if item: notices.append(item)
     return notices
+def portal_url_candidates(home):
+    """Try current .gov.ir addresses first, then legacy .medu.ir hostnames."""
+    parsed=urlparse(home)
+    host=(parsed.hostname or "").lower().removeprefix("www.")
+    sub=host.split(".")[0]
+    candidates=[
+        f"https://{sub}.medu.gov.ir/fa/",
+        f"https://{sub}.medu.ir/fa/",
+        f"https://www.{sub}.medu.ir/fa/",
+    ]
+    # Keep the configured address as a final fallback for non-standard portals.
+    candidates.append(home)
+    return list(dict.fromkeys(candidates))
 def parse_provincial_portals(session):
     notices=[]; checked=[]; errors=[]
-    # Probe one canonical portal first. If DNS-over-HTTPS cannot resolve the
-    # official education network from this runner, skip the other 31 requests
-    # and continue with the verified Ministry channel fallback.
-    try:
-        socket.getaddrinfo("www.alborz.medu.ir",443)
-    except Exception as exc:
-        return notices,checked,[{"province":"all","url":"https://www.alborz.medu.ir/fa/","error":"Portal DNS probe failed: "+str(exc)[:180]}]
-    for province,home in PORTALS.items():
+    for province,configured_home in PORTALS.items():
+        province_name=province.replace(" - شهرستان‌ها","")
+        response=None; used_home=None; attempts=[]
+        for home in portal_url_candidates(configured_home):
+            try:
+                candidate=session.get(home,timeout=8)
+                candidate.raise_for_status()
+                response=candidate; used_home=home
+                break
+            except Exception as exc:
+                attempts.append({"url":home,"error":str(exc)[:120]})
+        if response is None:
+            errors.append({"province":province_name,"url":configured_home,
+                           "error":"All official portal host variants failed",
+                           "attempts":attempts[:3]})
+            continue
         try:
-            response=session.get(home,timeout=5); response.raise_for_status()
             soup=BeautifulSoup(response.text,"html.parser")
-            checked.append(province)
+            checked.append(province_name)
             candidates={}
             for a in soup.select("a[href]"):
                 title=norm(a.get_text(" ",strip=True)); href=urljoin(response.url,a.get("href",""))
                 host=(urlparse(href).hostname or "").lower()
-                if len(title)<5 or not (host.endswith("medu.ir") or host.endswith("tehranedu.ir")): continue
+                if len(title)<5 or not (host.endswith("medu.ir") or host.endswith("medu.gov.ir") or host.endswith("tehranedu.ir")): continue
                 if re.search(r"(مدرسه|تعطیل|غیر.?حضوری|آموزش|دانش.?آموز)",title): candidates[href]=title
-            for article_url,title in list(candidates.items())[:15]:
+            for article_url,title in list(candidates.items())[:20]:
                 try:
-                    article=session.get(article_url,timeout=4); article.raise_for_status()
+                    article=session.get(article_url,timeout=6); article.raise_for_status()
                     page=BeautifulSoup(article.text,"html.parser")
+                    date_node=page.select_one("time[datetime], time[content], meta[property='article:published_time']")
+                    post_date=date.today()
+                    if date_node:
+                        raw=date_node.get("datetime") or date_node.get("content")
+                        if raw:
+                            try: post_date=datetime.fromisoformat(raw.replace("Z","+00:00")).date()
+                            except Exception: pass
                     for node in page(["script","style","nav","footer","header"]): node.decompose()
                     body=norm(page.get_text(" ",strip=True)); combined=title+" "+body[:20000]
                     if not CLOSURE.search(combined): continue
-                    post_date=date.today()
-                    item=make_notice(province.replace(" - شهرستان‌ها",""),"*",title,combined,article_url,
-                        "اداره‌کل آموزش‌وپرورش "+province,post_date)
+                    item=make_notice(province_name,"*",title,combined,article_url,
+                        "اداره‌کل آموزش‌وپرورش "+province_name,post_date)
                     if item: notices.append(item)
-                except Exception as exc: errors.append({"province":province,"url":article_url,"error":str(exc)[:150]})
-        except Exception as exc: errors.append({"province":province,"url":home,"error":str(exc)[:150]})
+                except Exception as exc:
+                    errors.append({"province":province_name,"url":article_url,"error":str(exc)[:150]})
+        except Exception as exc:
+            errors.append({"province":province_name,"url":used_home,"error":str(exc)[:150]})
     return notices,checked,errors
 def main():
     session=requests.Session(); session.headers.update(HEADERS)
@@ -221,7 +249,7 @@ def main():
     # Do not erase a previously good feed when every source is temporarily unreachable.
     payload={"schemaVersion":2,"updatedAt":datetime.now(timezone.utc).isoformat(),
       "notices":sorted(old.values(),key=lambda x:x.get("date",""),reverse=True),
-      "collector":{"checkedPortals":checked,"checkedCount":len(checked),
+      "collector":{"checkedPortals":checked,"checkedCount":len(checked),"portalAttempts":len(PORTALS),
         "portalNoticeCount":len(portal_notices),"officialChannel":"@irimedu",
         "officialChannelNoticeCount":len(channel_notices),"channelError":channel_error,
         "errorCount":len(errors)+(1 if channel_error else 0),"errors":errors[:30]}}
