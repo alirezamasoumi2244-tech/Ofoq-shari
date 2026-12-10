@@ -93,7 +93,7 @@
     vibratePre: true,        // vibrate on pre-azan notification
     preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
   };
-  const APP_VERSION = '1.8.5';
+  const APP_VERSION = '1.8.5.2';
 
   // Guard startup against Android WebViews with incomplete ICU calendar support.
   function safeDateTimeFormat(locale, options) {
@@ -432,12 +432,12 @@
   function goBack(fb) { if (stack.length > 1) history.back(); else go(fb || 'home'); }
   window.go = go; window.goBack = goBack;
   // Called by MainActivity for the physical/system Back button.
-  // At the root screen it deliberately does nothing instead of exiting.
+  // Return false at the root so the native activity can close.
   window.handleAndroidBack = function () {
     if (!ov.hidden) { closeAzan(); return true; }
     if (stack.length > 1) { goBack(); return true; }
     if (page !== 'home' && page !== 'setup') { goRoot('home'); return true; }
-    return true;
+    return false;
   };
 
   function header(title, back) {
