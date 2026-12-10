@@ -254,7 +254,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
         private const val NOTIFICATION_BASE = 52000
         private const val CHAIN_NAME = "ofoq_announcements_minute_chain"
         private val FEED_URLS = listOf(
-            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/main/www/data/announcements.json",
+            "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/announcements.json",
             "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/fix/1.8.5-offline-tehran-calendar/www/data/announcements.json"
         )
 
