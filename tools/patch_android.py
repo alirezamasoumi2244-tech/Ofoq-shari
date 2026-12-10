@@ -150,8 +150,8 @@ for bg in bg_candidates:
     txt = open(bg, encoding="utf-8").read()
     if "ic_launcher_background" in txt:
         txt2 = re.sub(
-            r'(<color\\s+name="ic_launcher_background">)[^<]*(</color>)',
-            r"\\1#000000\\2",
+            r'(<color\s+name="ic_launcher_background">)[^<]*(</color>)',
+            r"\1#000000\2",
             txt,
         )
         if txt2 != txt:
