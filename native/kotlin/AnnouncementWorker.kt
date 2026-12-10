@@ -48,6 +48,8 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 }
             }
 
+            }
+
             if (delivered.isNotEmpty()) {
                 seen.addAll(delivered)
                 prefs.edit().putStringSet(SEEN_KEY, seen.toList().takeLast(1000).toSet()).apply()
@@ -98,7 +100,8 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
             val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
             val delivered = mutableSetOf<String>()
 
-            for (i in 0 until items.length()) {
+            for (items in feeds) {
+                for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
                 val id = item.optString("id", "").trim()
                 val itemProvince = item.optString("province", "").trim()
