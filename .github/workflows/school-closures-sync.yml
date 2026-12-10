@@ -1,6 +1,8 @@
 name: Sync official provincial school notices
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/1.8.5.2-from-1.8.5.1]
   schedule:
     - cron: "17 * * * *"
 permissions:
