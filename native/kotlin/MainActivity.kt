@@ -30,8 +30,10 @@ class MainActivity : BridgeActivity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         bridge?.webView?.evaluateJavascript(
-            "if (window.handleAndroidBack) { window.handleAndroidBack(); }", null
-        )
+            "window.handleAndroidBack ? window.handleAndroidBack() : false"
+        ) { value ->
+            if (value == "false" || value == null) finish()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
