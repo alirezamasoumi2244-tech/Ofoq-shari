@@ -51,7 +51,7 @@ def _doh_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
                 try:
                     query=urllib.parse.urlencode({"name":host,"type":"A"})
                     request=urllib.request.Request(endpoint+"?"+query,headers={"Accept":"application/dns-json","User-Agent":"OfoqShariSchoolFeed/1.0"})
-                    with urllib.request.urlopen(request,timeout=6) as response:
+                    with urllib.request.urlopen(request,timeout=2) as response:
                         data=json.loads(response.read().decode("utf-8"))
                     addresses=[x.get("data") for x in data.get("Answer",[]) if x.get("type")==1]
                     if addresses: break
@@ -172,9 +172,16 @@ def parse_official_channel(session):
     return notices
 def parse_provincial_portals(session):
     notices=[]; checked=[]; errors=[]
+    # Probe one canonical portal first. If DNS-over-HTTPS cannot resolve the
+    # official education network from this runner, skip the other 31 requests
+    # and continue with the verified Ministry channel fallback.
+    try:
+        socket.getaddrinfo("www.alborz.medu.ir",443)
+    except Exception as exc:
+        return notices,checked,[{"province":"all","url":"https://www.alborz.medu.ir/fa/","error":"Portal DNS probe failed: "+str(exc)[:180]}]
     for province,home in PORTALS.items():
         try:
-            response=session.get(home,timeout=15); response.raise_for_status()
+            response=session.get(home,timeout=5); response.raise_for_status()
             soup=BeautifulSoup(response.text,"html.parser")
             checked.append(province)
             candidates={}
@@ -185,7 +192,7 @@ def parse_provincial_portals(session):
                 if re.search(r"(مدرسه|تعطیل|غیر.?حضوری|آموزش|دانش.?آموز)",title): candidates[href]=title
             for article_url,title in list(candidates.items())[:15]:
                 try:
-                    article=session.get(article_url,timeout=12); article.raise_for_status()
+                    article=session.get(article_url,timeout=4); article.raise_for_status()
                     page=BeautifulSoup(article.text,"html.parser")
                     for node in page(["script","style","nav","footer","header"]): node.decompose()
                     body=norm(page.get_text(" ",strip=True)); combined=title+" "+body[:20000]
