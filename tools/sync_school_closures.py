@@ -87,7 +87,7 @@ def known_cities(province):
 def make_notice(province, city, title, text, source_url, source_name, post_date):
     start,end=parse_dates(text,post_date)
     if not start: return None
-    today=date.today()
+    today=datetime.now(timezone(timedelta(hours=3,minutes=30))).date()
     if end < today-timedelta(days=1) or start > today+timedelta(days=20): return None
     grades=[]
     for label,pattern in [
@@ -129,6 +129,11 @@ def parse_official_channel(session):
         for province in provinces:
             province_wide = bool(re.search(r"(تمام|کلیه|همه|سراسر).{0,35}(مدارس|مقاطع|کلاس)|مدارس.{0,25}استان",text))
             cities=["*"] if province_wide else [c for c in known_cities(province) if c and c in text]
+            # If the notice names a city/district but it is not in the app's city table,
+            # do not mislabel it as province-wide.
+            city_scoped = bool(re.search(r"(شهرستان|شهرهای|شهرِ|شهر )",text))
+            if not cities and not province_wide and city_scoped:
+                continue
             if not cities:
                 cities=["*"]
             for city in cities:
