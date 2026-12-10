@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-10T19:05:43.041573+00:00",
+  "updatedAt": "2026-12-10T19:10:11.702059+00:00",
   "notices": [
     {
       "id": "auto-b0a82052c294d2af34",
@@ -196,8 +196,8 @@
             "error": "HTTPSConnectionPool(host='tehranedu.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
           },
           {
-            "url": "https://www.tehranedu.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.tehranedu.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResoluti"
+            "url": "https://www.tehranedu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.tehranedu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
           }
         ]
       },
