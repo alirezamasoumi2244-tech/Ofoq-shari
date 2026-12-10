@@ -7,6 +7,7 @@
   'use strict';
   const DATA_URL = 'data/school-closures.json';
   const REMOTE_DATA_URL = 'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/school-closures.json';
+  const ANNOUNCEMENTS_URL = 'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/announcements.json';
   const SEEN_KEY = 'ofoq_school_seen_v1';
   const GRADES = ['همه مقاطع', 'پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم', 'هنرستان'];
   const $ = (s, root = document) => root.querySelector(s);
@@ -66,10 +67,25 @@
       if (!response) throw new Error('School closure feed unavailable');
       const data = await response.json();
       if (!data || !Array.isArray(data.notices)) throw new Error('Invalid feed schema');
-      notices = data.notices.filter(n =>
-        n && n.id && n.province && n.city && validDate(n.date) &&
-        (n.endAt == null || validDate(n.endAt)) && official(n)
-      );
+      const merged = data.notices.slice();
+      try {
+        const ar = await fetch(ANNOUNCEMENTS_URL + '?v=' + Date.now(), { cache: 'no-store' });
+        if (ar.ok) {
+          const ad = await ar.json();
+          (Array.isArray(ad.announcements) ? ad.announcements : []).forEach(item => {
+            if (item && (item.type === 'school_closure' || item.category === 'school_closure') && item.active !== false) {
+              merged.push(item);
+            }
+          });
+        }
+      } catch (_) {}
+      const unique = new Map();
+      merged.forEach(n => {
+        if (!n || !n.id || !n.province || !n.city || !validDate(n.date) ||
+            (n.endAt != null && !validDate(n.endAt)) || !official(n)) return;
+        unique.set(String(n.id), n);
+      });
+      notices = Array.from(unique.values());
       loadError = false;
       syncNativeLocation();
       notifyNew();
