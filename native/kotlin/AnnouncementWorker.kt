@@ -32,11 +32,12 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
             val seen = (prefs.getStringSet(SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
             val delivered = mutableSetOf<String>()
 
-            for (i in 0 until items.length()) {
+            for (items in feeds) for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
                 val id = item.optString("id", "").trim()
                 val message = item.optString("message", "")
                 if (id.isBlank() || message.isBlank() || id in seen || !item.optBoolean("active", false)) continue
+                if (item.optString("type") == "school_closure" || item.optString("category") == "school_closure") continue
 
                 val title = item.optString("title", "").trim().ifBlank { DEFAULT_TITLE }
                 try {
@@ -67,8 +68,25 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
 
     private fun processSchoolClosures() {
         try {
-            val root = JSONObject(fetchUrl(SCHOOL_FEED_URL))
-            val items = root.optJSONArray("notices") ?: return
+            val feeds = mutableListOf<org.json.JSONArray>()
+            try {
+                JSONObject(fetchUrl(SCHOOL_FEED_URL)).optJSONArray("notices")?.let { feeds.add(it) }
+            } catch (e: Exception) { Log.w(TAG, "Dedicated school feed unavailable", e) }
+            // Also accept structured school_closure records in the existing announcements feed.
+            try {
+                val announcements = JSONObject(fetchUrl(SCHOOL_ANNOUNCEMENTS_URL)).optJSONArray("announcements")
+                if (announcements != null) {
+                    val closures = org.json.JSONArray()
+                    for (i in 0 until announcements.length()) {
+                        val item = announcements.optJSONObject(i) ?: continue
+                        if (item.optString("type") == "school_closure" || item.optString("category") == "school_closure") {
+                            closures.put(item)
+                        }
+                    }
+                    if (closures.length() > 0) feeds.add(closures)
+                }
+            } catch (e: Exception) { Log.w(TAG, "School announcements feed unavailable", e) }
+            if (feeds.isEmpty()) return
             val location = applicationContext.getSharedPreferences(SCHOOL_PREFS, Context.MODE_PRIVATE)
             val province = location.getString("province", "").orEmpty().trim()
             val city = location.getString("city", "").orEmpty().trim()
@@ -89,7 +107,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val end = item.optString("endAt", start).trim().ifBlank { start }
                 val source = item.optString("sourceUrl", "").trim()
                 val active = item.optBoolean("verified", false) &&
-                    id.isNotBlank() && itemProvince == province && itemCity == city &&
+                    id.isNotBlank() && (province.isBlank() || itemProvince == province) && itemCity == city &&
                     start.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     end.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     today >= start && today <= end && source.startsWith("https://")
@@ -231,6 +249,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
         private const val SCHOOL_PREFS = "ofoq_school_location"
         private const val SCHOOL_SEEN_KEY = "school_delivered_ids_v1"
         private const val SCHOOL_FEED_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/school-closures.json"
+        private const val SCHOOL_ANNOUNCEMENTS_URL = "https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/announcements.json"
         private const val DEFAULT_TITLE = "اطلاعیه افق شرعی"
         private const val NOTIFICATION_BASE = 52000
         private const val CHAIN_NAME = "ofoq_announcements_minute_chain"
