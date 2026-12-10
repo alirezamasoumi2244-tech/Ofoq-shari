@@ -32,6 +32,11 @@
     showInterstitial: placementId => call('showInterstitial', { placementId }),
     adsHide: () => call('adsHide'),
     weatherUpdate: (city, lat, lon, temperature, code) => call('weatherUpdate', { city, lat, lon, temperature, code }),
-    weatherAlerts: enabled => call('weatherAlerts', { enabled: !!enabled })
+    weatherAlerts: enabled => call('weatherAlerts', { enabled: !!enabled }),
+    schoolLocation: location => call('schoolLocation', {
+      province: location && location.province || '',
+      city: location && location.city || '',
+      grade: location && location.grade || 'همه مقاطع'
+    })
   };
 })();
