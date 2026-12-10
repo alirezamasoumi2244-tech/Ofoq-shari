@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-10T18:58:06.610994+00:00",
+  "updatedAt": "2026-12-10T19:05:43.041573+00:00",
   "notices": [
     {
       "id": "auto-b0a82052c294d2af34",
@@ -42,16 +42,582 @@
   "collector": {
     "checkedPortals": [],
     "checkedCount": 0,
+    "portalAttempts": 32,
     "portalNoticeCount": 0,
     "officialChannel": "@irimedu",
     "officialChannelNoticeCount": 1,
     "channelError": null,
-    "errorCount": 1,
+    "errorCount": 32,
     "errors": [
       {
-        "province": "all",
+        "province": "آذربایجان شرقی",
+        "url": "https://www.ea.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://ea.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='ea.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
+          },
+          {
+            "url": "https://ea.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='ea.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
+          },
+          {
+            "url": "https://www.ea.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.ea.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          }
+        ]
+      },
+      {
+        "province": "آذربایجان غربی",
+        "url": "https://www.wa.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://wa.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='wa.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
+          },
+          {
+            "url": "https://wa.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='wa.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
+          },
+          {
+            "url": "https://www.wa.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.wa.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          }
+        ]
+      },
+      {
+        "province": "اردبیل",
+        "url": "https://www.arta.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://arta.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='arta.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
+          },
+          {
+            "url": "https://arta.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='arta.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
+          },
+          {
+            "url": "https://www.arta.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.arta.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          }
+        ]
+      },
+      {
+        "province": "اصفهان",
+        "url": "https://www.isf.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://isf.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='isf.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
+          },
+          {
+            "url": "https://isf.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='isf.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
+          },
+          {
+            "url": "https://www.isf.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.isf.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          }
+        ]
+      },
+      {
+        "province": "البرز",
         "url": "https://www.alborz.medu.ir/fa/",
-        "error": "Portal DNS probe failed: [Errno -2] Name or service not known"
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://alborz.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='alborz.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://alborz.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='alborz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.alborz.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.alborz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "ایلام",
+        "url": "https://www.ilam.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://ilam.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='ilam.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
+          },
+          {
+            "url": "https://ilam.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='ilam.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
+          },
+          {
+            "url": "https://www.ilam.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.ilam.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          }
+        ]
+      },
+      {
+        "province": "بوشهر",
+        "url": "https://www.bushehr.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://bushehr.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='bushehr.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
+          },
+          {
+            "url": "https://bushehr.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='bushehr.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          },
+          {
+            "url": "https://www.bushehr.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.bushehr.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
+          }
+        ]
+      },
+      {
+        "province": "تهران",
+        "url": "https://www.tehranedu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://tehranedu.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='tehranedu.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeo"
+          },
+          {
+            "url": "https://tehranedu.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='tehranedu.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
+          },
+          {
+            "url": "https://www.tehranedu.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.tehranedu.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResoluti"
+          }
+        ]
+      },
+      {
+        "province": "چهارمحال و بختیاری",
+        "url": "https://www.chb.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://chb.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='chb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
+          },
+          {
+            "url": "https://chb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='chb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
+          },
+          {
+            "url": "https://www.chb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.chb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          }
+        ]
+      },
+      {
+        "province": "خراسان جنوبی",
+        "url": "https://www.skh.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://skh.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='skh.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
+          },
+          {
+            "url": "https://skh.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='skh.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
+          },
+          {
+            "url": "https://www.skh.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.skh.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          }
+        ]
+      },
+      {
+        "province": "خراسان رضوی",
+        "url": "https://www.razavi.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://razavi.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='razavi.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://razavi.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='razavi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.razavi.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.razavi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "خراسان شمالی",
+        "url": "https://www.khn.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://khn.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='khn.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
+          },
+          {
+            "url": "https://khn.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='khn.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
+          },
+          {
+            "url": "https://www.khn.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.khn.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          }
+        ]
+      },
+      {
+        "province": "خوزستان",
+        "url": "https://www.khouz.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://khouz.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='khouz.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutEr"
+          },
+          {
+            "url": "https://khouz.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='khouz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError("
+          },
+          {
+            "url": "https://www.khouz.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.khouz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
+          }
+        ]
+      },
+      {
+        "province": "زنجان",
+        "url": "https://www.zanjan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://zanjan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='zanjan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://zanjan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='zanjan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.zanjan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.zanjan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "سمنان",
+        "url": "https://www.semnan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://semnan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='semnan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://semnan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='semnan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.semnan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.semnan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "سیستان و بلوچستان",
+        "url": "https://www.sb.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://sb.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='sb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
+          },
+          {
+            "url": "https://sb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='sb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
+          },
+          {
+            "url": "https://www.sb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.sb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          }
+        ]
+      },
+      {
+        "province": "فارس",
+        "url": "https://www.fars.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://fars.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='fars.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
+          },
+          {
+            "url": "https://fars.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='fars.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
+          },
+          {
+            "url": "https://www.fars.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.fars.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          }
+        ]
+      },
+      {
+        "province": "قزوین",
+        "url": "https://www.caspian.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://caspian.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='caspian.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
+          },
+          {
+            "url": "https://caspian.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='caspian.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          },
+          {
+            "url": "https://www.caspian.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.caspian.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
+          }
+        ]
+      },
+      {
+        "province": "قم",
+        "url": "https://www.qom.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://qom.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='qom.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
+          },
+          {
+            "url": "https://qom.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='qom.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
+          },
+          {
+            "url": "https://www.qom.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.qom.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          }
+        ]
+      },
+      {
+        "province": "کردستان",
+        "url": "https://www.kurd.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://kurd.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kurd.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
+          },
+          {
+            "url": "https://kurd.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kurd.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
+          },
+          {
+            "url": "https://www.kurd.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.kurd.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          }
+        ]
+      },
+      {
+        "province": "کرمان",
+        "url": "https://www.kerman.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://kerman.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kerman.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://kerman.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kerman.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.kerman.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.kerman.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "کرمانشاه",
+        "url": "https://www.kermanshah.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://kermanshah.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kermanshah.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTime"
+          },
+          {
+            "url": "https://kermanshah.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kermanshah.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          },
+          {
+            "url": "https://www.kermanshah.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.kermanshah.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolut"
+          }
+        ]
+      },
+      {
+        "province": "کهگیلویه و بویراحمد",
+        "url": "https://www.kb.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://kb.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
+          },
+          {
+            "url": "https://kb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='kb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
+          },
+          {
+            "url": "https://www.kb.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.kb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          }
+        ]
+      },
+      {
+        "province": "گلستان",
+        "url": "https://www.golestan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://golestan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='golestan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeou"
+          },
+          {
+            "url": "https://golestan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='golestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          },
+          {
+            "url": "https://www.golestan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.golestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutio"
+          }
+        ]
+      },
+      {
+        "province": "گیلان",
+        "url": "https://www.guilan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://guilan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='guilan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://guilan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='guilan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.guilan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.guilan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "لرستان",
+        "url": "https://www.lorestan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://lorestan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='lorestan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeou"
+          },
+          {
+            "url": "https://lorestan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='lorestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
+          },
+          {
+            "url": "https://www.lorestan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.lorestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutio"
+          }
+        ]
+      },
+      {
+        "province": "مازندران",
+        "url": "https://www.mazand.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://mazand.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='mazand.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
+          },
+          {
+            "url": "https://mazand.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='mazand.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
+          },
+          {
+            "url": "https://www.mazand.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.mazand.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
+          }
+        ]
+      },
+      {
+        "province": "مرکزی",
+        "url": "https://www.markazi.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://markazi.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='markazi.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
+          },
+          {
+            "url": "https://markazi.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='markazi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          },
+          {
+            "url": "https://www.markazi.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.markazi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
+          }
+        ]
+      },
+      {
+        "province": "هرمزگان",
+        "url": "https://www.hormozgan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://hormozgan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='hormozgan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeo"
+          },
+          {
+            "url": "https://hormozgan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='hormozgan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
+          },
+          {
+            "url": "https://www.hormozgan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.hormozgan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResoluti"
+          }
+        ]
+      },
+      {
+        "province": "همدان",
+        "url": "https://www.hamedan.medu.ir/fa/",
+        "error": "All official portal host variants failed",
+        "attempts": [
+          {
+            "url": "https://hamedan.medu.gov.ir/fa/",
+            "error": "HTTPSConnectionPool(host='hamedan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
+          },
+          {
+            "url": "https://hamedan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='hamedan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
+          },
+          {
+            "url": "https://www.hamedan.medu.ir/fa/",
+            "error": "HTTPSConnectionPool(host='www.hamedan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
+          }
+        ]
       }
     ]
   }
