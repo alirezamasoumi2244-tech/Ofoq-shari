@@ -36,10 +36,10 @@ HEADERS = {"User-Agent":"OfoqShariSchoolNoticeBot/1.0 (+https://github.com/alire
 CLOSURE = re.compile(r"(تعطیل|تعطیلی|غیرحضوری|غیر حضوری|مجازی|دورکار).{0,45}(مدرسه|کلاس|آموزش|دانش.?آموز)|(مدرسه|کلاس|آموزش).{0,45}(تعطیل|غیرحضوری|غیر حضوری|مجازی)", re.I)
 SCOPE = re.compile(r"(تمام|کلیه|همه|سراسر).{0,35}(مدارس|مدرسه|مراکز آموزشی)|مدارس.{0,30}(استان|شهرستان)", re.I)
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-DATE_RE = re.compile(r"(?<!\\d)(14\\d{2})[/-](0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\\d|3[01])(?!\\d)|(?<!\\d)(20\\d{2})[/-](0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\\d|3[01])(?!\\d)")
+DATE_RE = re.compile(r"(?<!\d)(14\d{2})[/-](0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])(?!\d)|(?<!\d)(20\d{2})[/-](0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])(?!\d)")
 
 def clean(s):
-    return re.sub(r"\\s+", " ", s or "").strip()
+    return re.sub(r"\s+", " ", s or "").strip()
 
 def extract_date(text):
     text = text.translate(DIGITS)
@@ -115,6 +115,6 @@ def main():
                "collector":{"checkedPortals":checked,"checkedCount":len(checked),
                             "candidateCount":len(notices),"errorCount":len(errors),
                             "errors":errors[:40]}}
-    OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(payload["collector"],ensure_ascii=False))
 if __name__ == "__main__": main()
