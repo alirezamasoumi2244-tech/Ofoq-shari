@@ -17,7 +17,7 @@ jobs:
       - name: Build nationwide offline mosque database
         run: |
           sudo apt-get update
-          sudo apt-get install -y osmium-tool python3-shapely
+          sudo apt-get install -y osmium-tool python3-shapely python3-pil
 
           OSM_FILE="$RUNNER_TEMP/iran-latest.osm.pbf"
           MIRRORS=(
