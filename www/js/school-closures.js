@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   const DATA_URL = 'data/school-closures.json';
+  const REMOTE_DATA_URL = 'https://raw.githubusercontent.com/alirezamasoumi2244-tech/Ofoq-shari/feature/1.8.5.2-from-1.8.5.1/www/data/school-closures.json';
   const SEEN_KEY = 'ofoq_school_seen_v1';
   const GRADES = ['همه مقاطع', 'پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم', 'هنرستان'];
   const $ = (s, root = document) => root.querySelector(s);
@@ -55,8 +56,14 @@
     if (loading) return;
     loading = true;
     try {
-      const response = await fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      let response = null;
+      for (const url of [REMOTE_DATA_URL, DATA_URL]) {
+        try {
+          const candidate = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' });
+          if (candidate.ok) { response = candidate; break; }
+        } catch (_) {}
+      }
+      if (!response) throw new Error('School closure feed unavailable');
       const data = await response.json();
       if (!data || !Array.isArray(data.notices)) throw new Error('Invalid feed schema');
       notices = data.notices.filter(n =>
@@ -64,6 +71,7 @@
         (n.endAt == null || validDate(n.endAt)) && official(n)
       );
       loadError = false;
+      syncNativeLocation();
       notifyNew();
     } catch (_) {
       loadError = true;
@@ -72,7 +80,11 @@
       loading = false;
     }
   }
+  function syncNativeLocation() {
+    try { if (window.Native && typeof Native.schoolLocation === 'function') Native.schoolLocation(filter); } catch (_) {}
+  }
   function notifyNew() {
+    if (window.Native && typeof Native.available === 'function' && Native.available()) return;
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     let seen = [];
     try {
@@ -145,7 +157,7 @@
           <b>${loadError ? 'اطلاعات فعلاً در دسترس نیست' : showArchive ? 'اطلاعیه‌ای در آرشیو ثبت نشده' : 'اطلاعیه تأییدشده‌ای برای این محدوده ثبت نشده است'}</b>
           <p class="hint" style="line-height:1.9;margin-top:8px">نبودن اطلاعیه در افق شرعی به معنی بازبودن مدارس نیست. برای تصمیم نهایی، اطلاعیه اداره‌کل آموزش‌وپرورش و استانداری را بررسی کنید.</p>
         </section>`}
-      <p class="hint" style="line-height:1.9;margin:14px 5px">فقط موارد دارای منبع HTTPS و تأیید ثبت‌کننده نمایش داده می‌شوند. اعلان این نسخه هنگام بازبودن برنامه بررسی می‌شود؛ اعلان در حالت بسته‌بودن برنامه به سرویس Push نیاز دارد.</p>
+      <p class="hint" style="line-height:1.9;margin:14px 5px">فقط اطلاعیه‌های تأییدشده با منبع HTTPS نمایش داده می‌شوند. در اندروید، اعلان‌های شهر انتخاب‌شده در پس‌زمینه نیز به‌صورت دوره‌ای بررسی می‌شوند؛ دریافت آن‌ها به فعال‌بودن اعلان‌های برنامه و اتصال اینترنت نیاز دارد.</p>
     `;
     $('#scBack').onclick = () => { if (typeof window.go === 'function') window.go('home'); };
     $('#scApply').onclick = () => {
@@ -153,6 +165,7 @@
       filter.province = $('#scProvince').value.trim();
       filter.city = $('#scCity').value.trim();
       filter.grade = $('#scGrade').value;
+      syncNativeLocation();
       render();
     };
     $('#scRefresh').onclick = async () => { await load(); render(); };
@@ -163,6 +176,12 @@
         return;
       }
       try {
+        if (window.Native && typeof Native.available === 'function' && Native.available()) {
+          await Native.askNotifications();
+          syncNativeLocation();
+          alert('تنظیم اعلان‌های تعطیلی مدارس برای شهر انتخاب‌شده ذخیره شد.');
+          return;
+        }
         const permission = await Notification.requestPermission();
         render();
         if (permission === 'granted') {
@@ -196,9 +215,11 @@
     if (!app) return;
     observer.observe(app, { childList: true, subtree: true });
     addHomeEntry();
+    syncNativeLocation();
+    load();
     window.setInterval(async () => {
       if (document.visibilityState === 'visible') await load();
-    }, 15 * 60 * 1000);
+    }, 6 * 60 * 60 * 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
