@@ -1,10 +1,10 @@
-name: Build AzanGo APK (1.8.5.1 offline calendar)
-# Build and verify the 1.8.5.1 APK (same app content and announcement text)
+name: Build Ofoq Shari APK (1.8.5.2)
+# Build and verify the 1.8.5.2 APK (same app content and announcement text)
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.5.2-from-1.8.5.1]
 
 jobs:
   build:
@@ -54,7 +54,7 @@ jobs:
             "$RUNNER_TEMP/mosques.geojson" www/data/mosques.json
           test -s www/data/mosques.json
 
-      - name: Validate JavaScript syntax (1.8.5)
+      - name: Validate JavaScript syntax (1.8.5.2)
         run: |
           node --check www/js/app.js
           node --check www/js/native.js
@@ -135,12 +135,12 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           source = path.read_text(encoding="utf-8")
-          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>1851", source, count=1)
-          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(['"][^'"]*['"])""", r'\g<1>"1.8.5.1"', source, count=1)
+          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>1852", source, count=1)
+          source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(['"][^'"]*['"])""", r'\g<1>"1.8.5.2"', source, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Could not set version metadata (versionCode matches={code_count}, versionName matches={name_count})")
           path.write_text(source, encoding="utf-8")
-          print("Release metadata set: versionCode=1851, versionName=1.8.5.1")
+          print("Release metadata set: versionCode=1852, versionName=1.8.5.2")
           PY
 
           grep -n "versionCode\|versionName" android/app/build.gradle
