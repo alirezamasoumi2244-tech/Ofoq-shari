@@ -120,7 +120,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val grades = item.optJSONArray("grades")
                 if (grade.isNotBlank() && grade != "همه مقاطع" && grades != null && grades.length() > 0) {
                     var gradeMatches = false
-                    for (g in 0 until grades.length()) if (grades.optString(g) == grade) gradeMatches = true
+                    for (g in 0 until grades.length()) if (grades.optString(g) == grade || grades.optString(g) == "همه مقاطع") gradeMatches = true
                     if (!gradeMatches) continue
                 }
                 val deliveryKey = "school:$id:$today"
@@ -130,7 +130,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val mode = item.optString("mode", "تعطیل").ifBlank { "تعطیل" }
                 val reason = item.optString("reason", "").trim()
                 val body = buildString {
-                    append(itemCity).append(" — ").append(mode)
+                    append(if (itemCity == "*") itemProvince else itemCity).append(" — ").append(mode)
                     if (reason.isNotBlank()) append("\n").append(reason)
                     append("\nتاریخ: ").append(start).append(if (start > today) " (فردا)" else "")
                 }
