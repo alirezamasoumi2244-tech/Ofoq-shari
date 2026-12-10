@@ -131,8 +131,8 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val reason = item.optString("reason", "").trim()
                 val body = buildString {
                     append(itemCity).append(" — ").append(mode)
-                    if (reason.isNotBlank()) append("\\n").append(reason)
-                    append("\\nتاریخ: ").append(start).append(if (start > today) " (فردا)" else "")
+                    if (reason.isNotBlank()) append("\n").append(reason)
+                    append("\nتاریخ: ").append(start).append(if (start > today) " (فردا)" else "")
                 }
                 try {
                     postSchoolNotification(deliveryKey, title, body)
