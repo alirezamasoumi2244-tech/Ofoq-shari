@@ -79,7 +79,7 @@
       } catch (_) {}
       const unique = new Map();
       merged.forEach(n => {
-        if (!n || !n.id || !n.province || !n.city || !validDate(n.date) ||
+        if (!n || n.active === false || !n.id || !n.province || !n.city || !validDate(n.date) ||
             (n.endAt != null && !validDate(n.endAt)) || !official(n)) return;
         unique.set(String(n.id), n);
       });
@@ -228,16 +228,31 @@
     else app.appendChild(button);
   }
   const observer = new MutationObserver(addHomeEntry);
+  let refreshTimerStarted = false;
   function start() {
     const app = $('#app');
-    if (!app) return;
-    observer.observe(app, { childList: true, subtree: true });
-    addHomeEntry();
+    if (app) {
+      observer.observe(app, { childList: true, subtree: true });
+      addHomeEntry();
+    }
     syncNativeLocation();
     load();
-    window.setInterval(async () => {
-      if (document.visibilityState === 'visible') await load();
-    }, 6 * 60 * 60 * 1000);
+    if (!refreshTimerStarted) {
+      refreshTimerStarted = true;
+      window.setInterval(async () => {
+        if (document.visibilityState === 'visible') {
+          await load();
+          if ($('#app') && $('#app').querySelector('#scBack')) render();
+        }
+      }, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          load().then(() => {
+            if ($('#app') && $('#app').querySelector('#scBack')) render();
+          });
+        }
+      });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
