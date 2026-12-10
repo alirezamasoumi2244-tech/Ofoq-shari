@@ -54,7 +54,7 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "source": "OpenStreetMap contributors",
-        "coverage": "Iran - mapped mosque features in the Geofabrik Iran extract",
+        "coverage": "Iran - mapped mosque features in the BBBike Iran extract",
         "license": "ODbL-1.0",
         "generatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
         "count": len(rows),
