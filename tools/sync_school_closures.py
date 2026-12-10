@@ -127,7 +127,8 @@ def parse_official_channel(session):
         source_url=link_node.get("href") if link_node and link_node.get("href") else url
         title=text[:150]
         for province in provinces:
-            cities=[c for c in known_cities(province) if c and c in text]
+            province_wide = bool(re.search(r"(تمام|کلیه|همه|سراسر).{0,35}(مدارس|مقاطع|کلاس)|مدارس.{0,25}استان",text))
+            cities=["*"] if province_wide else [c for c in known_cities(province) if c and c in text]
             if not cities:
                 cities=["*"]
             for city in cities:
