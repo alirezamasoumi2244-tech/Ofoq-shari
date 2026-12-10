@@ -191,9 +191,13 @@
       }
       try {
         if (window.Native && typeof Native.available === 'function' && Native.available()) {
-          await Native.askNotifications();
-          syncNativeLocation();
-          alert('تنظیم اعلان‌های تعطیلی مدارس برای شهر انتخاب‌شده ذخیره شد.');
+          const result = await Native.askNotifications();
+          if (result && result.notifications) {
+            syncNativeLocation();
+            alert('اعلان‌های تعطیلی مدارس برای شهر انتخاب‌شده فعال شد.');
+          } else {
+            alert('مجوز اعلان فعال نشد. از تنظیمات برنامه، اجازه اعلان‌ها را روشن کنید.');
+          }
           return;
         }
         const permission = await Notification.requestPermission();
