@@ -21,13 +21,12 @@ jobs:
 
           OSM_FILE="$RUNNER_TEMP/iran-latest.osm.pbf"
           MIRRORS=(
-            "https://download.geofabrik.de/asia/iran-latest.osm.pbf"
-            "https://download-ext2.geofabrik.de/asia/iran-latest.osm.pbf"
+            "https://data.bbbike.org/osm/pbf/region/asia/iran.osm.pbf"
           )
 
           downloaded=false
           for url in "${MIRRORS[@]}"; do
-            echo "Trying OpenStreetMap data mirror: $url"
+            echo "Trying OpenStreetMap data server: $url"
             if curl --fail --location --retry 3 --retry-all-errors --retry-delay 3 \
               --connect-timeout 30 --max-time 1800 "$url" --output "$OSM_FILE"; then
               if [ -s "$OSM_FILE" ]; then
