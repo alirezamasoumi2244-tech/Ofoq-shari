@@ -23,7 +23,6 @@ class MainActivity : BridgeActivity() {
             Log.e("AzanAds", "Adivery initialization failed", e)
         }
         AzanAds.show(this, bridge?.webView)
-        AnnouncementWorker.sync(applicationContext)
         handleAzan(intent)
     }
 
