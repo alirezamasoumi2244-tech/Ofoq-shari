@@ -24,10 +24,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
     override fun doWork(): Result {
         return try {
             val root = JSONObject(fetchFeed())
-            val items = root.optJSONArray("announcements") ?: run {
-                scheduleNext(applicationContext)
-                return Result.success()
-            }
+            val items = root.optJSONArray("announcements") ?: org.json.JSONArray()
             val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val seen = (prefs.getStringSet(SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
             val delivered = mutableSetOf<String>()
