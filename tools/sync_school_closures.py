@@ -60,7 +60,7 @@ def host_allowed(url, portal):
 
 def known_cities(province):
     source = (ROOT / "www/js/cities.js").read_text(encoding="utf-8")
-    pattern = re.compile(r"\\{\\s*id:\\s*'[^']+'\\s*,\\s*name:\\s*'([^']+)'\\s*,\\s*prov:\\s*'([^']+)'")
+    pattern = re.compile(r"\{\s*id:\s*'[^']+'\s*,\s*name:\s*'([^']+)'\s*,\s*prov:\s*'([^']+)'")
     return [name for name, prov in pattern.findall(source) if prov == province]
 
 def main():
@@ -86,22 +86,30 @@ def main():
                     for node in page(["script","style","nav","footer","header"]): node.decompose()
                     body = clean(page.get_text(" ", strip=True))
                     combined = link_title + " " + body[:18000]
-                    if not CLOSURE.search(combined) or not SCOPE.search(combined): continue
-                    start = extract_date(combined)
+                    if not CLOSURE.search(combined): continue
+                    # Only use a date close to the closure statement, not unrelated footer dates.
+                    closure_pos = next((m.start() for m in CLOSURE.finditer(combined)), 0)
+                    window = combined[max(0, closure_pos-180):closure_pos+650]
+                    start = extract_date(window)
                     if not start: continue
-                    # Keep only notices whose date is today or in the next 14 days.
                     if not (date.today().isoformat() <= start <= date.fromordinal(date.today().toordinal()+14).isoformat()):
                         continue
+                    province_name = province.replace(" - شهرستان‌ها","")
+                    cities = ["*"] if SCOPE.search(window) else [
+                        name for name in known_cities(province_name) if name in window
+                    ]
+                    if not cities: continue
                     title = link_title[:140] or "اطلاعیه وضعیت مدارس"
-                    digest = hashlib.sha256((province+"|"+url+"|"+start).encode()).hexdigest()[:16]
-                    notices.append({
-                      "id":"auto-"+digest,"type":"school_closure","active":True,"verified":True,
-                      "province":province.replace(" - شهرستان‌ها",""),"city":"*","grades":["همه مقاطع"],
-                      "date":start,"endAt":start,"mode":"غیرحضوری / تعطیلی حضوری",
-                      "title":title,"reason":"اطلاعیه از درگاه رسمی آموزش‌وپرورش استان دریافت شده است.",
-                      "sourceName":"اداره‌کل آموزش‌وپرورش "+province,
-                      "sourceUrl":url
-                    })
+                    for city in cities:
+                        digest = hashlib.sha256((province+"|"+city+"|"+url+"|"+start).encode()).hexdigest()[:16]
+                        notices.append({
+                          "id":"auto-"+digest,"type":"school_closure","active":True,"verified":True,
+                          "province":province_name,"city":city,"grades":["همه مقاطع"],
+                          "date":start,"endAt":start,"mode":"غیرحضوری / تعطیلی حضوری",
+                          "title":title,"reason":"اطلاعیه از درگاه رسمی آموزش‌وپرورش استان دریافت شده است.",
+                          "sourceName":"اداره‌کل آموزش‌وپرورش "+province,
+                          "sourceUrl":url
+                        })
                     time.sleep(0.25)
                 except Exception as exc:
                     errors.append({"province":province,"url":url,"error":str(exc)[:180]})
