@@ -92,7 +92,12 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
 
             val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val seen = (prefs.getStringSet(SCHOOL_SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
-            val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            val tehranTimeZone = java.util.TimeZone.getTimeZone("Asia/Tehran")
+            val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = tehranTimeZone }
+            val todayDate = java.util.Date()
+            val today = dateFormat.format(todayDate)
+            val tomorrowDate = java.util.Date(todayDate.time + TimeUnit.DAYS.toMillis(1))
+            val tomorrow = dateFormat.format(tomorrowDate)
             val delivered = mutableSetOf<String>()
 
             for (items in feeds) {
@@ -109,7 +114,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                     id.isNotBlank() && (province.isBlank() || itemProvince == province) && itemCity == city &&
                     start.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     end.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
-                    today >= start && today <= end && source.startsWith("https://")
+                    tomorrow >= start && today <= end && source.startsWith("https://")
                 if (!active) continue
 
                 val grades = item.optJSONArray("grades")
@@ -127,7 +132,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val body = buildString {
                     append(itemCity).append(" — ").append(mode)
                     if (reason.isNotBlank()) append("\\n").append(reason)
-                    append("\\nتاریخ: ").append(today)
+                    append("\\nتاریخ: ").append(start).append(if (start > today) " (فردا)" else "")
                 }
                 try {
                     postSchoolNotification(deliveryKey, title, body)
