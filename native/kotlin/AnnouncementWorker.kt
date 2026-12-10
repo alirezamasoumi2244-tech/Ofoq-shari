@@ -111,7 +111,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val source = item.optString("sourceUrl", "").trim()
                 val active = item.optBoolean("verified", false) &&
                     (!item.has("active") || item.optBoolean("active", false)) &&
-                    id.isNotBlank() && (province.isBlank() || itemProvince == province) && itemCity == city &&
+                    id.isNotBlank() && province.isNotBlank() && itemProvince == province && (itemCity == "*" || itemCity == city) &&
                     start.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     end.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     tomorrow >= start && today <= end && source.startsWith("https://")
