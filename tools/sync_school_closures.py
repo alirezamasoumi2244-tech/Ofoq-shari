@@ -5,7 +5,7 @@ Primary: provincial education portals (official medu.ir domains).
 Fallback: the Ministry of Education's official public Telegram channel @irimedu.
 Never replaces a previously collected feed with an empty result.
 """
-import json, re, time, hashlib
+import json, re, time, hashlib, socket, urllib.request, urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -16,24 +16,54 @@ import jdatetime
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "www/data/school-closures.json"
 PROVINCES = {
- "آذربایجان شرقی":"https://ea.medu.ir/fa/","آذربایجان غربی":"https://wa.medu.ir/fa/",
- "اردبیل":"https://arta.medu.ir/fa/","اصفهان":"https://isf.medu.ir/fa/","البرز":"https://alborz.medu.ir/fa/",
- "ایلام":"https://ilam.medu.ir/fa/","بوشهر":"https://bushehr.medu.ir/fa/","تهران":"https://tehranedu.ir/fa/",
- "چهارمحال و بختیاری":"https://chb.medu.ir/fa/","خراسان جنوبی":"https://skh.medu.ir/fa/",
- "خراسان رضوی":"https://razavi.medu.ir/fa/","خراسان شمالی":"https://khn.medu.ir/fa/",
- "خوزستان":"https://khouz.medu.ir/fa/","زنجان":"https://zanjan.medu.ir/fa/","سمنان":"https://semnan.medu.ir/fa/",
- "سیستان و بلوچستان":"https://sb.medu.ir/fa/","فارس":"https://fars.medu.ir/fa/","قزوین":"https://caspian.medu.ir/fa/",
- "قم":"https://qom.medu.ir/fa/","کردستان":"https://kurd.medu.ir/fa/","کرمان":"https://kerman.medu.ir/fa/",
- "کرمانشاه":"https://kermanshah.medu.ir/fa/","کهگیلویه و بویراحمد":"https://kb.medu.ir/fa/",
- "گلستان":"https://golestan.medu.ir/fa/","گیلان":"https://guilan.medu.ir/fa/","لرستان":"https://lorestan.medu.ir/fa/",
- "مازندران":"https://mazand.medu.ir/fa/","مرکزی":"https://markazi.medu.ir/fa/","هرمزگان":"https://hormozgan.medu.ir/fa/",
- "همدان":"https://hamedan.medu.ir/fa/","یزد":"https://yazd.medu.ir/fa/",
+ "آذربایجان شرقی":"https://www.ea.medu.ir/fa/","آذربایجان غربی":"https://www.wa.medu.ir/fa/",
+ "اردبیل":"https://www.arta.medu.ir/fa/","اصفهان":"https://www.isf.medu.ir/fa/","البرز":"https://www.alborz.medu.ir/fa/",
+ "ایلام":"https://www.ilam.medu.ir/fa/","بوشهر":"https://www.bushehr.medu.ir/fa/","تهران":"https://www.tehranedu.ir/fa/",
+ "چهارمحال و بختیاری":"https://www.chb.medu.ir/fa/","خراسان جنوبی":"https://www.skh.medu.ir/fa/",
+ "خراسان رضوی":"https://www.razavi.medu.ir/fa/","خراسان شمالی":"https://www.khn.medu.ir/fa/",
+ "خوزستان":"https://www.khouz.medu.ir/fa/","زنجان":"https://www.zanjan.medu.ir/fa/","سمنان":"https://www.semnan.medu.ir/fa/",
+ "سیستان و بلوچستان":"https://www.sb.medu.ir/fa/","فارس":"https://www.fars.medu.ir/fa/","قزوین":"https://www.caspian.medu.ir/fa/",
+ "قم":"https://www.qom.medu.ir/fa/","کردستان":"https://www.kurd.medu.ir/fa/","کرمان":"https://www.kerman.medu.ir/fa/",
+ "کرمانشاه":"https://www.kermanshah.medu.ir/fa/","کهگیلویه و بویراحمد":"https://www.kb.medu.ir/fa/",
+ "گلستان":"https://www.golestan.medu.ir/fa/","گیلان":"https://www.guilan.medu.ir/fa/","لرستان":"https://www.lorestan.medu.ir/fa/",
+ "مازندران":"https://www.mazand.medu.ir/fa/","مرکزی":"https://www.markazi.medu.ir/fa/","هرمزگان":"https://www.hormozgan.medu.ir/fa/",
+ "همدان":"https://www.hamedan.medu.ir/fa/","یزد":"https://www.yazd.medu.ir/fa/",
 }
 PORTALS = dict(PROVINCES)
-PORTALS["تهران - شهرستان‌ها"] = "https://teo.medu.ir/fa/"
+PORTALS["تهران - شهرستان‌ها"] = "https://www.teo.medu.ir/fa/"
 OFFICIAL_CHANNEL = "https://t.me/s/irimedu"
 HEADERS = {"User-Agent":"Mozilla/5.0 (compatible; OfoqShariSchoolFeed/1.0)",
            "Accept":"text/html,application/xhtml+xml"}
+
+# GitHub-hosted runners may not resolve Iranian education domains with their default DNS.
+# Use DNS-over-HTTPS as a fallback for those hostnames while preserving TLS hostname validation.
+_ORIGINAL_GETADDRINFO = socket.getaddrinfo
+_DNS_CACHE = {}
+def _doh_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    try:
+        return _ORIGINAL_GETADDRINFO(host, port, family, type, proto, flags)
+    except socket.gaierror:
+        if not (host.endswith(".medu.ir") or host.endswith(".tehranedu.ir")):
+            raise
+        if host not in _DNS_CACHE:
+            addresses=[]
+            for endpoint in ("https://cloudflare-dns.com/dns-query","https://dns.google/resolve"):
+                try:
+                    query=urllib.parse.urlencode({"name":host,"type":"A"})
+                    request=urllib.request.Request(endpoint+"?"+query,headers={"Accept":"application/dns-json","User-Agent":"OfoqShariSchoolFeed/1.0"})
+                    with urllib.request.urlopen(request,timeout=6) as response:
+                        data=json.loads(response.read().decode("utf-8"))
+                    addresses=[x.get("data") for x in data.get("Answer",[]) if x.get("type")==1]
+                    if addresses: break
+                except Exception:
+                    continue
+            _DNS_CACHE[host]=addresses
+        addresses=_DNS_CACHE.get(host) or []
+        if not addresses: raise
+        socktype=type or socket.SOCK_STREAM
+        protocol=proto or socket.IPPROTO_TCP
+        return [(socket.AF_INET,socktype,protocol,"",(ip,port)) for ip in addresses]
+socket.getaddrinfo = _doh_getaddrinfo
 CLOSURE = re.compile(r"(تعطیل|تعطیلی|غیر\s*حضوری|مجازی|غیرحضوری|غیر فعال|غیرفعال)", re.I)
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 MONTHS = {"فروردین":1,"اردیبهشت":2,"خرداد":3,"تیر":4,"مرداد":5,"شهریور":6,
