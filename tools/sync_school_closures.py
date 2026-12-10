@@ -51,7 +51,7 @@ def _doh_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
                 try:
                     query=urllib.parse.urlencode({"name":host,"type":"A"})
                     request=urllib.request.Request(endpoint+"?"+query,headers={"Accept":"application/dns-json","User-Agent":"OfoqShariSchoolFeed/1.0"})
-                    with urllib.request.urlopen(request,timeout=2) as response:
+                    with urllib.request.urlopen(request,timeout=1.5) as response:
                         data=json.loads(response.read().decode("utf-8"))
                     addresses=[x.get("data") for x in data.get("Answer",[]) if x.get("type")==1]
                     if addresses: break
@@ -178,7 +178,6 @@ def portal_url_candidates(home):
     candidates=[
         f"https://{sub}.medu.gov.ir/fa/",
         f"https://{sub}.medu.ir/fa/",
-        f"https://www.{sub}.medu.ir/fa/",
     ]
     # Keep the configured address as a final fallback for non-standard portals.
     candidates.append(home)
@@ -190,7 +189,7 @@ def parse_provincial_portals(session):
         response=None; used_home=None; attempts=[]
         for home in portal_url_candidates(configured_home):
             try:
-                candidate=session.get(home,timeout=8)
+                candidate=session.get(home,timeout=5)
                 candidate.raise_for_status()
                 response=candidate; used_home=home
                 break
@@ -212,7 +211,7 @@ def parse_provincial_portals(session):
                 if re.search(r"(مدرسه|تعطیل|غیر.?حضوری|آموزش|دانش.?آموز)",title): candidates[href]=title
             for article_url,title in list(candidates.items())[:20]:
                 try:
-                    article=session.get(article_url,timeout=6); article.raise_for_status()
+                    article=session.get(article_url,timeout=4); article.raise_for_status()
                     page=BeautifulSoup(article.text,"html.parser")
                     date_node=page.select_one("time[datetime], time[content], meta[property='article:published_time']")
                     post_date=date.today()
