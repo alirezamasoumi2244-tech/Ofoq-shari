@@ -58,6 +58,8 @@ class MainActivity : BridgeActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Refresh school closures immediately whenever the app returns to the foreground.
+        AnnouncementWorker.sync(applicationContext)
         bridge?.webView?.post {
             bridge?.webView?.evaluateJavascript("if (window.checkVpnAndLock) { window.checkVpnAndLock(); }", null)
         }
