@@ -115,23 +115,31 @@ if os.path.exists(sp):
     s = re.sub(r'(<string name="title_activity_main">)[^<]*(</string>)', r"\1افق شرعی\2", s)
     open(sp, "w", encoding="utf-8").write(s)
 
-# 5) App icon — copy prebuilt mipmaps only (never write colors into colors.xml;
-# Capacitor already ships values/ic_launcher_background.xml)
+# 5) App icon — generate every launcher density from the supplied square artwork.
+from PIL import Image
 res_root = os.path.join(A, "app/src/main/res")
-icon_copied = 0
-native_res = os.path.join(ROOT, "native/res")
-for name in os.listdir(native_res):
-    src_dir = os.path.join(native_res, name)
-    if not os.path.isdir(src_dir) or not name.startswith("mipmap-"):
-        continue
-    dst_dir = os.path.join(res_root, name)
-    os.makedirs(dst_dir, exist_ok=True)
-    for f in os.listdir(src_dir):
-        if f.endswith((".png", ".xml", ".webp")):
-            shutil.copy2(os.path.join(src_dir, f), os.path.join(dst_dir, f))
-            icon_copied += 1
+icon_path = os.path.join(ROOT, "native/res/icon.png")
+if os.path.isfile(icon_path):
+    artwork = Image.open(icon_path).convert("RGBA")
+    launcher_sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+    foreground_sizes = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
+    for density, size in launcher_sizes.items():
+        folder = os.path.join(res_root, "mipmap-" + density)
+        os.makedirs(folder, exist_ok=True)
+        resized = artwork.resize((size, size), Image.Resampling.LANCZOS)
+        for filename in ("ic_launcher.png", "ic_launcher_round.png"):
+            resized.save(os.path.join(folder, filename), format="PNG", optimize=True)
+    for density, size in foreground_sizes.items():
+        folder = os.path.join(res_root, "mipmap-" + density)
+        os.makedirs(folder, exist_ok=True)
+        artwork.resize((size, size), Image.Resampling.LANCZOS).save(
+            os.path.join(folder, "ic_launcher_foreground.png"), format="PNG", optimize=True
+        )
+    print("Custom Ofoq Shari launcher artwork applied at all densities")
+else:
+    print("Warning: native/res/icon.png not found; keeping existing launcher icons")
 
-# Update Capacitor's existing launcher background color (avoid duplicate resource)
+# Adaptive launcher background stays black to match the submitted artwork.
 bg_candidates = [
     os.path.join(res_root, "values", "ic_launcher_background.xml"),
     os.path.join(res_root, "values", "colors.xml"),
@@ -142,40 +150,14 @@ for bg in bg_candidates:
     txt = open(bg, encoding="utf-8").read()
     if "ic_launcher_background" in txt:
         txt2 = re.sub(
-            r'(<color\s+name="ic_launcher_background">)[^<]*(</color>)',
-            r"\1#0A3D2E\2",
+            r'(<color\\s+name="ic_launcher_background">)[^<]*(</color>)',
+            r"\\1#000000\\2",
             txt,
         )
         if txt2 != txt:
             open(bg, "w", encoding="utf-8").write(txt2)
-            print("Updated ic_launcher_background color in", os.path.basename(bg))
+            print("Updated adaptive icon background to black")
         break
-else:
-    # only create if Capacitor did not provide one
-    values = os.path.join(res_root, "values")
-    os.makedirs(values, exist_ok=True)
-    open(os.path.join(values, "ic_launcher_background.xml"), "w", encoding="utf-8").write(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<resources>\n'
-        '    <color name="ic_launcher_background">#0A3D2E</color>\n'
-        '</resources>\n'
-    )
-
-# Remove Capacitor default webp launchers so our PNGs are used
-for folder, _, files in os.walk(res_root):
-    if not os.path.basename(folder).startswith("mipmap-"):
-        continue
-    for f in files:
-        if f.startswith("ic_launcher") and f.endswith(".webp"):
-            try:
-                os.remove(os.path.join(folder, f))
-            except OSError:
-                pass
-
-if icon_copied:
-    print("App icon applied (%d mipmap files)" % icon_copied)
-else:
-    print("Warning: no prebuilt icons found under native/res/mipmap-*")
 
 # 6) Adivery Android SDK — Native ads only (no banner/interstitial fallback).
 ag = os.path.join(A, "app/build.gradle")
