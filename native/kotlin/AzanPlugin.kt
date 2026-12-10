@@ -173,6 +173,18 @@ class AzanPlugin : Plugin() {
         call.resolve(JSObject().put("notifications", NotificationManagerCompat.from(context).areNotificationsEnabled()))
     }
 
+    /** Persists the selected school location for background closure notifications. */
+    @PluginMethod
+    fun schoolLocation(call: PluginCall) {
+        val province = call.getString("province")?.trim().orEmpty()
+        val city = call.getString("city")?.trim().orEmpty()
+        val grade = call.getString("grade")?.trim().orEmpty().ifBlank { "همه مقاطع" }
+        context.getSharedPreferences("ofoq_school_location", android.content.Context.MODE_PRIVATE)
+            .edit().putString("province", province).putString("city", city).putString("grade", grade).apply()
+        AnnouncementWorker.sync(context)
+        call.resolve(JSObject().put("saved", true))
+    }
+
     @PluginMethod
     fun askLocation(call: PluginCall) {
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
