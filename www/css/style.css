@@ -912,3 +912,15 @@ body[data-mode="light"] .chip-hol {
 /* Large native placement fixed at the bottom of the calendar page. */
 #adSlotCalendar .ad-slot{height:140px;min-height:140px;max-height:140px;padding:8px;border-radius:14px}
 #adSlotCalendar .ad-slot.loaded{height:140px!important;min-height:140px!important;max-height:140px!important}
+
+
+/* 1.8.5.2 — readable elderly mode in light theme */
+body.elder[data-mode="light"]{--text:#17243b;--muted:#42516a;--line:rgba(23,36,59,.22);--card:#ffffff;--card2:#edf2fa;--bg:#f4f7fc;--amber:#174a91;--amber2:#123b75;--amber-soft:rgba(23,74,145,.10);color:var(--text)}
+body.elder[data-mode="light"] #app,body.elder[data-mode="light"] #app *:not(.ic){color:inherit}
+body.elder[data-mode="light"] .top h1,body.elder[data-mode="light"] .focus-name,body.elder[data-mode="light"] .focus-cd{color:#fff}
+body.elder[data-mode="light"] .card,body.elder[data-mode="light"] .mi,body.elder[data-mode="light"] .list,body.elder[data-mode="light"] .form,body.elder[data-mode="light"] .ptime,body.elder[data-mode="light"] .dock-btn{background:var(--card);color:var(--text);border-color:var(--line)}
+body.elder[data-mode="light"] .row,body.elder[data-mode="light"] .hint,body.elder[data-mode="light"] .date-line,body.elder[data-mode="light"] .lbl,body.elder[data-mode="light"] .pt-n,body.elder[data-mode="light"] .dock-btn{color:var(--muted)}
+body.elder[data-mode="light"] input,body.elder[data-mode="light"] textarea,body.elder[data-mode="light"] select{background:#fff!important;color:#17243b!important;border-color:#9aaac0!important}
+body.elder[data-mode="light"] #nav{background:rgba(248,250,255,.98);border-color:var(--line)}
+body.elder[data-mode="light"] #nav button{color:#42516a}
+body.elder[data-mode="light"] #nav button.on{color:#174a91;background:rgba(23,74,145,.10)}
