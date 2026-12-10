@@ -32,7 +32,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
             val seen = (prefs.getStringSet(SEEN_KEY, emptySet()) ?: emptySet()).toMutableSet()
             val delivered = mutableSetOf<String>()
 
-            for (items in feeds) for (i in 0 until items.length()) {
+            for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
                 val id = item.optString("id", "").trim()
                 val message = item.optString("message", "")
@@ -46,8 +46,6 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 } catch (e: SecurityException) {
                     Log.w(TAG, "Notification permission is not granted; will retry later", e)
                 }
-            }
-
             }
 
             if (delivered.isNotEmpty()) {
@@ -138,6 +136,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                     delivered.add(deliveryKey)
                 } catch (e: SecurityException) {
                     Log.w(TAG, "School notification permission is not granted; will retry later", e)
+                }
                 }
             }
 
