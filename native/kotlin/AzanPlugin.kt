@@ -35,7 +35,10 @@ import ir.myket.billingclient.util.Purchase
 
 @CapacitorPlugin(
     name = "AzanPlugin",
-    permissions = [Permission(alias = "location", strings = [Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION])]
+    permissions = [
+        Permission(alias = "location", strings = [Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION]),
+        Permission(alias = "notifications", strings = [Manifest.permission.POST_NOTIFICATIONS])
+    ]
 )
 class AzanPlugin : Plugin() {
     private var myketHelper: IabHelper? = null
@@ -166,10 +169,16 @@ class AzanPlugin : Plugin() {
 
     @PluginMethod
     fun askNotifications(call: PluginCall) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7001)
+        if (Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            call.resolve(JSObject().put("notifications", NotificationManagerCompat.from(context).areNotificationsEnabled()))
+            return
         }
+        requestPermissionForAlias("notifications", call, "notificationsPermsCallback")
+    }
+
+    @PermissionCallback
+    private fun notificationsPermsCallback(call: PluginCall) {
         call.resolve(JSObject().put("notifications", NotificationManagerCompat.from(context).areNotificationsEnabled()))
     }
 
