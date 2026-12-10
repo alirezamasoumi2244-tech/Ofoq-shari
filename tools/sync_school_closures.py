@@ -58,6 +58,11 @@ def host_allowed(url, portal):
     h = (urlparse(url).hostname or "").lower()
     return h == (urlparse(portal).hostname or "").lower() or h.endswith(".medu.ir")
 
+def known_cities(province):
+    source = (ROOT / "www/js/cities.js").read_text(encoding="utf-8")
+    pattern = re.compile(r"\\{\\s*id:\\s*'[^']+'\\s*,\\s*name:\\s*'([^']+)'\\s*,\\s*prov:\\s*'([^']+)'")
+    return [name for name, prov in pattern.findall(source) if prov == province]
+
 def main():
     session = requests.Session(); session.headers.update(HEADERS)
     notices, checked, errors = [], [], []
