@@ -16,21 +16,21 @@ import jdatetime
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "www/data/school-closures.json"
 PROVINCES = {
- "آذربایجان شرقی":"https://ea.medu.ir/fa/","آذربایجان غربی":"https://wa.medu.ir/fa/",
- "اردبیل":"https://arta.medu.ir/fa/","اصفهان":"https://isf.medu.ir/fa/","البرز":"https://alborz.medu.ir/fa/",
- "ایلام":"https://ilam.medu.ir/fa/","بوشهر":"https://bushehr.medu.ir/fa/","تهران":"https://tehran.medu.ir/fa/",
- "چهارمحال و بختیاری":"https://chb.medu.ir/fa/","خراسان جنوبی":"https://skh.medu.ir/fa/",
- "خراسان رضوی":"https://razavi.medu.ir/fa/","خراسان شمالی":"https://khn.medu.ir/fa/",
- "خوزستان":"https://khouz.medu.ir/fa/","زنجان":"https://zanjan.medu.ir/fa/","سمنان":"https://semnan.medu.ir/fa/",
- "سیستان و بلوچستان":"https://sb.medu.ir/fa/","فارس":"https://fars.medu.ir/fa/","قزوین":"https://caspian.medu.ir/fa/",
- "قم":"https://qom.medu.ir/fa/","کردستان":"https://kurd.medu.ir/fa/","کرمان":"https://kerman.medu.ir/fa/",
- "کرمانشاه":"https://kermanshah.medu.ir/fa/","کهگیلویه و بویراحمد":"https://kb.medu.ir/fa/",
- "گلستان":"https://golestan.medu.ir/fa/","گیلان":"https://guilan.medu.ir/fa/","لرستان":"https://lorestan.medu.ir/fa/",
- "مازندران":"https://mazand.medu.ir/fa/","مرکزی":"https://markazi.medu.ir/fa/","هرمزگان":"https://hormozgan.medu.ir/fa/",
- "همدان":"https://hamedan.medu.ir/fa/","یزد":"https://yazd.medu.ir/fa/",
+ "آذربایجان شرقی":"https://www.ea.medu.ir/fa/","آذربایجان غربی":"https://www.wa.medu.ir/fa/",
+ "اردبیل":"https://www.arta.medu.ir/fa/","اصفهان":"https://www.isf.medu.ir/fa/","البرز":"https://www.alborz.medu.ir/fa/",
+ "ایلام":"https://www.ilam.medu.ir/fa/","بوشهر":"https://www.bushehr.medu.ir/fa/","تهران":"https://www.tehranedu.ir/fa/",
+ "چهارمحال و بختیاری":"https://www.chb.medu.ir/fa/","خراسان جنوبی":"https://www.skh.medu.ir/fa/",
+ "خراسان رضوی":"https://www.razavi.medu.ir/fa/","خراسان شمالی":"https://www.khn.medu.ir/fa/",
+ "خوزستان":"https://www.khouz.medu.ir/fa/","زنجان":"https://www.zanjan.medu.ir/fa/","سمنان":"https://www.semnan.medu.ir/fa/",
+ "سیستان و بلوچستان":"https://www.sb.medu.ir/fa/","فارس":"https://www.fars.medu.ir/fa/","قزوین":"https://www.caspian.medu.ir/fa/",
+ "قم":"https://www.qom.medu.ir/fa/","کردستان":"https://www.kurd.medu.ir/fa/","کرمان":"https://www.kerman.medu.ir/fa/",
+ "کرمانشاه":"https://www.kermanshah.medu.ir/fa/","کهگیلویه و بویراحمد":"https://www.kb.medu.ir/fa/",
+ "گلستان":"https://www.golestan.medu.ir/fa/","گیلان":"https://www.guilan.medu.ir/fa/","لرستان":"https://www.lorestan.medu.ir/fa/",
+ "مازندران":"https://www.mazand.medu.ir/fa/","مرکزی":"https://www.markazi.medu.ir/fa/","هرمزگان":"https://www.hormozgan.medu.ir/fa/",
+ "همدان":"https://www.hamedan.medu.ir/fa/","یزد":"https://www.yazd.medu.ir/fa/",
 }
 # Tehran's separate districts portal is included as well as the city portal.
-TEHRAN_EXTRA = "https://teo.medu.ir/fa/"
+TEHRAN_EXTRA = "https://www.teo.medu.ir/fa/"
 HEADERS = {"User-Agent":"OfoqShariSchoolNoticeBot/1.0 (+https://github.com/alirezamasoumi2244-tech/Ofoq-shari)",
            "Accept":"text/html,application/xhtml+xml"}
 CLOSURE = re.compile(r"(تعطیل|تعطیلی|غیرحضوری|غیر حضوری|مجازی|دورکار).{0,45}(مدرسه|کلاس|آموزش|دانش.?آموز)|(مدرسه|کلاس|آموزش).{0,45}(تعطیل|غیرحضوری|غیر حضوری|مجازی)", re.I)
