@@ -105,6 +105,7 @@ class AnnouncementWorker(context: Context, params: WorkerParameters) : Worker(co
                 val end = item.optString("endAt", start).trim().ifBlank { start }
                 val source = item.optString("sourceUrl", "").trim()
                 val active = item.optBoolean("verified", false) &&
+                    (!item.has("active") || item.optBoolean("active", false)) &&
                     id.isNotBlank() && (province.isBlank() || itemProvince == province) && itemCity == city &&
                     start.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     end.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
