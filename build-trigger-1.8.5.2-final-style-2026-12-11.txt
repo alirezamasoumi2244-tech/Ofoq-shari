@@ -1,0 +1,1 @@
+Trigger release APK build for the latest 1.8.5.2 branch state.
