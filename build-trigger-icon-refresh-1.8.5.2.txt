@@ -1,0 +1,1 @@
+Build trigger after replacing native/res/icon.png. This file does not affect app runtime.
