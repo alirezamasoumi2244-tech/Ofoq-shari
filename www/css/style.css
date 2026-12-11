@@ -1080,3 +1080,44 @@ button,.mi,.dock-btn,.ptime{transition:transform .12s ease,background-color .16s
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 body[data-mode="light"] #nav{background:rgba(248,250,255,.78)}
+
+
+/* Liquid Glass v2 — match the translucent Control Center reference and respect theme */
+#nav{
+  background:rgba(26,34,49,.56)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  border-bottom:0!important;
+  box-shadow:0 -8px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+#nav button{color:rgba(239,245,255,.76)}
+#nav button.on{
+  color:var(--amber)!important;
+  background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(0,0,0,.10);
+}
+#nav button.mid i{
+  border-color:rgba(255,255,255,.34)!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+body[data-mode="light"] #nav{
+  background:rgba(245,248,255,.58)!important;
+  border-color:rgba(255,255,255,.72)!important;
+  box-shadow:0 -8px 26px rgba(56,75,110,.10),inset 0 1px 0 rgba(255,255,255,.90)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+body[data-mode="light"] #nav button{color:rgba(40,53,75,.72)}
+body[data-mode="light"] #nav button.on{
+  color:var(--amber)!important;
+  background:rgba(255,255,255,.48)!important;
+  border-color:rgba(255,255,255,.80)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 3px 12px rgba(50,70,105,.08);
+}
+body[data-mode="light"] #nav button.mid i{border-color:rgba(255,255,255,.88)!important}
+@media(prefers-reduced-transparency:reduce){
+  #nav{background:rgba(24,34,52,.94)!important}
+  body[data-mode="light"] #nav{background:rgba(245,248,255,.96)!important}
+}
