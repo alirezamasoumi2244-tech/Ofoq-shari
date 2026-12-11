@@ -1082,42 +1082,69 @@ button,.mi,.dock-btn,.ptime{transition:transform .12s ease,background-color .16s
 body[data-mode="light"] #nav{background:rgba(248,250,255,.78)}
 
 
-/* Liquid Glass v2 — match the translucent Control Center reference and respect theme */
+/* Selective Liquid Glass — polished translucency without blanket GPU blur */
 #nav{
-  background:rgba(26,34,49,.56)!important;
-  border:1px solid rgba(255,255,255,.20)!important;
+  background:rgba(25,34,50,.58)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
   border-bottom:0!important;
-  box-shadow:0 -8px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
-  backdrop-filter:blur(18px) saturate(155%)!important;
+  box-shadow:0 -5px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.20)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+  backdrop-filter:blur(12px) saturate(145%)!important;
 }
-#nav button{color:rgba(239,245,255,.76)}
+#nav button{color:rgba(239,245,255,.78)}
 #nav button.on{
-  color:var(--amber)!important;
-  background:rgba(255,255,255,.12)!important;
-  border:1px solid rgba(255,255,255,.22)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(0,0,0,.10);
+  color:var(--amber)!important;background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
 }
-#nav button.mid i{
-  border-color:rgba(255,255,255,.34)!important;
-  box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.38)!important;
+.glass-surface,.hero2,.qrow .qbtn,.home-actions .btn{
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 5px 16px rgba(0,0,0,.09);
 }
+.home-reminders{
+  border-radius:20px;padding:13px 14px;margin:12px 0 15px;
+  color:var(--text);contain:paint;
+}
+.home-reminders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.home-reminders-head b{display:block;font-size:.94rem}
+.home-reminders-head small,.home-reminder-copy small{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}
+.home-reminders-all{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--text);font-size:.78rem}
+.home-reminder-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;text-align:right;border-top:1px solid rgba(255,255,255,.09)}
+.home-reminder-dot{width:34px;height:34px;flex:0 0 34px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:var(--amber)}
+.home-reminder-dot .ic{width:17px;height:17px}
+.home-reminder-copy{flex:1;min-width:0}
+.home-reminder-copy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem}
+.home-reminder-arrow{font-size:1.35rem;color:var(--muted)}
+.home-reminder-empty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:13px;background:rgba(255,255,255,.08);color:var(--amber);font-size:.84rem}
+.home-reminder-empty .ic{width:17px;height:17px}
 body[data-mode="light"] #nav{
-  background:rgba(245,248,255,.58)!important;
-  border-color:rgba(255,255,255,.72)!important;
-  box-shadow:0 -8px 26px rgba(56,75,110,.10),inset 0 1px 0 rgba(255,255,255,.90)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
-  backdrop-filter:blur(18px) saturate(155%)!important;
+  background:rgba(246,249,255,.68)!important;border-color:rgba(255,255,255,.78)!important;
+  box-shadow:0 -5px 18px rgba(56,75,110,.08),inset 0 1px 0 rgba(255,255,255,.86)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+  backdrop-filter:blur(12px) saturate(145%)!important;
 }
-body[data-mode="light"] #nav button{color:rgba(40,53,75,.72)}
-body[data-mode="light"] #nav button.on{
-  color:var(--amber)!important;
-  background:rgba(255,255,255,.48)!important;
-  border-color:rgba(255,255,255,.80)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 3px 12px rgba(50,70,105,.08);
+body[data-mode="light"] #nav button{color:rgba(40,53,75,.76)}
+body[data-mode="light"] #nav button.on{color:var(--amber)!important;background:rgba(255,255,255,.52)!important;border-color:rgba(255,255,255,.84)!important}
+body[data-mode="light"] .glass-surface,
+body[data-mode="light"] .hero2,
+body[data-mode="light"] .qrow .qbtn,
+body[data-mode="light"] .home-actions .btn{
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(235,242,252,.54));
+  border-color:rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 5px 16px rgba(55,75,110,.07);
 }
-body[data-mode="light"] #nav button.mid i{border-color:rgba(255,255,255,.88)!important}
+body[data-mode="light"] .home-reminder-row{border-top-color:rgba(45,65,95,.10)}
+body[data-mode="light"] .home-reminder-dot{background:rgba(65,100,150,.10)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #nav{background:rgba(25,34,50,.94)!important}
+  body[data-mode="light"] #nav{background:rgba(246,249,255,.96)!important}
+}
 @media(prefers-reduced-transparency:reduce){
-  #nav{background:rgba(24,34,52,.94)!important}
-  body[data-mode="light"] #nav{background:rgba(245,248,255,.96)!important}
+  #nav{background:rgba(25,34,50,.94)!important}
+  body[data-mode="light"] #nav{background:rgba(246,249,255,.96)!important}
+  .glass-surface,.hero2,.qrow .qbtn,.home-actions .btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-reminder-row,.home-reminders-all{transition:none!important}
 }
