@@ -1,0 +1,1 @@
+Build trigger for Ofoq Shari 1.8.5.2. This file does not affect application runtime.
