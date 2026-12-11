@@ -32,35 +32,6 @@ OFFICIAL_CHANNEL = "https://t.me/s/irimedu"
 HEADERS = {"User-Agent":"Mozilla/5.0 (compatible; OfoqShariSchoolFeed/1.0)",
            "Accept":"text/html,application/xhtml+xml"}
 
-# GitHub-hosted runners may not resolve Iranian education domains with their default DNS.
-# Use DNS-over-HTTPS as a fallback for those hostnames while preserving TLS hostname validation.
-_ORIGINAL_GETADDRINFO = socket.getaddrinfo
-_DNS_CACHE = {}
-def _doh_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-    try:
-        return _ORIGINAL_GETADDRINFO(host, port, family, type, proto, flags)
-    except socket.gaierror:
-        if not (host.endswith(".medu.ir") or host.endswith(".medu.gov.ir") or host.endswith(".tehranedu.ir")):
-            raise
-        if host not in _DNS_CACHE:
-            addresses=[]
-            for endpoint in ("https://cloudflare-dns.com/dns-query","https://dns.google/resolve"):
-                try:
-                    query=urllib.parse.urlencode({"name":host,"type":"A"})
-                    request=urllib.request.Request(endpoint+"?"+query,headers={"Accept":"application/dns-json","User-Agent":"OfoqShariSchoolFeed/1.0"})
-                    with urllib.request.urlopen(request,timeout=1.5) as response:
-                        data=json.loads(response.read().decode("utf-8"))
-                    addresses=[x.get("data") for x in data.get("Answer",[]) if x.get("type")==1]
-                    if addresses: break
-                except Exception:
-                    continue
-            _DNS_CACHE[host]=addresses
-        addresses=_DNS_CACHE.get(host) or []
-        if not addresses: raise
-        socktype=type or socket.SOCK_STREAM
-        protocol=proto or socket.IPPROTO_TCP
-        return [(socket.AF_INET,socktype,protocol,"",(ip,port)) for ip in addresses]
-socket.getaddrinfo = _doh_getaddrinfo
 CLOSURE = re.compile(r"(تعطیل|تعطیلی|غیر\s*حضوری|مجازی|غیرحضوری|غیر فعال|غیرفعال)", re.I)
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 MONTHS = {"فروردین":1,"اردیبهشت":2,"خرداد":3,"تیر":4,"مرداد":5,"شهریور":6,
