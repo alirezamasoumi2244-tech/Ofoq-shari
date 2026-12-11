@@ -22,7 +22,9 @@ jobs:
           python-version: "3.12"
       - name: Install collector dependencies
         run: pip install requests beautifulsoup4 jdatetime
-      - name: Collect official provincial notices
+      - name: Validate school closure date parser
+        run: python tools/sync_school_closures.py --self-test
+      - name: Collect official ministry notices
         run: python tools/sync_school_closures.py
       - name: Commit changed feed
         run: |
