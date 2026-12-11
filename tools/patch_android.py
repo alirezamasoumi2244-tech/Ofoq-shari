@@ -47,7 +47,7 @@ if os.path.isdir(raw_src):
     for f in os.listdir(raw_src):
         shutil.copy2(os.path.join(raw_src, f), os.path.join(raw_dst, f))
 # widget layouts + their drawable shapes (wgt_bg, wgt_chip, ...) + provider info
-for sub in ("layout", "xml", "drawable"):
+for sub in ("layout", "xml", "drawable", "mipmap-anydpi-v26"):
     src = os.path.join(ROOT, "native/res", sub)
     if not os.path.isdir(src):
         continue
@@ -118,7 +118,9 @@ if os.path.exists(sp):
 # 5) App icon — generate every launcher density from the supplied square artwork.
 from PIL import Image
 res_root = os.path.join(A, "app/src/main/res")
-icon_path = os.path.join(ROOT, "native/res/icon.png")
+icon_path = os.path.join(ROOT, "native/res/icon.jpg")
+if not os.path.isfile(icon_path):
+    icon_path = os.path.join(ROOT, "native/res/icon.png")
 if os.path.isfile(icon_path):
     artwork = Image.open(icon_path).convert("RGBA")
     launcher_sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -132,10 +134,21 @@ if os.path.isfile(icon_path):
     for density, size in foreground_sizes.items():
         folder = os.path.join(res_root, "mipmap-" + density)
         os.makedirs(folder, exist_ok=True)
+        # Keep the complete submitted artwork as the adaptive-icon background.
+        # A transparent foreground prevents Android safe-zone crop from zooming the logo.
         artwork.resize((size, size), Image.Resampling.LANCZOS).save(
+            os.path.join(folder, "ic_launcher_background.png"), format="PNG", optimize=True
+        )
+        Image.new("RGBA", (size, size), (0, 0, 0, 0)).save(
             os.path.join(folder, "ic_launcher_foreground.png"), format="PNG", optimize=True
         )
-    print("Custom Ofoq Shari launcher artwork applied at all densities")
+    adaptive_dir = os.path.join(res_root, "mipmap-anydpi-v26")
+    os.makedirs(adaptive_dir, exist_ok=True)
+    adaptive_xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@mipmap/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+    for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        with open(os.path.join(adaptive_dir, name), "w", encoding="utf-8") as f:
+            f.write(adaptive_xml)
+    print("Exact submitted Ofoq Shari artwork applied without cropping or foreground zoom")
 else:
     print("Warning: native/res/icon.png not found; keeping existing launcher icons")
 
