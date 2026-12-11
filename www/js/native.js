@@ -9,6 +9,11 @@
   window.Native = {
     available: () => !!P(),
     schedule: (events, config) => call('schedule', { events: JSON.stringify(events), config: JSON.stringify(config) }),
+    scheduleReminder: reminder => call('scheduleReminder', {
+      id: reminder.id, title: reminder.title, note: reminder.note || '',
+      timestamp: reminder.timestamp, mode: reminder.mode || 'notification'
+    }),
+    cancelReminder: id => call('cancelReminder', { id }),
     importAudio: id => call('importAudio', { id }),
     play: (path, volume) => call('play', { path: path || '', volume }),
     stop: () => call('stop'),
