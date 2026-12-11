@@ -380,7 +380,7 @@
   const nav = document.getElementById('nav');
   let page = 'home', lastDay = '';
   const NAV = [['home', ic('home'), 'خانه'], ['times', ic('clock'), 'اوقات'], ['qibla', ic('compass'), 'قبله'], ['calendar', ic('cal'), 'تقویم'], ['tools', ic('grid'), 'ابزارها']];
-  const SUB = { city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
+  const SUB = { city: 'انتخاب شهر', azan: 'تنظیمات اذان', muezzin: 'مؤذن و فایل صوتی', notif: 'اعلان‌ها', about: 'درباره برنامه', method: 'روش محاسبه', qibla: 'قبله‌نما', display: 'نمایش و حالت', backup: 'پشتیبان‌گیری', privacy: 'حریم خصوصی', tools: 'ابزارها', reminders: 'یادآوری جلسات و کارها', dhikr: 'ذکرشمار', rakat: 'رکعت‌شمار', qada: 'نماز و روزه قضا', convert: 'تبدیل تاریخ', duas: 'ادعیه و اذکار', names: 'اسماء الحسنی', wudu: 'وضو و نماز', week: 'اوقات هفته', faq: 'راهنما', compare: 'مقایسه روش‌ها', calendar: 'تقویم' };
 
   /* ---------- navigation: every screen is a history entry, so the phone's Back button returns to the previous menu ---------- */
   const TOP = ['times', 'qibla', 'calendar', 'tools', 'settings'];
@@ -1219,10 +1219,69 @@
     }
   }
 
+  function reminderItems() {
+    try { const a = JSON.parse(localStorage.getItem('ofoq_reminders_v1') || '[]'); return Array.isArray(a) ? a : []; }
+    catch (_) { return []; }
+  }
+  function localDateTimeValue(d) {
+    const z = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+  function renderReminders() {
+    const items = reminderItems().filter(x => Number(x.timestamp) > Date.now()).sort((a,b) => a.timestamp-b.timestamp);
+    const def = new Date(Date.now() + 60*60*1000); def.setSeconds(0,0);
+    const list = items.length ? items.map(x =>
+      '<section class="card reminder-item"><div class="row" style="justify-content:space-between;gap:12px"><h3>' + esc(x.title) + '</h3><button class="mini danger" data-remdel="' + esc(x.id) + '">حذف</button></div>' +
+      (x.note ? '<p class="hint">' + esc(x.note) + '</p>' : '') +
+      '<p class="hint">' + esc(new Date(x.timestamp).toLocaleString('fa-IR')) + ' · ' +
+      (x.mode === 'sound' ? 'زنگ' : x.mode === 'both' ? 'اعلان و زنگ' : 'اعلان') + '</p></section>'
+    ).join('') : '<section class="card"><p class="hint">هنوز یادآوری‌ای ثبت نکرده‌ای.</p></section>';
+    app.innerHTML = header('یادآوری جلسات و کارها', 'tools') +
+      '<section class="form card"><h3>یادآوری جدید</h3>' +
+      '<label>عنوان جلسه یا کار<input id="remTitle" maxlength="90" placeholder="مثلاً جلسه، کلاس یا تحویل پروژه"></label>' +
+      '<label>توضیحات (اختیاری)<input id="remNote" maxlength="180" placeholder="جزئیات کوتاه"></label>' +
+      '<label>تاریخ و ساعت<input id="remWhen" type="datetime-local" value="' + localDateTimeValue(def) + '"></label>' +
+      '<label>نوع یادآوری<select id="remMode"><option value="notification">فقط اعلان بی‌صدا</option><option value="sound">اعلان همراه زنگ</option><option value="both">اعلان و زنگ</option></select></label>' +
+      '<button class="primary" id="remSave" style="width:100%;margin-top:12px">ذخیره یادآوری</button>' +
+      '<p class="hint" id="remMsg">یادآوری‌ها حتی پس از بستن برنامه و راه‌اندازی دوباره گوشی حفظ می‌شوند. برای نمایش اعلان، اجازه اعلان‌ها باید فعال باشد.</p></section>' +
+      '<div class="sgroup-t">یادآوری‌های آینده</div>' + list;
+  }
+  async function saveReminderFromForm() {
+    const titleEl = document.getElementById('remTitle'), whenEl = document.getElementById('remWhen');
+    const msg = document.getElementById('remMsg');
+    const title = (titleEl && titleEl.value || '').trim();
+    const note = (document.getElementById('remNote') && document.getElementById('remNote').value || '').trim();
+    const when = whenEl && whenEl.value ? new Date(whenEl.value).getTime() : 0;
+    const mode = (document.getElementById('remMode') || {}).value || 'notification';
+    if (!title) { msg.textContent = 'عنوان یادآوری را وارد کن.'; return; }
+    if (!Number.isFinite(when) || when <= Date.now()) { msg.textContent = 'تاریخ و ساعت باید در آینده باشند.'; return; }
+    if (Native.available()) {
+      const permission = await Native.askNotifications();
+      if (permission && permission.notifications === false) { msg.textContent = 'برای دریافت یادآوری، اجازه اعلان‌های افق شرعی را در تنظیمات گوشی فعال کن.'; return; }
+    }
+    const item = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7), title, note, timestamp: when, mode };
+    if (Native.available()) {
+      const result = await Native.scheduleReminder(item);
+      if (result && result.error) { msg.textContent = 'ثبت یادآوری ناموفق بود: ' + result.error; return; }
+    }
+    const all = reminderItems(); all.push(item);
+    localStorage.setItem('ofoq_reminders_v1', JSON.stringify(all));
+    renderReminders();
+    const out = document.getElementById('remMsg');
+    if (out) out.textContent = Native.available() ? 'یادآوری ثبت شد.' : 'در مرورگر ذخیره شد؛ اعلان زمان‌بندی‌شده فقط در نسخه نصب‌شده فعال است.';
+  }
+  async function deleteReminder(id) {
+    const all = reminderItems(), item = all.find(x => x.id === id);
+    if (Native.available()) await Native.cancelReminder(id);
+    localStorage.setItem('ofoq_reminders_v1', JSON.stringify(all.filter(x => x.id !== id)));
+    renderReminders();
+  }
+
   function renderTools() {
     const G = [
       ['عبادت', [['dhikr', 'moon', 'ذکرشمار'], ['rakat', 'check', 'رکعت‌شمار'], ['qada', 'clock', 'قضا'], ['duas', 'mic', 'ادعیه'], ['names', 'sun', 'اسماء'], ['wudu', 'sound', 'وضو']]],
       ['زمان و تقویم', [['calendar', 'cal', 'تقویم'], ['convert', 'cal', 'تبدیل تاریخ'], ['week', 'clock', 'اوقات هفته'], ['compare', 'clock', 'مقایسه روش'] ]],
+      ['برنامه‌ریزی', [['reminders', 'clock', 'یادآوری جلسات و کارها']]],
       ['امکانات جدید', [['weather', 'sun', 'آب‌وهوا'], ['quran', 'text', 'قرآن کریم'], ['mosques', 'pin', 'مسجد‌یاب'], ['ramadan', 'moon', 'ماه رمضان'], ['widgets', 'grid', 'ابزارک‌ها']]],
       ['راهنما', [['faq', 'info', 'راهنما']]]
     ];
@@ -1466,7 +1525,7 @@ function renderFaq() {
 
 
   function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
-  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare };
+  const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare, reminders: renderReminders };
   function render() {
     (R[page] || renderHome)();
     if (page === 'setup') {
@@ -1476,7 +1535,7 @@ function renderFaq() {
     } else {
       nav.style.display = '';
       document.getElementById('app').style.paddingBottom = '';
-      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets'];
+      const TOOLSUB = ['dhikr', 'rakat', 'qada', 'duas', 'names', 'wudu', 'convert', 'week', 'faq', 'compare', 'weather', 'quran', 'mosques', 'ramadan', 'widgets', 'reminders'];
       const top = ['home', 'times', 'qibla', 'calendar', 'tools'].includes(page) ? page : (TOOLSUB.includes(page) ? 'tools' : '');
       nav.innerHTML = NAV.map(([id, icn, t]) => '<button class="' + (id === top ? 'on' : '') + (id === 'qibla' ? ' mid' : '') + '" onclick="go(\'' + id + '\')"><i>' + icn + '</i>' + t + '</button>').join('');
     }
@@ -1716,6 +1775,8 @@ function renderFaq() {
   document.addEventListener('click', async e => {
     const el = e.target.closest('button'); if (!el) return;
     const msg = id => document.getElementById(id);
+    if (el.id === 'remSave') { await saveReminderFromForm(); return; }
+    if (el.dataset.remdel) { await deleteReminder(el.dataset.remdel); return; }
     if (el.dataset.calDay) { cal.sel = +el.dataset.calDay; return refreshCal(); }
     if (el.dataset.calNav) { calMonth(+el.dataset.calNav); refreshCal(); return; }
     if (el.dataset.calToday) { cal.first = null; return refreshCal(); }
