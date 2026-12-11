@@ -924,3 +924,125 @@ body.elder[data-mode="light"] input,body.elder[data-mode="light"] textarea,body.
 body.elder[data-mode="light"] #nav{background:rgba(248,250,255,.98);border-color:var(--line)}
 body.elder[data-mode="light"] #nav button{color:#42516a}
 body.elder[data-mode="light"] #nav button.on{color:#174a91;background:rgba(23,74,145,.10)}
+
+
+/* 1.8.5.2 — Liquid Glass refresh: translucent surfaces, cool gradients and soft highlights */
+:root{
+  --bg:#101827;
+  --bg2:#17243a;
+  --card:rgba(255,255,255,.075);
+  --card2:rgba(255,255,255,.105);
+  --line:rgba(220,235,255,.16);
+  --text:#f4f7ff;
+  --muted:rgba(232,240,255,.68);
+  --amber:#ffc27b;
+  --amber2:#ed9567;
+  --amber-soft:rgba(255,194,123,.14);
+  --rose:#f1a9a2;
+  --ok:#91dfc1;
+}
+html{
+  background:
+    radial-gradient(90% 55% at 100% 0%,rgba(103,157,226,.22),transparent 68%),
+    radial-gradient(80% 50% at 0% 28%,rgba(244,174,157,.16),transparent 65%),
+    linear-gradient(160deg,#101827 0%,#17243a 55%,#111a2b 100%);
+  background-attachment:fixed;
+}
+body{background:transparent}
+#app{isolation:isolate}
+.focus,.hero,.next,.list,.card,.form,.mi,.ptime,.dock-btn,.ramadan,.qibla-card,.dhikr-card,.weather-detail,.mode-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+  border:1px solid rgba(230,240,255,.18);
+  box-shadow:0 12px 34px rgba(3,10,24,.22),inset 0 1px 0 rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(22px) saturate(155%);
+  backdrop-filter:blur(22px) saturate(155%);
+}
+.focus{
+  background:
+    radial-gradient(120% 90% at 90% 0%,rgba(255,201,157,.25),transparent 62%),
+    linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+  border-color:rgba(255,220,190,.28);
+  box-shadow:0 18px 44px rgba(3,10,24,.28),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.focus::before,.card::before,.mi::before,.ptime::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.12),transparent 36%);
+  opacity:.65;
+}
+.focus,.card,.mi,.ptime{position:relative;overflow:hidden}
+.focus-name{color:#fff}
+.focus-cd{color:#ffd09a;text-shadow:0 0 24px rgba(255,190,128,.22)}
+.ptime.on{
+  background:linear-gradient(145deg,rgba(255,194,123,.25),rgba(255,255,255,.075));
+  border-color:rgba(255,207,157,.42);
+}
+.dock-btn.main,.btn.primary{
+  background:linear-gradient(135deg,#ffd39d,#f0a47e 58%,#e58d8a);
+  color:#263047;
+  box-shadow:0 10px 26px rgba(235,151,126,.25),inset 0 1px 0 rgba(255,255,255,.55);
+}
+#nav{
+  background:rgba(18,27,43,.68);
+  border:1px solid rgba(230,240,255,.15);
+  border-bottom:0;
+  border-radius:22px 22px 0 0;
+  -webkit-backdrop-filter:blur(26px) saturate(170%);
+  backdrop-filter:blur(26px) saturate(170%);
+  box-shadow:0 -8px 32px rgba(2,8,20,.16);
+}
+#nav button.on{background:rgba(255,194,123,.13);border:1px solid rgba(255,194,123,.18)}
+.back,.chip,.qibla-city,.focus-streak{
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+.form input,.form select,#cSearch,input,select,textarea{
+  background:rgba(8,16,30,.34);
+  border-color:rgba(220,235,255,.18);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.btn.alt,.btn.ghost,.back,.stb{
+  background:rgba(255,255,255,.075);
+  border:1px solid rgba(230,240,255,.16);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+button,.mi,.dock-btn,.ptime{transition:transform .18s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.mi:active,.dock-btn:active,.ptime:active{transform:scale(.985)}
+@media(prefers-reduced-motion:no-preference){
+  .focus{animation:glass-arrive .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes glass-arrive{from{opacity:.65;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+}
+/* Preserve the light theme while giving it a frosted-glass finish. */
+body[data-mode="light"]{
+  --bg:#f1f4fa;--bg2:#e8eef8;--card:rgba(255,255,255,.68);--card2:rgba(255,255,255,.82);
+  --text:#202c42;--muted:#63718a;--line:rgba(89,111,148,.16);
+  background:
+    radial-gradient(100% 55% at 100% 0%,rgba(255,194,169,.32),transparent 70%),
+    radial-gradient(80% 50% at 0% 35%,rgba(157,197,241,.30),transparent 70%),
+    linear-gradient(155deg,#f7f8fc,#eaf0f9)!important;
+}
+body[data-mode="light"] .focus,body[data-mode="light"] .hero,body[data-mode="light"] .next,
+body[data-mode="light"] .list,body[data-mode="light"] .card,body[data-mode="light"] .form,
+body[data-mode="light"] .mi,body[data-mode="light"] .ptime,body[data-mode="light"] .dock-btn,
+body[data-mode="light"] .ramadan,body[data-mode="light"] .mode-card{
+  background:rgba(255,255,255,.68);
+  border-color:rgba(89,111,148,.16);
+  box-shadow:0 12px 30px rgba(66,89,126,.10),inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  backdrop-filter:blur(22px) saturate(150%);
+}
+body[data-mode="light"] .focus{
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,241,230,.72));
+}
+body[data-mode="light"] #nav{background:rgba(247,249,253,.76);border-color:rgba(89,111,148,.16)}
+body[data-mode="light"] .form input,body[data-mode="light"] .form select,
+body[data-mode="light"] #cSearch,body[data-mode="light"] input,body[data-mode="light"] select,
+body[data-mode="light"] textarea{background:rgba(255,255,255,.72);color:var(--text);border-color:var(--line)}
+body[data-mode="light"] .btn.alt,body[data-mode="light"] .btn.ghost,body[data-mode="light"] .back{
+  background:rgba(255,255,255,.58);color:var(--text);border-color:var(--line)
+}
