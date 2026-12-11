@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Hourly school closure feed collector.
 
-Primary: provincial education portals (official medu.ir domains).
-Fallback: the Ministry of Education's official public Telegram channel @irimedu.
+Primary: the Ministry of Education's official public Telegram channel @irimedu.
+It carries province-specific notices and consolidated provincial bulletins.
 Never replaces a previously collected feed with an empty result.
 """
-import json, re, time, hashlib, socket, urllib.request, urllib.parse
+import json, re, hashlib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 import jdatetime
@@ -29,8 +28,6 @@ PROVINCES = {
  "مازندران":"https://www.mazand.medu.ir/fa/","مرکزی":"https://www.markazi.medu.ir/fa/","هرمزگان":"https://www.hormozgan.medu.ir/fa/",
  "همدان":"https://www.hamedan.medu.ir/fa/","یزد":"https://www.yazd.medu.ir/fa/",
 }
-PORTALS = dict(PROVINCES)
-PORTALS["تهران - شهرستان‌ها"] = "https://www.teo.medu.ir/fa/"
 OFFICIAL_CHANNEL = "https://t.me/s/irimedu"
 HEADERS = {"User-Agent":"Mozilla/5.0 (compatible; OfoqShariSchoolFeed/1.0)",
            "Accept":"text/html,application/xhtml+xml"}
@@ -85,29 +82,70 @@ def gregorian_from_jalali(y,m,d):
 def jalali_year_for(gdate):
     return jdatetime.date.fromgregorian(date=gdate).year
 def parse_dates(text, post_date):
+    """Parse explicit dates and common Iranian closure ranges from official notices."""
     text = text.translate(DIGITS)
     found = []
     for m in re.finditer(r"(?<!\d)(14\d{2})[/-](\d{1,2})[/-](\d{1,2})(?!\d)", text):
-        try: found.append(jdatetime.date(int(m.group(1)),int(m.group(2)),int(m.group(3))).togregorian())
-        except ValueError: pass
+        try:
+            found.append(jdatetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).togregorian())
+        except ValueError:
+            pass
     for m in re.finditer(r"(\d{1,2})\s*(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?:ماه)?", text):
-        dt=gregorian_from_jalali(jalali_year_for(post_date),MONTHS[m.group(2)],int(m.group(1)))
-        if dt: found.append(dt)
-    if not found and re.search(r"فردا",text):
+        month = MONTHS[m.group(2)]
+        year = jalali_year_for(post_date)
+        dt = gregorian_from_jalali(year, month, int(m.group(1)))
+        if dt and dt < post_date - timedelta(days=45):
+            dt = gregorian_from_jalali(year + 1, month, int(m.group(1)))
+        if dt:
+            found.append(dt)
+
+    if not found and re.search(r"فردا", text):
         found.append(post_date + timedelta(days=1))
-    if not found and re.search(r"امروز",text):
+    if not found and re.search(r"امروز", text):
         found.append(post_date)
-    found=sorted(set(found))
-    if not found: return None,None
-    start=found[0]; end=found[-1]
-    # Support "تا پایان [ماه]" by extending to the Jalali month end.
-    month_end=re.search(r"تا\s+(?:پایان|آخر)\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)",text)
+
+    found = sorted(set(found))
+    start = found[0] if found else None
+    end = found[-1] if found else None
+
+    month_end = re.search(r"تا\s+(?:پایان|آخر)\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?:ماه)?", text)
     if month_end:
-        jy=jalali_year_for(start); jm=MONTHS[month_end.group(1)]
-        last_day=31 if jm<=6 else 30 if jm<=11 else (30 if jdatetime.j_is_leap(jy) else 29)
-        converted=gregorian_from_jalali(jy,jm,last_day)
-        if converted and converted>=start: end=converted
-    return start,end
+        target_month = MONTHS[month_end.group(1)]
+        anchor = start or post_date
+        year = jalali_year_for(anchor)
+        current_month = jdatetime.date.fromgregorian(date=anchor).month
+        if target_month < current_month:
+            year += 1
+        last_day = 31 if target_month <= 6 else 30 if target_month <= 11 else (30 if jdatetime.j_is_leap(year) else 29)
+        month_last = gregorian_from_jalali(year, target_month, last_day)
+        if month_last:
+            if start is None:
+                start = post_date
+            if month_last >= start:
+                end = month_last
+
+    duration_words = {
+        "یک": 1, "دو": 2, "سه": 3, "چهار": 4, "پنج": 5,
+        "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9,
+        "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13,
+        "چهارده": 14, "پانزده": 15
+    }
+    duration = re.search(r"به\s*مدت\s*(\d{1,2}|یک|دو|سه|چهار|پنج|شش|شیش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده)\s*روز", text)
+    if duration and start:
+        token = duration.group(1)
+        days = int(token) if token.isdigit() else duration_words[token]
+        end = max(end or start, start + timedelta(days=max(0, days - 1)))
+
+    if re.search(r"تا\s+(?:پایان|آخر)\s+هفته", text):
+        anchor = start or post_date
+        end_of_week = anchor + timedelta(days=(4 - anchor.weekday()) % 7)
+        if start is None:
+            start = post_date
+        end = max(end or start, end_of_week)
+
+    if start is None:
+        return None, None
+    return start, end or start
 def known_cities(province):
     path=ROOT/"www/js/cities.js"
     if not path.exists(): return []
@@ -170,88 +208,64 @@ def parse_official_channel(session):
                 item=make_notice(province,city,title,text,source_url,"مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",post_date)
                 if item: notices.append(item)
     return notices
-def portal_url_candidates(home):
-    """Try current .gov.ir addresses first, then legacy .medu.ir hostnames."""
-    parsed=urlparse(home)
-    host=(parsed.hostname or "").lower().removeprefix("www.")
-    sub=host.split(".")[0]
-    candidates=[
-        f"https://{sub}.medu.gov.ir/fa/",
-        f"https://{sub}.medu.ir/fa/",
+def self_test():
+    posted = date(2026, 12, 10)
+    checks = [
+        ("غیرحضوری شدن تمامی مدارس استان تهران تا پایان آذرماه", date(2026, 12, 10), date(2026, 12, 21)),
+        ("مدارس استان هرمزگان از شنبه ۲۱ آذرماه به مدت سه روز غیرحضوری شد", date(2026, 12, 12), date(2026, 12, 14)),
     ]
-    # Keep the configured address as a final fallback for non-standard portals.
-    candidates.append(home)
-    return list(dict.fromkeys(candidates))
-def parse_provincial_portals(session):
-    notices=[]; checked=[]; errors=[]
-    for province,configured_home in PORTALS.items():
-        province_name=province.replace(" - شهرستان‌ها","")
-        response=None; used_home=None; attempts=[]
-        for home in portal_url_candidates(configured_home):
-            try:
-                candidate=session.get(home,timeout=5)
-                candidate.raise_for_status()
-                response=candidate; used_home=home
-                break
-            except Exception as exc:
-                attempts.append({"url":home,"error":str(exc)[:120]})
-        if response is None:
-            errors.append({"province":province_name,"url":configured_home,
-                           "error":"All official portal host variants failed",
-                           "attempts":attempts[:3]})
-            continue
-        try:
-            soup=BeautifulSoup(response.text,"html.parser")
-            checked.append(province_name)
-            candidates={}
-            for a in soup.select("a[href]"):
-                title=norm(a.get_text(" ",strip=True)); href=urljoin(response.url,a.get("href",""))
-                host=(urlparse(href).hostname or "").lower()
-                if len(title)<5 or not (host.endswith("medu.ir") or host.endswith("medu.gov.ir") or host.endswith("tehranedu.ir")): continue
-                if re.search(r"(مدرسه|تعطیل|غیر.?حضوری|آموزش|دانش.?آموز)",title): candidates[href]=title
-            for article_url,title in list(candidates.items())[:20]:
-                try:
-                    article=session.get(article_url,timeout=4); article.raise_for_status()
-                    page=BeautifulSoup(article.text,"html.parser")
-                    date_node=page.select_one("time[datetime], time[content], meta[property='article:published_time']")
-                    post_date=date.today()
-                    if date_node:
-                        raw=date_node.get("datetime") or date_node.get("content")
-                        if raw:
-                            try: post_date=datetime.fromisoformat(raw.replace("Z","+00:00")).date()
-                            except Exception: pass
-                    for node in page(["script","style","nav","footer","header"]): node.decompose()
-                    body=norm(page.get_text(" ",strip=True)); combined=title+" "+body[:20000]
-                    if not CLOSURE.search(combined): continue
-                    item=make_notice(province_name,"*",title,combined,article_url,
-                        "اداره‌کل آموزش‌وپرورش "+province_name,post_date)
-                    if item: notices.append(item)
-                except Exception as exc:
-                    errors.append({"province":province_name,"url":article_url,"error":str(exc)[:150]})
-        except Exception as exc:
-            errors.append({"province":province_name,"url":used_home,"error":str(exc)[:150]})
-    return notices,checked,errors
+    for sample, expected_start, expected_end in checks:
+        actual = parse_dates(sample, posted)
+        if actual != (expected_start, expected_end):
+            raise SystemExit(f"Parser self-test failed: {sample!r}: {actual!r}")
+    print("School closure parser self-test passed.")
+
 def main():
-    session=requests.Session(); session.headers.update(HEADERS)
-    portal_notices,checked,errors=parse_provincial_portals(session)
-    channel_notices=[]; channel_error=None
-    try: channel_notices=parse_official_channel(session)
-    except Exception as exc: channel_error=str(exc)[:250]
-    old={}
+    import sys
+    if "--self-test" in sys.argv:
+        self_test()
+        return
+
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    channel_notices = []
+    channel_error = None
+    try:
+        channel_notices = parse_official_channel(session)
+    except Exception as exc:
+        channel_error = str(exc)[:250]
+
+    old = {}
     if OUT.exists():
         try:
-            for item in json.loads(OUT.read_text(encoding="utf-8")).get("notices",[]):
-                if item.get("id"): old[item["id"]]=item
-        except Exception: pass
-    fresh=portal_notices+channel_notices
-    for item in fresh: old[item["id"]]=item
-    # Do not erase a previously good feed when every source is temporarily unreachable.
-    payload={"schemaVersion":2,"updatedAt":datetime.now(timezone.utc).isoformat(),
-      "notices":sorted(old.values(),key=lambda x:x.get("date",""),reverse=True),
-      "collector":{"checkedPortals":checked,"checkedCount":len(checked),"portalAttempts":len(PORTALS),
-        "portalNoticeCount":len(portal_notices),"officialChannel":"@irimedu",
-        "officialChannelNoticeCount":len(channel_notices),"channelError":channel_error,
-        "errorCount":len(errors)+(1 if channel_error else 0),"errors":errors[:30]}}
-    OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps(payload["collector"],ensure_ascii=False))
-if __name__=="__main__": main()
+            for item in json.loads(OUT.read_text(encoding="utf-8")).get("notices", []):
+                if item.get("id"):
+                    old[item["id"]] = item
+        except Exception:
+            pass
+
+    for item in channel_notices:
+        old[item["id"]] = item
+
+    payload = {
+        "schemaVersion": 2,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "notices": sorted(old.values(), key=lambda x: x.get("date", ""), reverse=True),
+        "collector": {
+            "sourceMode": "official_ministry_telegram",
+            "officialChannel": "@irimedu",
+            "officialChannelNoticeCount": len(channel_notices),
+            "channelError": channel_error,
+            "errorCount": 1 if channel_error else 0,
+            "checkedPortals": [],
+            "checkedCount": 0,
+            "portalAttempts": 0,
+            "portalNoticeCount": 0,
+            "note": "Provincial portal polling is disabled because GitHub-hosted runners cannot reliably reach those hosts. The official Ministry channel publishes province-specific closure notices and consolidated provincial bulletins."
+        }
+    }
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(payload["collector"], ensure_ascii=False))
+
+if __name__ == "__main__":
+    main()
