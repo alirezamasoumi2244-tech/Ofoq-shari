@@ -126,8 +126,7 @@ body[data-mode="light"] .top h1{color:var(--text)}
 .back{display:inline-flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:.86rem}
 .back .ic{width:15px;height:15px}
 
-#nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;gap:3px;padding:3px 8px calc(3px + var(--sb));background:rgba(20,15,10,.95);border-top:1px solid var(--line);max-width:460px;margin:0 auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border-radius:11px;color:var(--muted);font-size:.63rem;line-height:1.15;font-weight:500;min-height:48px}
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;gap:3px;padding:3px 8px calc(3px + var(--sb));border-top:1px solid var(--line);max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border-radius:11px;color:var(--muted);font-size:.63rem;line-height:1.15;font-weight:500;min-height:48pxbackground:var(--card2);box-shadow:0 -5px 18px rgba(0,0,0,.18);}
 #nav button i{display:grid;place-items:center}
 #nav button i svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
 #nav button.on{color:var(--amber);background:var(--amber-soft)}
@@ -328,7 +327,7 @@ html:has(body[data-mode="light"]),body[data-mode="light"]{
 }
 
 body.amoled,body.amoled html{background:#000!important}
-body.amoled .focus,body.amoled .ptime,body.amoled .dock-btn,body.amoled .list,body.amoled .mi,body.amoled .card,body.amoled .form,body.amoled #nav{background:#0c0c0c!important;border-color:rgba(255,255,255,.1)}
+body.amoled .focus,body.amoled .ptime,body.amoled .dock-btn,body.amoled .list,body.amoled .mi,body.amoled .card,body.amoled .form,body.amoled #nav{border-color:rgba(255,255,255,.1)background:var(--card2);box-shadow:0 -5px 18px rgba(0,0,0,.18);}
 
 body.elder{--fs:1.18;--nav-h:80px}
 body.elder html{font-size:calc(19px * var(--fs))}
@@ -921,7 +920,7 @@ body.elder[data-mode="light"] .top h1,body.elder[data-mode="light"] .focus-name,
 body.elder[data-mode="light"] .card,body.elder[data-mode="light"] .mi,body.elder[data-mode="light"] .list,body.elder[data-mode="light"] .form,body.elder[data-mode="light"] .ptime,body.elder[data-mode="light"] .dock-btn{background:var(--card);color:var(--text);border-color:var(--line)}
 body.elder[data-mode="light"] .row,body.elder[data-mode="light"] .hint,body.elder[data-mode="light"] .date-line,body.elder[data-mode="light"] .lbl,body.elder[data-mode="light"] .pt-n,body.elder[data-mode="light"] .dock-btn{color:var(--muted)}
 body.elder[data-mode="light"] input,body.elder[data-mode="light"] textarea,body.elder[data-mode="light"] select{background:#fff!important;color:#17243b!important;border-color:#9aaac0!important}
-body.elder[data-mode="light"] #nav{background:rgba(248,250,255,.98);border-color:var(--line)}
+body.elder[data-mode="light"] #nav{border-color:var(--line)background:var(--card2);box-shadow:0 -5px 18px rgba(0,0,0,.18);}
 body.elder[data-mode="light"] #nav button{color:#42516a}
 body.elder[data-mode="light"] #nav button.on{color:#174a91;background:rgba(23,74,145,.10)}
 
@@ -954,8 +953,8 @@ body{background:transparent}
   background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
   border:1px solid rgba(230,240,255,.18);
   box-shadow:0 12px 34px rgba(3,10,24,.22),inset 0 1px 0 rgba(255,255,255,.20);
-  -webkit-backdrop-filter:blur(22px) saturate(155%);
-  backdrop-filter:blur(22px) saturate(155%);
+  
+  
 }
 .focus{
   background:
@@ -986,30 +985,30 @@ body{background:transparent}
   box-shadow:0 10px 26px rgba(235,151,126,.25),inset 0 1px 0 rgba(255,255,255,.55);
 }
 #nav{
-  background:rgba(18,27,43,.68);
+  
   border:1px solid rgba(230,240,255,.15);
   border-bottom:0;
   border-radius:22px 22px 0 0;
-  -webkit-backdrop-filter:blur(26px) saturate(170%);
-  backdrop-filter:blur(26px) saturate(170%);
-  box-shadow:0 -8px 32px rgba(2,8,20,.16);
-}
+  
+  
+  
+background:var(--card2);box-shadow:0 -5px 18px rgba(0,0,0,.18);}
 #nav button.on{background:rgba(255,194,123,.13);border:1px solid rgba(255,194,123,.18)}
 .back,.chip,.qibla-city,.focus-streak{
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  
+  
 }
 .form input,.form select,#cSearch,input,select,textarea{
   background:rgba(8,16,30,.34);
   border-color:rgba(220,235,255,.18);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
+  
+  
 }
 .btn.alt,.btn.ghost,.back,.stb{
   background:rgba(255,255,255,.075);
   border:1px solid rgba(230,240,255,.16);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  
+  
 }
 button,.mi,.dock-btn,.ptime{transition:transform .18s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
 .mi:active,.dock-btn:active,.ptime:active{transform:scale(.985)}
@@ -1033,13 +1032,13 @@ body[data-mode="light"] .ramadan,body[data-mode="light"] .mode-card{
   background:rgba(255,255,255,.68);
   border-color:rgba(89,111,148,.16);
   box-shadow:0 12px 30px rgba(66,89,126,.10),inset 0 1px 0 rgba(255,255,255,.9);
-  -webkit-backdrop-filter:blur(22px) saturate(150%);
-  backdrop-filter:blur(22px) saturate(150%);
+  
+  
 }
 body[data-mode="light"] .focus{
   background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,241,230,.72));
 }
-body[data-mode="light"] #nav{background:rgba(247,249,253,.76);border-color:rgba(89,111,148,.16)}
+body[data-mode="light"] #nav{border-color:rgba(89,111,148,.16)background:var(--card2);box-shadow:0 -5px 18px rgba(0,0,0,.18);}
 body[data-mode="light"] .form input,body[data-mode="light"] .form select,
 body[data-mode="light"] #cSearch,body[data-mode="light"] input,body[data-mode="light"] select,
 body[data-mode="light"] textarea{background:rgba(255,255,255,.72);color:var(--text);border-color:var(--line)}
@@ -1048,103 +1047,47 @@ body[data-mode="light"] .btn.alt,body[data-mode="light"] .btn.ghost,body[data-mo
 }
 
 
-/* 1.8.5.2 polish: softer Liquid Glass, less GPU-heavy blur, translucent ads */
-:root{
-  --glass-stroke:rgba(255,255,255,.22);
-  --glass-highlight:rgba(255,255,255,.38);
-}
-.focus,.hero,.next,.list,.card,.form,.mi,.ptime,.dock-btn,.ramadan,.qibla-card,.dhikr-card,.weather-detail,.mode-card{
-  -webkit-backdrop-filter:blur(7px) saturate(118%);
-  backdrop-filter:blur(7px) saturate(118%);
-  box-shadow:0 7px 20px rgba(18,34,58,.10),inset 0 1px 0 rgba(255,255,255,.30);
-}
-#nav{
-  -webkit-backdrop-filter:blur(9px) saturate(125%);
-  backdrop-filter:blur(9px) saturate(125%);
-  background:rgba(247,249,253,.78);
-  box-shadow:0 -4px 16px rgba(25,45,75,.08);
-}
-.focus::before,.card::before,.mi::before,.ptime::before{opacity:.32}
-.ad-slot,.ad-slot.loaded,#adSlotHome .ad-slot.loaded,#azanScreen .ad-slot.loaded,#adSlotCalendar .ad-slot.loaded{
-  background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.48))!important;
-  color:#26344b!important;
-  border:1px solid rgba(255,255,255,.62)!important;
-  border-radius:13px!important;
-  box-shadow:0 5px 14px rgba(50,75,110,.08),inset 0 1px 0 rgba(255,255,255,.85);
-  -webkit-backdrop-filter:blur(6px) saturate(120%);
-  backdrop-filter:blur(6px) saturate(120%);
-}
-.ad-slot img,.ad-slot iframe{border-radius:10px}
-button,.mi,.dock-btn,.ptime{transition:transform .12s ease,background-color .16s ease,border-color .16s ease}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-}
-body[data-mode="light"] #nav{background:rgba(248,250,255,.78)}
 
-
-/* Selective Liquid Glass — polished translucency without blanket GPU blur */
-#nav{
-  background:rgba(25,34,50,.58)!important;
-  border:1px solid rgba(255,255,255,.18)!important;
-  border-bottom:0!important;
-  box-shadow:0 -5px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.20)!important;
-  -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
-  backdrop-filter:blur(12px) saturate(145%)!important;
+/* Modern solid surfaces — no Liquid Glass; colors follow active mode */
+#nav{background:var(--card2);border-top:1px solid var(--line);box-shadow:0 -5px 18px rgba(0,0,0,.14)}
+#nav button.on{background:var(--amber-soft);color:var(--amber)}
+.home-reminders,.glass-surface{
+  background:var(--card);color:var(--text);border:1px solid var(--line);
+  border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.14);
 }
-#nav button{color:rgba(239,245,255,.78)}
-#nav button.on{
-  color:var(--amber)!important;background:rgba(255,255,255,.12)!important;
-  border:1px solid rgba(255,255,255,.20)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
-}
-.glass-surface,.hero2,.qrow .qbtn,.home-actions .btn{
-  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
-  border:1px solid rgba(255,255,255,.17);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 5px 16px rgba(0,0,0,.09);
-}
-.home-reminders{
-  border-radius:20px;padding:13px 14px;margin:12px 0 15px;
-  color:var(--text);contain:paint;
-}
+.home-reminders{padding:13px 14px;margin:12px 0 15px;contain:paint}
 .home-reminders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
 .home-reminders-head b{display:block;font-size:.94rem}
 .home-reminders-head small,.home-reminder-copy small{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}
-.home-reminders-all{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--text);font-size:.78rem}
-.home-reminder-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;text-align:right;border-top:1px solid rgba(255,255,255,.09)}
-.home-reminder-dot{width:34px;height:34px;flex:0 0 34px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:var(--amber)}
+.home-reminders-all{padding:6px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:.78rem}
+.home-reminder-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;text-align:right;border-top:1px solid var(--line)}
+.home-reminder-dot{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:var(--amber-soft);color:var(--amber)}
 .home-reminder-dot .ic{width:17px;height:17px}
 .home-reminder-copy{flex:1;min-width:0}
 .home-reminder-copy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem}
 .home-reminder-arrow{font-size:1.35rem;color:var(--muted)}
-.home-reminder-empty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:13px;background:rgba(255,255,255,.08);color:var(--amber);font-size:.84rem}
+.home-reminder-empty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--amber);font-size:.84rem}
 .home-reminder-empty .ic{width:17px;height:17px}
-body[data-mode="light"] #nav{
-  background:rgba(246,249,255,.68)!important;border-color:rgba(255,255,255,.78)!important;
-  box-shadow:0 -5px 18px rgba(56,75,110,.08),inset 0 1px 0 rgba(255,255,255,.86)!important;
-  -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
-  backdrop-filter:blur(12px) saturate(145%)!important;
+body[data-mode="light"]{
+  --bg:#f4f5f8;--bg2:#eceff4;--card:#ffffff;--card2:#e9edf3;
+  --line:rgba(45,58,78,.13);--text:#253044;--muted:#68758a;
+  --amber:#b87932;--amber2:#996126;--amber-soft:rgba(184,121,50,.12);
+  color-scheme:light;
+  background:linear-gradient(180deg,#f7f8fb 0%,#edf0f5 100%)!important;
 }
-body[data-mode="light"] #nav button{color:rgba(40,53,75,.76)}
-body[data-mode="light"] #nav button.on{color:var(--amber)!important;background:rgba(255,255,255,.52)!important;border-color:rgba(255,255,255,.84)!important}
-body[data-mode="light"] .glass-surface,
-body[data-mode="light"] .hero2,
-body[data-mode="light"] .qrow .qbtn,
-body[data-mode="light"] .home-actions .btn{
-  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(235,242,252,.54));
-  border-color:rgba(255,255,255,.82);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 5px 16px rgba(55,75,110,.07);
+body[data-mode="light"] #nav{background:var(--card2);border-color:var(--line);box-shadow:0 -5px 18px rgba(35,50,75,.08)}
+body[data-mode="light"] .home-reminders,body[data-mode="light"] .glass-surface,
+body[data-mode="light"] .hero,body[data-mode="light"] .next,body[data-mode="light"] .list,
+body[data-mode="light"] .card,body[data-mode="light"] .form,body[data-mode="light"] .mi,
+body[data-mode="light"] .ptime,body[data-mode="light"] .dock-btn,body[data-mode="light"] .ramadan,
+body[data-mode="light"] .mode-card{
+  background:var(--card);border-color:var(--line);
+  box-shadow:0 6px 18px rgba(35,50,75,.07);
 }
-body[data-mode="light"] .home-reminder-row{border-top-color:rgba(45,65,95,.10)}
-body[data-mode="light"] .home-reminder-dot{background:rgba(65,100,150,.10)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #nav{background:rgba(25,34,50,.94)!important}
-  body[data-mode="light"] #nav{background:rgba(246,249,255,.96)!important}
-}
-@media(prefers-reduced-transparency:reduce){
-  #nav{background:rgba(25,34,50,.94)!important}
-  body[data-mode="light"] #nav{background:rgba(246,249,255,.96)!important}
-  .glass-surface,.hero2,.qrow .qbtn,.home-actions .btn{backdrop-filter:none;-webkit-backdrop-filter:none}
-}
-@media(prefers-reduced-motion:reduce){
-  .home-reminder-row,.home-reminders-all{transition:none!important}
+body[data-mode="light"] .focus{background:linear-gradient(155deg,#fff7ed,#f3e9dc);border-color:rgba(184,121,50,.22);box-shadow:0 8px 22px rgba(35,50,75,.08)}
+body[data-mode="light"] .focus-name,body[data-mode="light"] .ptime.on .pt-t,body[data-mode="light"] .top h1{color:var(--text)}
+body[data-mode="light"] .btn.alt,body[data-mode="light"] .btn.ghost,body[data-mode="light"] .back,
+body[data-mode="light"] .form input,body[data-mode="light"] .form select,
+body[data-mode="light"] input,body[data-mode="light"] select,body[data-mode="light"] textarea{
+ background:var(--card2);color:var(--text);border-color:var(--line)
 }
