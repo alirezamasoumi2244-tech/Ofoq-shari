@@ -1,6 +1,8 @@
 package com.ofoqshari.bz
 
 import android.content.Intent
+import android.graphics.Color
+import android.view.View
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -12,6 +14,14 @@ class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(AzanPlugin::class.java)
         super.onCreate(savedInstanceState)
+        // Transparent status bar: let the light app background continue behind system icons.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            window.statusBarColor = Color.TRANSPARENT
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            window.decorView.systemUiVisibility =
+                window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
         try {
             Adivery.setLoggingEnabled(true)
             Adivery.configure(application, "4a24d53f-b4ae-47dc-a3a3-7417ed51894f")
