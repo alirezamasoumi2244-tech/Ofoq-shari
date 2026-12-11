@@ -662,8 +662,9 @@
     const homeMs = cityNow(p.tz).getTime();
     const occ = occOf(parts(_fP, homeMs), hijriPartsFor(homeMs));
     const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';
-    const homeReminders = reminderItems().filter(x => Number(x.timestamp) > now).sort((a,b) => a.timestamp-b.timestamp).slice(0, 3);
-    const reminderHomeHtml = '<section class="home-reminders glass-surface"><div class="home-reminders-head"><div><b>یادآوری‌های پیشِ رو</b><small>' + (homeReminders.length ? fa(reminderItems().filter(x => Number(x.timestamp) > now).length) + ' یادآوری فعال' : 'جلسه‌ها و کارهای مهمت را فراموش نکن') + '</small></div><button class="home-reminders-all" onclick="go(\'reminders\')">همه</button></div>' +
+    const allHomeReminders = reminderItems().filter(x => Number(x.timestamp) > now).sort((a,b) => a.timestamp-b.timestamp);
+    const homeReminders = allHomeReminders.slice(0, 3);
+    const reminderHomeHtml = '<section class="home-reminders glass-surface"><div class="home-reminders-head"><div><b>یادآوری‌های پیشِ رو</b><small>' + (homeReminders.length ? fa(allHomeReminders.length) + ' یادآوری فعال' : 'جلسه‌ها و کارهای مهمت را فراموش نکن') + '</small></div><button class="home-reminders-all" onclick="go(\'reminders\')">همه</button></div>' +
       (homeReminders.length ? homeReminders.map(x => '<button class="home-reminder-row" onclick="go(\'reminders\')"><span class="home-reminder-dot">' + ic('clock') + '</span><span class="home-reminder-copy"><b>' + esc(x.title) + '</b><small>' + esc(new Date(x.timestamp).toLocaleString('fa-IR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) + '</small></span><span class="home-reminder-arrow">›</span></button>').join('') : '<button class="home-reminder-empty" onclick="go(\'reminders\')">' + ic('plus') + ' افزودن یادآوری جدید</button>') + '</section>';
     const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
     let ramadan = '';
