@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-10T19:10:11.702059+00:00",
+  "updatedAt": "2026-12-11T07:39:30.030914+00:00",
   "notices": [
     {
       "id": "auto-b0a82052c294d2af34",
@@ -31,594 +31,636 @@
         "همه مقاطع"
       ],
       "date": "2026-12-12",
-      "endAt": "2026-12-12",
+      "endAt": "2026-12-14",
       "mode": "غیرحضوری",
       "title": "🛑 مدارس استان هرمزگان از شنبه ۲۱ آذرماه به مدت سه روز غیرحضوری شد 🔹 فعالیت تمامی مدارس استان هرمزگان از روز شنبه ۲۱ آذرماه به مدت سه روز غیرحضوری خواه",
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13162"
+    },
+    {
+      "id": "auto-2b682aa873208cb36a",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "سیستان و بلوچستان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ سیستان و بلوچستان تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع ب",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13159"
+    },
+    {
+      "id": "auto-19e52adae1553615a1",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "لرستان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ لرستان تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بیماری آنفلو",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13161"
+    },
+    {
+      "id": "auto-f1ccbbf5e30bb2059e",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "چهارمحال و بختیاری",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ چهارمحال و بختیاری تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع ",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13164"
+    },
+    {
+      "id": "auto-9b5537a5e146b95970",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان تهران تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بیماری آنفلوان",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13165"
+    },
+    {
+      "id": "auto-33a1a3bf51aef1d0a9",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قزوین",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌های قزوین و کرمان تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بی",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13166"
+    },
+    {
+      "id": "auto-2b11dfd63fa7cce640",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کرمان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌های قزوین و کرمان تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بی",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13166"
+    },
+    {
+      "id": "auto-fce9846d0f8a6b12e1",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قم",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ قم تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بیماری آنفلوانزا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13167"
+    },
+    {
+      "id": "auto-0bb06d4260998bc094",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "یزد",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ یزد تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بیماری آنفلوانز",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13169"
+    },
+    {
+      "id": "auto-136414c5f23a5afebf",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اصفهان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن تمامی مدارس استان‌ اصفهان تا پایان آذرماه 🔹 این تصمیم با هدف مدیریت بهینه مصرف انرژی به ویژه گاز و برق و کنترل و مهار شیوع بیماری آنفلو",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13170"
+    },
+    {
+      "id": "auto-f67973eb792c21c7a6",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "آذربایجان شرقی",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-62f825a19f14abea32",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "آذربایجان غربی",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-16a23e368868daa9c9",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "چهارمحال و بختیاری",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-b5f79dddb31cfb12a4",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "خراسان جنوبی",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-77939c1879e3a925a0",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "سیستان و بلوچستان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-f0769894e898f9cd92",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کهگیلویه و بویراحمد",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-868e9dc633d2a0362b",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-ffe5f2d4e714aad5c8",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "البرز",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-0590b0d0fd2db009db",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اردبیل",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-97a44f641d571ac132",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اصفهان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-7cb10fe32fe0479208",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "ایلام",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-9916d88dfcfec41eeb",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "بوشهر",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-6a2f77215c042fc5f8",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "خوزستان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-0c906c6da7cec3dbac",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "فارس",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-da289b13b4c3dae101",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قزوین",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-17881f0fe9c575c4b9",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قم",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-15c6af4071ef183c1d",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کردستان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-1ddab572ee280f3c78",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کرمان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-2528efe1c3b91e58bd",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کرمانشاه",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-23f33128a8d81fe0c0",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "گیلان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-0b98ae027b2cf933a4",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "لرستان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-3ef762ffced3f5e773",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "مرکزی",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-a3a3c51fba50a02678",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "هرمزگان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-1461a03793a9c16dad",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "همدان",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
+    },
+    {
+      "id": "auto-6aaf6720f51bb9fb1c",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "یزد",
+      "city": "*",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-10",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۱۹ آذرماه ۱۴۰۵ 🔹 اطلاعیه اداره‌کل آموزش‌وپرورش استان‌ها: آموزش در تمامی مدارس آذربایجان شرقی، آذربایجا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13174"
     }
   ],
   "collector": {
+    "sourceMode": "official_ministry_telegram",
+    "officialChannel": "@irimedu",
+    "officialChannelNoticeCount": 35,
+    "channelError": null,
+    "errorCount": 0,
     "checkedPortals": [],
     "checkedCount": 0,
-    "portalAttempts": 32,
+    "portalAttempts": 0,
     "portalNoticeCount": 0,
-    "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
-    "channelError": null,
-    "errorCount": 32,
-    "errors": [
-      {
-        "province": "آذربایجان شرقی",
-        "url": "https://www.ea.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://ea.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='ea.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
-          },
-          {
-            "url": "https://ea.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='ea.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
-          },
-          {
-            "url": "https://www.ea.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.ea.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          }
-        ]
-      },
-      {
-        "province": "آذربایجان غربی",
-        "url": "https://www.wa.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://wa.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='wa.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
-          },
-          {
-            "url": "https://wa.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='wa.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
-          },
-          {
-            "url": "https://www.wa.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.wa.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          }
-        ]
-      },
-      {
-        "province": "اردبیل",
-        "url": "https://www.arta.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://arta.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='arta.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
-          },
-          {
-            "url": "https://arta.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='arta.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
-          },
-          {
-            "url": "https://www.arta.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.arta.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          }
-        ]
-      },
-      {
-        "province": "اصفهان",
-        "url": "https://www.isf.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://isf.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='isf.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
-          },
-          {
-            "url": "https://isf.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='isf.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
-          },
-          {
-            "url": "https://www.isf.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.isf.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          }
-        ]
-      },
-      {
-        "province": "البرز",
-        "url": "https://www.alborz.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://alborz.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='alborz.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://alborz.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='alborz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.alborz.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.alborz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "ایلام",
-        "url": "https://www.ilam.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://ilam.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='ilam.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
-          },
-          {
-            "url": "https://ilam.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='ilam.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
-          },
-          {
-            "url": "https://www.ilam.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.ilam.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          }
-        ]
-      },
-      {
-        "province": "بوشهر",
-        "url": "https://www.bushehr.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://bushehr.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='bushehr.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
-          },
-          {
-            "url": "https://bushehr.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='bushehr.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          },
-          {
-            "url": "https://www.bushehr.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.bushehr.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
-          }
-        ]
-      },
-      {
-        "province": "تهران",
-        "url": "https://www.tehranedu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://tehranedu.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='tehranedu.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeo"
-          },
-          {
-            "url": "https://tehranedu.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='tehranedu.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
-          },
-          {
-            "url": "https://www.tehranedu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.tehranedu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
-          }
-        ]
-      },
-      {
-        "province": "چهارمحال و بختیاری",
-        "url": "https://www.chb.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://chb.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='chb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
-          },
-          {
-            "url": "https://chb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='chb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
-          },
-          {
-            "url": "https://www.chb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.chb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          }
-        ]
-      },
-      {
-        "province": "خراسان جنوبی",
-        "url": "https://www.skh.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://skh.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='skh.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
-          },
-          {
-            "url": "https://skh.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='skh.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
-          },
-          {
-            "url": "https://www.skh.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.skh.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          }
-        ]
-      },
-      {
-        "province": "خراسان رضوی",
-        "url": "https://www.razavi.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://razavi.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='razavi.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://razavi.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='razavi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.razavi.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.razavi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "خراسان شمالی",
-        "url": "https://www.khn.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://khn.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='khn.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
-          },
-          {
-            "url": "https://khn.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='khn.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
-          },
-          {
-            "url": "https://www.khn.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.khn.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          }
-        ]
-      },
-      {
-        "province": "خوزستان",
-        "url": "https://www.khouz.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://khouz.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='khouz.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutEr"
-          },
-          {
-            "url": "https://khouz.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='khouz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError("
-          },
-          {
-            "url": "https://www.khouz.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.khouz.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
-          }
-        ]
-      },
-      {
-        "province": "زنجان",
-        "url": "https://www.zanjan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://zanjan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='zanjan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://zanjan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='zanjan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.zanjan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.zanjan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "سمنان",
-        "url": "https://www.semnan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://semnan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='semnan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://semnan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='semnan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.semnan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.semnan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "سیستان و بلوچستان",
-        "url": "https://www.sb.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://sb.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='sb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
-          },
-          {
-            "url": "https://sb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='sb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
-          },
-          {
-            "url": "https://www.sb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.sb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          }
-        ]
-      },
-      {
-        "province": "فارس",
-        "url": "https://www.fars.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://fars.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='fars.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
-          },
-          {
-            "url": "https://fars.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='fars.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
-          },
-          {
-            "url": "https://www.fars.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.fars.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          }
-        ]
-      },
-      {
-        "province": "قزوین",
-        "url": "https://www.caspian.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://caspian.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='caspian.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
-          },
-          {
-            "url": "https://caspian.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='caspian.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          },
-          {
-            "url": "https://www.caspian.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.caspian.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
-          }
-        ]
-      },
-      {
-        "province": "قم",
-        "url": "https://www.qom.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://qom.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='qom.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErro"
-          },
-          {
-            "url": "https://qom.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='qom.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"H"
-          },
-          {
-            "url": "https://www.qom.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.qom.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          }
-        ]
-      },
-      {
-        "province": "کردستان",
-        "url": "https://www.kurd.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://kurd.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kurd.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutErr"
-          },
-          {
-            "url": "https://kurd.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kurd.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\""
-          },
-          {
-            "url": "https://www.kurd.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.kurd.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          }
-        ]
-      },
-      {
-        "province": "کرمان",
-        "url": "https://www.kerman.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://kerman.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kerman.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://kerman.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kerman.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.kerman.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.kerman.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "کرمانشاه",
-        "url": "https://www.kermanshah.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://kermanshah.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kermanshah.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTime"
-          },
-          {
-            "url": "https://kermanshah.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kermanshah.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          },
-          {
-            "url": "https://www.kermanshah.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.kermanshah.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolut"
-          }
-        ]
-      },
-      {
-        "province": "کهگیلویه و بویراحمد",
-        "url": "https://www.kb.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://kb.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kb.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutError"
-          },
-          {
-            "url": "https://kb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='kb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError(\"HT"
-          },
-          {
-            "url": "https://www.kb.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.kb.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          }
-        ]
-      },
-      {
-        "province": "گلستان",
-        "url": "https://www.golestan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://golestan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='golestan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeou"
-          },
-          {
-            "url": "https://golestan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='golestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          },
-          {
-            "url": "https://www.golestan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.golestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutio"
-          }
-        ]
-      },
-      {
-        "province": "گیلان",
-        "url": "https://www.guilan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://guilan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='guilan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://guilan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='guilan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.guilan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.guilan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "لرستان",
-        "url": "https://www.lorestan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://lorestan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='lorestan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeou"
-          },
-          {
-            "url": "https://lorestan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='lorestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErr"
-          },
-          {
-            "url": "https://www.lorestan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.lorestan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutio"
-          }
-        ]
-      },
-      {
-        "province": "مازندران",
-        "url": "https://www.mazand.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://mazand.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='mazand.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeoutE"
-          },
-          {
-            "url": "https://mazand.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='mazand.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionError"
-          },
-          {
-            "url": "https://www.mazand.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.mazand.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionE"
-          }
-        ]
-      },
-      {
-        "province": "مرکزی",
-        "url": "https://www.markazi.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://markazi.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='markazi.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
-          },
-          {
-            "url": "https://markazi.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='markazi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          },
-          {
-            "url": "https://www.markazi.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.markazi.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
-          }
-        ]
-      },
-      {
-        "province": "هرمزگان",
-        "url": "https://www.hormozgan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://hormozgan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='hormozgan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeo"
-          },
-          {
-            "url": "https://hormozgan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='hormozgan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionEr"
-          },
-          {
-            "url": "https://www.hormozgan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.hormozgan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResoluti"
-          }
-        ]
-      },
-      {
-        "province": "همدان",
-        "url": "https://www.hamedan.medu.ir/fa/",
-        "error": "All official portal host variants failed",
-        "attempts": [
-          {
-            "url": "https://hamedan.medu.gov.ir/fa/",
-            "error": "HTTPSConnectionPool(host='hamedan.medu.gov.ir', port=443): Max retries exceeded with url: /fa/ (Caused by ConnectTimeout"
-          },
-          {
-            "url": "https://hamedan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='hamedan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolutionErro"
-          },
-          {
-            "url": "https://www.hamedan.medu.ir/fa/",
-            "error": "HTTPSConnectionPool(host='www.hamedan.medu.ir', port=443): Max retries exceeded with url: /fa/ (Caused by NameResolution"
-          }
-        ]
-      }
-    ]
+    "note": "Provincial portal polling is disabled because GitHub-hosted runners cannot reliably reach those hosts. The official Ministry channel publishes province-specific closure notices and consolidated provincial bulletins."
   }
 }
