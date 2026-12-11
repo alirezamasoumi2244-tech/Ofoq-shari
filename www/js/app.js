@@ -662,6 +662,9 @@
     const homeMs = cityNow(p.tz).getTime();
     const occ = occOf(parts(_fP, homeMs), hijriPartsFor(homeMs));
     const occHtml = occ.length ? '<div class="chip-row">' + occ.map(o => '<span class="chip">' + esc(o.text) + '</span>').join('') + '</div>' : '';
+    const homeReminders = reminderItems().filter(x => Number(x.timestamp) > now).sort((a,b) => a.timestamp-b.timestamp).slice(0, 3);
+    const reminderHomeHtml = '<section class="home-reminders glass-surface"><div class="home-reminders-head"><div><b>یادآوری‌های پیشِ رو</b><small>' + (homeReminders.length ? fa(reminderItems().filter(x => Number(x.timestamp) > now).length) + ' یادآوری فعال' : 'جلسه‌ها و کارهای مهمت را فراموش نکن') + '</small></div><button class="home-reminders-all" onclick="go(\'reminders\')">همه</button></div>' +
+      (homeReminders.length ? homeReminders.map(x => '<button class="home-reminder-row" onclick="go(\'reminders\')"><span class="home-reminder-dot">' + ic('clock') + '</span><span class="home-reminder-copy"><b>' + esc(x.title) + '</b><small>' + esc(new Date(x.timestamp).toLocaleString('fa-IR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) + '</small></span><span class="home-reminder-arrow">›</span></button>').join('') : '<button class="home-reminder-empty" onclick="go(\'reminders\')">' + ic('plus') + ' افزودن یادآوری جدید</button>') + '</section>';
     const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
     let ramadan = '';
     if (S.ramadanMode && tms.imsak && tms.maghrib) {
@@ -706,7 +709,7 @@
         (S.showProgress !== false ? '<div class="prog-wrap"><div class="prog-bar" id="progBar"></div><div class="prog-lbl" id="progLbl"></div></div>' : '') +
       '</section>' +
       '<div class="quick home-actions"><button class="btn alt mosque-home-btn" onclick="go(&quot;mosques&quot;)">' + ic('pin') + ' مسجد‌یاب و نقشه مسجدها</button><button class="btn alt quran-home-btn" onclick="go(&quot;quran&quot;)">' + ic('book-open') + ' قرآن کریم</button></div><div class="qrow">' + q('namazMode', ic('check'), 'نماز', true) + q('dhikr', ic('moon'), 'ذکر') + q('duas', ic('mic'), 'ادعیه') + q('week', ic('clock'), 'اوقات هفته') + '</div>' +
-      goalHtml +
+      goalHtml + reminderHomeHtml +
       '<h2>اوقات امروز</h2><section class="tlist">' + rows + '</section>' +
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
