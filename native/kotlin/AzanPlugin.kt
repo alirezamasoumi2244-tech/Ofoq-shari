@@ -115,6 +115,38 @@ class AzanPlugin : Plugin() {
 
 
     @PluginMethod
+    fun scheduleReminder(call: PluginCall) {
+        try {
+            val id = call.getString("id")?.trim().orEmpty()
+            val title = call.getString("title")?.trim().orEmpty()
+            val note = call.getString("note")?.trim().orEmpty()
+            val at = call.getLong("timestamp") ?: 0L
+            val mode = call.getString("mode") ?: "notification"
+            if (id.isBlank() || title.isBlank() || at <= System.currentTimeMillis()) {
+                call.reject("عنوان و زمان آینده برای یادآوری لازم است.")
+                return
+            }
+            if (mode !in setOf("notification", "sound", "both")) {
+                call.reject("روش یادآوری معتبر نیست.")
+                return
+            }
+            ReminderScheduler.schedule(context, org.json.JSONObject()
+                .put("id", id).put("title", title).put("note", note)
+                .put("timestamp", at).put("mode", mode))
+            call.resolve(JSObject().put("scheduled", true))
+        } catch (e: Exception) { call.reject(e.message ?: "reminder schedule failed") }
+    }
+
+    @PluginMethod
+    fun cancelReminder(call: PluginCall) {
+        try {
+            val id = call.getString("id")?.trim().orEmpty()
+            if (id.isNotBlank()) ReminderScheduler.cancel(context, id)
+            call.resolve(JSObject().put("cancelled", true))
+        } catch (e: Exception) { call.reject(e.message ?: "reminder cancel failed") }
+    }
+
+    @PluginMethod
     fun schedule(call: PluginCall) {
         try {
             val events = call.getString("events") ?: "[]"
