@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-12T19:39:47.152378+00:00",
+  "updatedAt": "2026-12-13T08:35:18.482839+00:00",
   "notices": [
+    {
+      "id": "auto-f111dbcb1c08813706",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "مرکزی",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-19",
+      "endAt": "2026-12-19",
+      "mode": "غیرحضوری",
+      "title": "اطلاعیهضرورت پیگیری و نظارت بر تکمیل مرحله مدرسه‌ای برنامه شناسایی معلمان نمونه 🔹 با توجه به نزدیک‌شدن به پایان مرحله مدرسه‌ای برنامه شناسایی معلمان ن",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13261"
+    },
     {
       "id": "auto-b0a82052c294d2af34",
       "type": "school_closure",
@@ -37,6 +55,42 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13162"
+    },
+    {
+      "id": "auto-089113540fa907ae97",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "تهران",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-12",
+      "endAt": "2026-12-12",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش شنبه ۲۱ آذرماه ۱۴۰۵ 🔹 مرکز ارزشیابی و تضمین کیفیت نظام آموزش‌وپرورش اعلام کرد آزمون‌های هماهنگ کشوری پایه دواز",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13265"
+    },
+    {
+      "id": "auto-07dbf13362e61c9e9a",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "خوزستان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-12",
+      "endAt": "2026-12-12",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش شنبه ۲۱ آذرماه ۱۴۰۵ 🔹 مرکز ارزشیابی و تضمین کیفیت نظام آموزش‌وپرورش اعلام کرد آزمون‌های هماهنگ کشوری پایه دواز",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13265"
     },
     {
       "id": "auto-2b682aa873208cb36a",
@@ -654,7 +708,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 0,
+    "officialChannelNoticeCount": 3,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
