@@ -93,7 +93,7 @@
     vibratePre: true,        // vibrate on pre-azan notification
     preOnlyEnabledAzan: true // only pre-notify for azans that are enabled
   };
-  const APP_VERSION = '1.8.5.2';
+  const APP_VERSION = '1.8.8';
 
   // Guard startup against Android WebViews with incomplete ICU calendar support.
   function safeDateTimeFormat(locale, options) {
@@ -667,6 +667,7 @@
     const reminderHomeHtml = '<section class="home-reminders glass-surface"><div class="home-reminders-head"><div><b>یادآوری‌های پیشِ رو</b><small>' + (homeReminders.length ? fa(allHomeReminders.length) + ' یادآوری فعال' : 'جلسه‌ها و کارهای مهمت را فراموش نکن') + '</small></div><button class="home-reminders-all" onclick="go(\'reminders\')">همه</button></div>' +
       (homeReminders.length ? homeReminders.map(x => '<button class="home-reminder-row" onclick="go(\'reminders\')"><span class="home-reminder-dot">' + ic('clock') + '</span><span class="home-reminder-copy"><b>' + esc(x.title) + '</b><small>' + esc(new Date(x.timestamp).toLocaleString('fa-IR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) + '</small></span><span class="home-reminder-arrow">›</span></button>').join('') : '<button class="home-reminder-empty" onclick="go(\'reminders\')">' + ic('plus') + ' افزودن یادآوری جدید</button>') + '</section>';
     const weatherHtml = window.OfoqFeatures ? window.OfoqFeatures.weatherCard(p) : '';
+    const liveWorldHtml = window.OfoqLiveWorld ? window.OfoqLiveWorld.html() : '';
     let ramadan = '';
     if (S.ramadanMode && tms.imsak && tms.maghrib) {
       let focus = null;
@@ -702,7 +703,7 @@
         '<button class="ibtn" onclick="go(\'settings\')" aria-label="تنظیمات">' + ic('gear') + '</button>' +
       '</header>' +
       '<div class="date-line"><span>' + esc(d.shamsi) + '</span><span class="sep">·</span><span>' + esc(d.qamari) + '</span></div>' +
-      adSlotHtml('adSlotHome') + occHtml + weatherHtml + ramadan +
+      adSlotHtml('adSlotHome') + occHtml + weatherHtml + liveWorldHtml + ramadan +
       '<section class="hero2">' +
         '<div><div class="focus-label">اذان بعدی</div><div class="focus-name" id="nxName">' + (nx ? SHORT[nx.key] : '—') + '</div>' +
         (streak ? '<div class="focus-streak">پیوستگی ' + fa(streak) + ' روز</div>' : '') + '</div>' +
@@ -714,6 +715,7 @@
       '<h2>اوقات امروز</h2><section class="tlist">' + rows + '</section>' +
       '<div class="quick home-actions"><button class="btn alt" id="copyTimes">کپی اوقات</button><button class="btn alt" id="shareTimesHome">اشتراک</button></div>' +
       '<h2>تقویم</h2><section class="card cal" id="calHost">' + calHtml() + '</section>';
+    if (window.OfoqLiveWorld) window.OfoqLiveWorld.mountHome({ city: p, prayer: nx ? nx.key : '' });
     tick();
     // bind prayer checks
     app.querySelectorAll('[data-pray]').forEach(btn => {
@@ -1528,7 +1530,7 @@ function renderFaq() {
   }
 
 
-  function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.5', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
+  function renderFeaturePage() { const p = place(), t = timesFor(dayStart(p, 0), p); if (window.OfoqFeatures) window.OfoqFeatures.render(page, app, { city: p, version: '1.8.8', times: { imsak: t.imsak ? hm(t.imsak.min) : '—', maghrib: hm(t.maghrib.min) } }); else app.innerHTML = header('امکانات جدید', 'tools') + '<p class="hint">امکانات در حال بارگذاری است.</p>'; }
   const R = { weather: renderFeaturePage, quran: renderFeaturePage, mosques: renderFeaturePage, ramadan: renderFeaturePage, widgets: renderFeaturePage, home: renderHome, times: renderTimes, settings: renderSettings, city: renderCity, azan: renderAzan, muezzin: renderMuezzin, notif: renderNotif, about: renderAbout, setup: renderSetup, method: renderMethod, qibla: renderQibla, display: renderDisplay, backup: renderBackup, privacy: renderPrivacy, tools: renderTools, calendar: renderCalendar, dhikr: renderDhikr, rakat: renderRakat, qada: renderQada, duas: renderDuas, names: renderNames, wudu: renderWudu, convert: renderConvert, week: renderWeek, faq: renderFaq, compare: renderCompare, reminders: renderReminders };
   function render() {
     (R[page] || renderHome)();
@@ -2094,6 +2096,7 @@ function renderFaq() {
     if (!S.setupDone) page = 'setup';
     stack = [page]; try { history.replaceState({ i: 0 }, ''); } catch (e) {}
     render(); window.__OFOQ_APP_STARTED = true;
+    window.dispatchEvent(new Event('ofoq:ready'));
     if (window.__OFOQ_BOOT_TIMER) clearTimeout(window.__OFOQ_BOOT_TIMER);
     if (S.setupDone) schedule();
     setInterval(tick, 1000); setInterval(pollAzan, 1000);
