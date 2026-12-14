@@ -4,11 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#140f0a">
-  <meta name="app-version" content="1.8.5">
+  <meta name="app-version" content="1.8.8">
   <title>افق شرعی</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/live-world.css">
+  <style>
+    #ofoqSplash{position:fixed;inset:0;z-index:100000;background:#071426;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease}
+    #ofoqSplash[hidden]{display:none}
+    #ofoqSplash img{width:100%;height:100%;object-fit:cover;display:block}
+    #ofoqSplash.is-leaving{opacity:0;pointer-events:none}
+  </style>
 </head>
 <body>
+  <div id="ofoqSplash" role="status" aria-label="در حال آماده‌سازی افق شرعی"><img src="assets/ofoq-splash.webp" alt="افق شرعی"></div>
   <main id="app" class="enter"></main>
   <nav id="nav"></nav>
   <script>
@@ -40,7 +48,7 @@
           Array.prototype.map.call(document.scripts, function (s) { return s.src ? s.src.split('/').pop() : 'inline'; }).join('، '));
       }, 12000);
       var files = ['js/praytimes.js', 'js/cities.js', 'js/content.js', 'js/native.js',
-        'js/edition-features.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'];
+        'js/edition-features.js', 'js/live-world.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'];
       function loadNext(i) {
         if (i >= files.length) {
           stage = 'اجرای برنامه';
@@ -53,6 +61,16 @@
         script.onerror = function () { fail('فایل جاوااسکریپت پیدا نشد یا قابل خواندن نیست: ' + files[i]); };
         document.body.appendChild(script);
       }
+      var splashStarted = Date.now(), appReady = false, splashTimerDone = false;
+      function closeSplashWhenReady() {
+        if (!appReady || !splashTimerDone) return;
+        var splash = document.getElementById('ofoqSplash');
+        if (!splash) return;
+        splash.classList.add('is-leaving');
+        setTimeout(function(){ splash.hidden = true; }, 380);
+      }
+      window.addEventListener('ofoq:ready', function(){ appReady = true; closeSplashWhenReady(); }, {once:true});
+      setTimeout(function(){ splashTimerDone = true; closeSplashWhenReady(); }, Math.max(0, 5000 - (Date.now() - splashStarted)));
       window.__OFOQ_BOOT_TIMER = timer;
       loadNext(0);
     })();
