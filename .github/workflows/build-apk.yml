@@ -4,7 +4,7 @@ name: Build Ofoq Shari APK (1.8.8)
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.8-from-1.8.5.1]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.5.2-from-1.8.5.1]
 
 jobs:
   build:
@@ -139,7 +139,7 @@ jobs:
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Could not set version metadata (versionCode matches={code_count}, versionName matches={name_count})")
           path.write_text(source, encoding="utf-8")
-          print("Release metadata set: versionCode=1852, versionName=1.8.5.2")
+          print("Release metadata set: versionCode=1880, versionName=1.8.8")
           PY
 
           grep -n "versionCode\|versionName" android/app/build.gradle
