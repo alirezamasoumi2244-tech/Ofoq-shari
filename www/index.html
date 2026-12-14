@@ -108,7 +108,7 @@
         stage = 'بارگذاری ' + files[i]; setProgress(8 + (i / files.length) * 84, 'در حال بارگذاری ' + labels[i] + '…');
         var script = document.createElement('script'); script.src = files[i];
         script.onload = function () { completed = i + 1; setProgress(8 + (completed / files.length) * 84, labels[i] + ' آماده شد'); loadNext(i + 1); };
-        script.onerror = function () { if (stageEl) stageEl.textContent = 'بارگذاری ' + files[i] + ' با مشکل روبه‌رو شد'; loadNext(i + 1); };
+        script.onerror = function () { allScriptsReady = false; if (stageEl) stageEl.textContent = 'بارگذاری ' + files[i] + ' ناموفق بود؛ برای جلوگیری از نمایش ناقص برنامه، اسپلش حفظ شد.'; if (progressEl) progressEl.style.background = '#e5a05d'; };
         document.body.appendChild(script);
       }
       splashWeather(); setInterval(splashWeather, 30000);
