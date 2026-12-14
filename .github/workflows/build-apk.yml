@@ -58,6 +58,7 @@ jobs:
           node --check www/js/app.js
           node --check www/js/native.js
           node --check www/js/edition-features.js
+          node --check www/js/live-world.js
           node --check www/js/school-closures.js
           node --check www/js/update-notifier.js
 
