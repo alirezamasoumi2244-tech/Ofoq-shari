@@ -71,3 +71,50 @@ body[data-mode="light"] .live-world{background:#e4eee9;border-color:rgba(25,120,
 .live-world-scene .world-clouds{filter:blur(7px)}
 .live-world[data-time="night"] .world-atmosphere{background:linear-gradient(180deg,rgba(5,13,32,.12),rgba(4,12,28,.34))}
 @media(prefers-reduced-motion:reduce){.live-world-scene,.live-world-scene *{animation:none!important;transition:none!important}}
+
+/* Photorealistic live mosque scene */
+.live-world-scene{
+  height:clamp(290px,82vw,410px);
+  background-color:#263b4a;
+  background-image:linear-gradient(180deg,rgba(9,22,39,.02),rgba(9,22,39,.08)),url('../assets/live-mosque.webp');
+  background-size:cover;
+  background-position:center 54%;
+  background-repeat:no-repeat;
+  transform:translateZ(0);
+}
+.live-world-scene .world-sky,
+.live-world-scene .world-ground,
+.live-world-scene .world-mosque{display:none!important}
+.live-world-scene .world-stars{z-index:2;opacity:0;transition:opacity 1.5s}
+.live-world[data-time="night"] .live-world-scene{
+  background-image:linear-gradient(180deg,rgba(5,13,32,.57),rgba(4,12,28,.43)),url('../assets/live-mosque.webp');
+  background-position:center 54%;
+}
+.live-world[data-time="golden"] .live-world-scene{
+  background-image:linear-gradient(180deg,rgba(229,139,76,.08),rgba(83,40,30,.12)),url('../assets/live-mosque.webp');
+}
+.live-world[data-time="day"] .live-world-scene{
+  background-image:linear-gradient(180deg,rgba(119,184,220,.04),rgba(14,34,48,.05)),url('../assets/live-mosque.webp');
+}
+.live-world-scene .world-clouds{
+  z-index:3;inset:4% -35% auto;height:35%;opacity:.2;
+  filter:blur(12px);mix-blend-mode:screen;
+  animation:world-cloud-drift 100s linear infinite;
+}
+.live-world[data-weather="cloud"] .world-clouds{opacity:.65}
+.live-world[data-weather="rain"] .world-clouds,
+.live-world[data-weather="snow"] .world-clouds,
+.live-world[data-weather="fog"] .world-clouds{opacity:.88}
+.live-world-scene .world-sun{z-index:3;opacity:.24;filter:blur(3px)}
+.live-world[data-time="night"] .world-sun{opacity:0}
+.live-world-scene .world-atmosphere{z-index:4}
+.live-world-scene .world-rain{z-index:5}
+.live-world[data-weather="fog"] .world-atmosphere{
+  background:linear-gradient(180deg,rgba(211,224,229,.34),rgba(220,229,230,.48));
+  backdrop-filter:blur(2px)
+}
+.live-world[data-weather="rain"] .world-atmosphere{background:rgba(18,35,54,.2)}
+.live-world[data-weather="snow"] .world-atmosphere{background:rgba(192,210,225,.16)}
+@media(prefers-reduced-motion:reduce){
+  .live-world-scene,.live-world-scene *{animation:none!important;transition:none!important}
+}
