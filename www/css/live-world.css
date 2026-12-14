@@ -118,3 +118,17 @@ body[data-mode="light"] .live-world{background:#e4eee9;border-color:rgba(25,120,
 @media(prefers-reduced-motion:reduce){
   .live-world-scene,.live-world-scene *{animation:none!important;transition:none!important}
 }
+/* 20-state photorealistic mosque sprite sheet */
+.live-world-scene{
+  height:clamp(260px,72vw,360px);
+  background-color:#182b3b;
+  background-image:url('../assets/ofoq-mosque-20-states.webp');
+  background-repeat:no-repeat;
+  background-size:500% 400%;
+  background-position:var(--frame-x,0%) var(--frame-y,0%);
+  transition:background-position .9s ease,filter 1.2s ease;
+}
+.live-world-scene .world-sky,.live-world-scene .world-ground,
+.live-world-scene .world-mosque,.live-world-scene .world-stars,
+.live-world-scene .world-sun,.live-world-scene .world-clouds,
+.live-world-scene .world-atmosphere,.live-world-scene .world-rain{display:none!important}
