@@ -1561,6 +1561,7 @@ function renderFaq() {
     return '<div' + (id ? ' id="' + id + '"' : '') + ' class="ad-box">' + slots + '</div>';
   }
   window.OfoqAdsBridge = {
+    releaseSplash: function () { syncAds(); pushAdRects(); },
     setLoaded: function (name, loaded) {
       const slot = document.querySelector('[data-ad-name="' + String(name).replace(/[^a-z0-9]/gi, '') + '"]');
       if (!slot) return;
@@ -1570,6 +1571,7 @@ function renderFaq() {
     }
   };
   function syncAds() {
+    if (!document.body.classList.contains('ofoq-splash-done')) return;
     if (!Native.available()) return;
     Native.adsShow();          // فقط یک‌بار راه‌اندازی می‌کند؛ جای تبلیغ‌ها را کد بومی مدیریت می‌کند
     pushAdRects();             // مختصات همین لحظه بفرست تا تبلیغ بی‌درنگ سر جایش بنشیند
@@ -1602,6 +1604,7 @@ function renderFaq() {
   /* ارسال فوری مختصات به کد بومی — با requestAnimationFrame حداکثر یک‌بار در هر فریم */
   let _adPushPend = false;
   function pushAdRects() {
+    if (!document.body.classList.contains('ofoq-splash-done')) return;
     if (!Native.available()) return;
     const b = window.AzanAdsBridge;
     if (!b || !b.onRects) return;
