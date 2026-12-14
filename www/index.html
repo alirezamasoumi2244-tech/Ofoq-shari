@@ -16,7 +16,7 @@
   </style>
 </head>
 <body>
-  <div id="ofoqSplash" role="status" aria-label="در حال آماده‌سازی افق شرعی"><img src="assets/ofoq-splash.webp" alt="افق شرعی"></div>
+  <div id="ofoqSplash" role="status" aria-label="در حال آماده‌سازی افق شرعی"><img src="assets/ofoq-splash.webp" alt="افق شرعی" onerror="this.style.display='none'"></div>
   <main id="app" class="enter"></main>
   <nav id="nav"></nav>
   <script>
@@ -29,10 +29,16 @@
         var panel = document.createElement('pre');
         panel.id = 'ofoq-fatal-debug';
         panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:rtl;text-align:right;background:#210d0d;color:#fff;padding:16px;border:2px solid #f66;border-radius:10px;font:14px/2 Tahoma,sans-serif';
-        panel.textContent = 'خطا در اجرای افق شرعی ۱.۸.۵\nمرحله: ' + stage + '\n' + String(message || 'برنامه در زمان تعیین‌شده شروع نشد.');
+        var versionMeta = document.querySelector('meta[name="app-version"]');
+         var appVersion = versionMeta ? versionMeta.getAttribute('content') : 'نامشخص';
+         panel.textContent = 'خطا در اجرای افق شرعی ' + appVersion + '\nمرحله: ' + stage + '\n' + String(message || 'برنامه در زمان تعیین‌شده شروع نشد.');
         (document.body || document.documentElement).appendChild(panel);
       }
       window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') {
+          // Optional splash artwork must never prevent the app from starting.
+          return;
+        }
         if (e.target && (e.target.src || e.target.href)) {
           fail('بارگذاری فایل ناموفق: ' + (e.target.src || e.target.href));
         } else {
