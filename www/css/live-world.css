@@ -122,7 +122,7 @@ body[data-mode="light"] .live-world{background:#e4eee9;border-color:rgba(25,120,
 .live-world-scene{
   height:clamp(260px,72vw,360px);
   background-color:#182b3b;
-  background-image:url('../assets/ofoq-mosque-20-states.webp');
+  background-image:url('../assets/ofoq-mosque-20-states.svg');
   background-repeat:no-repeat;
   background-size:500% 400%;
   background-position:var(--frame-x,0%) var(--frame-y,0%);
