@@ -20,3 +20,13 @@
 @keyframes world-snow{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
 @media(prefers-reduced-motion:reduce){.live-world-scene:before,.world-rain{animation:none}}
 body[data-mode="light"] .live-world{background:#e4eee9;border-color:rgba(25,120,90,.2)}
+/* Animated photo scene: sunlight follows the local solar day, weather overlays remain independent of the photo. */
+.live-world-scene{isolation:isolate}
+.live-world-scene:before{z-index:-2}
+.live-world-scene .world-sun{position:absolute;z-index:0;width:clamp(38px,10vw,66px);aspect-ratio:1;border-radius:50%;left:var(--sun-x,72%);top:var(--sun-y,24%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,249,218,.95) 0 17%,rgba(255,204,126,.65) 38%,rgba(255,166,79,.12) 70%,transparent 72%);mix-blend-mode:screen;filter:blur(.6px);transition:left 2s linear,top 2s linear,opacity 1.5s}
+.live-world[data-time="night"] .world-sun{opacity:0}
+.live-world-scene .world-clouds{position:absolute;z-index:1;inset:5% -30% auto;height:35%;opacity:.2;pointer-events:none;background:radial-gradient(ellipse at 15% 55%,rgba(245,248,255,.42) 0 8%,transparent 19%),radial-gradient(ellipse at 27% 44%,rgba(245,248,255,.3) 0 9%,transparent 21%),radial-gradient(ellipse at 66% 60%,rgba(245,248,255,.35) 0 10%,transparent 22%);filter:blur(13px);animation:world-cloud-drift 85s linear infinite}
+.live-world[data-weather="rain"] .world-clouds,.live-world[data-weather="snow"] .world-clouds,.live-world[data-weather="fog"] .world-clouds{opacity:.62}
+.live-world[data-weather="rain"] .world-atmosphere{background:rgba(25,42,64,.18)}
+.live-world[data-weather="snow"] .world-atmosphere{background:rgba(185,204,220,.14)}
+@keyframes world-cloud-drift{from{transform:translateX(-8%)}to{transform:translateX(18%)}}
