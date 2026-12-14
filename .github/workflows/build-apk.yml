@@ -1,5 +1,5 @@
 name: Build Ofoq Shari APK (1.8.8)
-# Build and verify Ofoq Shari 1.8.8
+# Build and verify Ofoq Shari 1.8.8 (version metadata verified)
 
 on:
   workflow_dispatch:
