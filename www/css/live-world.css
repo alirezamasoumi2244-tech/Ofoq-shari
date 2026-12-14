@@ -30,3 +30,38 @@ body[data-mode="light"] .live-world{background:#e4eee9;border-color:rgba(25,120,
 .live-world[data-weather="rain"] .world-atmosphere{background:rgba(25,42,64,.18)}
 .live-world[data-weather="snow"] .world-atmosphere{background:rgba(185,204,220,.14)}
 @keyframes world-cloud-drift{from{transform:translateX(-8%)}to{transform:translateX(18%)}}
+
+/* Lightweight illustrated mosque animation: no photographic background. */
+.live-world-scene{height:clamp(250px,72vw,360px);background:#8fc6e6!important;position:relative;overflow:hidden;isolation:isolate;transition:background 1.5s}
+.live-world-scene:before,.live-world-scene:after{content:none!important}
+.live-world-scene .world-atmosphere{z-index:4;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(12,30,55,.12));pointer-events:none}
+.live-world-scene .world-sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#62b5e5 0%,#b8e2f2 72%,#f5d6a0 100%);transition:background 1.5s}
+.live-world[data-time="golden"] .world-sky{background:linear-gradient(180deg,#697caa 0%,#e99c76 62%,#f6c18a 100%)}
+.live-world[data-time="night"] .world-sky{background:linear-gradient(180deg,#101b42 0%,#293c65 65%,#59627b 100%)}
+.live-world-scene .world-sun{z-index:2;width:54px;left:var(--sun-x,72%);top:var(--sun-y,24%);background:radial-gradient(circle,#fff9cf 0 24%,#ffe08a 45%,rgba(255,196,99,.15) 72%,transparent 74%);box-shadow:0 0 35px 12px rgba(255,222,145,.22)}
+.live-world[data-time="night"] .world-sun{opacity:0}
+.live-world-scene .world-moon{position:absolute;z-index:2;right:17%;top:17%;width:35px;height:35px;border-radius:50%;background:#f4f0d5;box-shadow:0 0 24px rgba(241,239,205,.35);opacity:0;transition:opacity 1s}
+.live-world[data-time="night"] .world-moon{opacity:1}
+.live-world-scene .world-stars{position:absolute;inset:0;opacity:0;transition:opacity 1s;background-image:radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 1.8px);background-size:61px 53px,89px 71px;background-position:10px 7px,34px 21px}
+.live-world[data-time="night"] .world-stars{opacity:.7}
+.live-world-scene .world-clouds{z-index:3;inset:13% -35% auto;height:30%;opacity:.7;background:radial-gradient(ellipse at 15% 55%,#fff 0 8%,transparent 19%),radial-gradient(ellipse at 27% 44%,#fff 0 9%,transparent 21%),radial-gradient(ellipse at 66% 60%,#fff 0 10%,transparent 22%);filter:blur(5px)}
+.live-world[data-weather="clear"] .world-clouds{opacity:.12}
+.live-world[data-weather="cloud"] .world-clouds{opacity:.8}
+.live-world[data-weather="rain"] .world-clouds,.live-world[data-weather="snow"] .world-clouds,.live-world[data-weather="fog"] .world-clouds{opacity:1}
+.live-world-scene .world-ground{position:absolute;z-index:2;left:-5%;right:-5%;bottom:-20px;height:100px;background:linear-gradient(180deg,#75966b,#435f4d);border-radius:50% 50% 0 0}
+.live-world-scene .world-mosque{position:absolute;z-index:3;bottom:42px;left:50%;transform:translateX(-50%);width:190px;height:118px}
+.world-mosque .mosque-body{position:absolute;bottom:0;left:26px;width:138px;height:68px;background:linear-gradient(90deg,#e8d8b8,#fff0d1 48%,#d7c39e);border-radius:8px 8px 2px 2px;box-shadow:0 7px 14px rgba(30,38,40,.18)}
+.world-mosque .mosque-dome{position:absolute;bottom:61px;left:57px;width:76px;height:52px;border-radius:48px 48px 8px 8px;background:linear-gradient(90deg,#168e8b,#39b6a5 55%,#08766f);box-shadow:inset -7px 0 rgba(0,0,0,.1)}
+.world-mosque .mosque-dome:after{content:"";position:absolute;left:36px;top:-13px;width:3px;height:16px;background:#e9c879}
+.world-mosque .mosque-dome:before{content:"";position:absolute;left:32px;top:-18px;width:11px;height:7px;border-radius:100% 100% 0 0;border-top:3px solid #e9c879}
+.world-mosque .mosque-door{position:absolute;bottom:0;left:83px;width:26px;height:43px;border-radius:14px 14px 0 0;background:#8b674c;border:3px solid #f4e5c7}
+.world-mosque .mosque-minaret{position:absolute;bottom:0;width:15px;height:91px;background:linear-gradient(90deg,#cbb995,#fff0d3,#c2ae8a);border-radius:5px 5px 0 0}
+.world-mosque .mosque-minaret:before{content:"";position:absolute;left:-4px;top:14px;width:23px;height:5px;background:#b79c6d;border-radius:3px}
+.world-mosque .mosque-minaret:after{content:"";position:absolute;left:4px;top:-13px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:14px solid #168e8b}
+.world-mosque .minaret-left{left:17px}.world-mosque .minaret-right{right:17px}
+.live-world-scene .world-rain{z-index:5}
+.live-world[data-weather="fog"] .world-atmosphere{background:rgba(220,232,235,.5);backdrop-filter:blur(3px)}
+.live-world[data-weather="rain"] .world-atmosphere{background:rgba(25,42,64,.22)}
+.live-world[data-weather="snow"] .world-atmosphere{background:rgba(185,204,220,.2)}
+.live-world-scene .world-credit{z-index:6;text-shadow:none;color:rgba(255,255,255,.75)}
+@media(prefers-reduced-motion:reduce){.live-world-scene *{animation:none!important;transition:none!important}}
