@@ -9,76 +9,117 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/live-world.css">
   <style>
-    #ofoqSplash{position:fixed;inset:0;z-index:100000;background:#071426;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease}
+    #ofoqSplash{position:fixed;inset:0;z-index:100000;background:#071426;color:#fff;display:block;opacity:1;transition:opacity .55s ease;overflow:hidden}
     #ofoqSplash[hidden]{display:none}
-    #ofoqSplash img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto} #ofoqSplash:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,25,.06),rgba(4,12,25,.18))}
     #ofoqSplash.is-leaving{opacity:0;pointer-events:none}
+    #ofoqSplash .splash-scene{position:absolute;inset:0;overflow:hidden;background:#071426;isolation:isolate}
+    #ofoqSplash .splash-photo{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:center 54%;z-index:-2;animation:splash-camera 32s ease-in-out infinite alternate}
+    #ofoqSplash .splash-sky{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,35,65,.05),rgba(4,12,26,.08));transition:background 2s,backdrop-filter 2s}
+    #ofoqSplash[data-time="night"] .splash-sky{background:rgba(4,13,34,.62)}
+    #ofoqSplash[data-time="golden"] .splash-sky{background:linear-gradient(180deg,rgba(244,159,86,.15),rgba(91,45,48,.22) 65%,rgba(5,12,26,.3))}
+    #ofoqSplash[data-time="day"] .splash-sky{background:rgba(79,160,220,.04)}
+    #ofoqSplash .splash-sun{position:absolute;width:clamp(48px,13vw,82px);aspect-ratio:1;border-radius:50%;left:var(--sun-x,72%);top:var(--sun-y,24%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,249,218,.98) 0 17%,rgba(255,204,126,.72) 38%,rgba(255,166,79,.15) 70%,transparent 72%);filter:blur(.6px);mix-blend-mode:screen;transition:left 2s linear,top 2s linear,opacity 1.5s}
+    #ofoqSplash[data-time="night"] .splash-sun{opacity:0}
+    #ofoqSplash .splash-clouds{position:absolute;inset:8% -40% auto;height:35%;opacity:.22;pointer-events:none;background:radial-gradient(ellipse at 15% 55%,rgba(245,248,255,.42) 0 8%,transparent 19%),radial-gradient(ellipse at 27% 44%,rgba(245,248,255,.3) 0 9%,transparent 21%),radial-gradient(ellipse at 66% 60%,rgba(245,248,255,.35) 0 10%,transparent 22%);filter:blur(13px);animation:splash-cloud-drift 85s linear infinite}
+    #ofoqSplash[data-weather="rain"] .splash-clouds,#ofoqSplash[data-weather="snow"] .splash-clouds,#ofoqSplash[data-weather="fog"] .splash-clouds{opacity:.62}
+    #ofoqSplash .splash-weather{position:absolute;inset:-25%;pointer-events:none;opacity:0;transition:opacity .8s}
+    #ofoqSplash[data-weather="rain"] .splash-weather{opacity:.55;background:repeating-linear-gradient(105deg,transparent 0 16px,rgba(225,241,255,.38) 17px,transparent 18px 30px);animation:splash-rain .55s linear infinite}
+    #ofoqSplash[data-weather="snow"] .splash-weather{opacity:.72;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.75) 1.5px,transparent 2.5px);background-size:37px 43px,71px 83px;background-position:0 0,20px 30px;animation:splash-snow 7s linear infinite}
+    #ofoqSplash[data-weather="fog"] .splash-sky{background:rgba(205,220,226,.42);backdrop-filter:blur(2px)}
+    #ofoqSplash[data-weather="cloud"] .splash-sky{background:rgba(35,54,76,.18)}
+    #ofoqSplash .splash-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,10,22,.02) 20%,rgba(3,10,22,.1) 48%,rgba(3,9,20,.78) 100%)}
+    #ofoqSplash .splash-loading{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:5;padding:0 28px;text-align:center}
+    #ofoqSplash .splash-brand{font-size:1.5rem;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 12px #000;margin-bottom:5px}
+    #ofoqSplash .splash-stage{font-size:.82rem;color:rgba(255,255,255,.9);margin-bottom:13px;min-height:1.6em}
+    #ofoqSplash .splash-track{height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;max-width:320px;margin:auto}
+    #ofoqSplash .splash-progress{height:100%;width:0;background:linear-gradient(90deg,#f1c477,#fff0c8);border-radius:99px;transition:width .35s ease}
+    #ofoqSplash .splash-percent{font-size:.68rem;color:rgba(255,255,255,.75);margin-top:7px;direction:ltr;font-variant-numeric:tabular-nums}
+    @keyframes splash-camera{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-.5%,.5%,0)}}
+    @keyframes splash-cloud-drift{from{transform:translateX(-8%)}to{transform:translateX(18%)}}
+    @keyframes splash-rain{from{transform:translate3d(-2%,-3%,0)}to{transform:translate3d(2%,7%,0)}}
+    @keyframes splash-snow{from{transform:translate3d(-2%,-8%,0)}to{transform:translate3d(2%,8%,0)}}
+    @media(prefers-reduced-motion:reduce){#ofoqSplash .splash-photo,#ofoqSplash .splash-clouds,#ofoqSplash .splash-weather{animation:none}}
   </style>
 </head>
 <body>
-  <div id="ofoqSplash" role="status" aria-label="در حال آماده‌سازی افق شرعی"><img src="./assets/icon.webp" alt="افق شرعی" onerror="this.style.display='none'"></div>
+  <div id="ofoqSplash" role="status" aria-label="در حال آماده‌سازی افق شرعی" data-weather="clear" data-time="day">
+    <div class="splash-scene">
+      <img class="splash-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Jamkaran_Mosque-3855.jpg/1280px-Jamkaran_Mosque-3855.jpg" alt="" fetchpriority="high">
+      <div class="splash-sky"></div><div class="splash-sun"></div><div class="splash-clouds"></div><div class="splash-weather"></div><div class="splash-vignette"></div>
+    </div>
+    <div class="splash-loading"><div class="splash-brand">افق شرعی</div><div class="splash-stage" id="splashStage">در حال آماده‌سازی برنامه…</div><div class="splash-track"><div class="splash-progress" id="splashProgress"></div></div><div class="splash-percent" id="splashPercent">۰٪</div></div>
+  </div>
   <main id="app" class="enter"></main>
   <nav id="nav"></nav>
   <script>
     (function () {
       'use strict';
-      var stage = 'آماده‌سازی صفحه';
-      var timer;
-      function fail(message) {
-        if (document.getElementById('ofoq-fatal-debug')) return;
-        var panel = document.createElement('pre');
-        panel.id = 'ofoq-fatal-debug';
-        panel.style.cssText = 'position:fixed;inset:8px;z-index:2147483647;overflow:auto;white-space:pre-wrap;direction:rtl;text-align:right;background:#210d0d;color:#fff;padding:16px;border:2px solid #f66;border-radius:10px;font:14px/2 Tahoma,sans-serif';
-        var versionMeta = document.querySelector('meta[name="app-version"]');
-         var appVersion = versionMeta ? versionMeta.getAttribute('content') : 'نامشخص';
-         panel.textContent = 'خطا در اجرای افق شرعی ' + appVersion + '\nمرحله: ' + stage + '\n' + String(message || 'برنامه در زمان تعیین‌شده شروع نشد.');
-        (document.body || document.documentElement).appendChild(panel);
-      }
-      window.addEventListener('error', function (e) {
-        if (e.target && e.target.tagName === 'IMG') {
-          // Optional splash artwork must never prevent the app from starting.
-          return;
-        }
-        if (e.target && (e.target.src || e.target.href)) {
-          fail('بارگذاری فایل ناموفق: ' + (e.target.src || e.target.href));
-        } else {
-          fail((e.message || 'خطای جاوااسکریپت') + '\n' + (e.filename || '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0) + '\n' + (e.error && e.error.stack || ''));
-        }
-      }, true);
-      window.addEventListener('unhandledrejection', function (e) {
-        var r = e.reason;
-        fail('خطای Promise: ' + (r && r.stack || r && r.message || r));
-      });
-      timer = setTimeout(function () {
-        if (!window.__OFOQ_APP_STARTED) fail('زمان شروع برنامه تمام شد. آخرین مرحله: ' + stage + '. فایل‌های بارگذاری‌شده: ' +
-          Array.prototype.map.call(document.scripts, function (s) { return s.src ? s.src.split('/').pop() : 'inline'; }).join('، '));
-      }, 12000);
+      var stage = 'آماده‌سازی صفحه', timer;
       var files = ['js/praytimes.js', 'js/cities.js', 'js/content.js', 'js/native.js',
         'js/edition-features.js', 'js/live-world.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'];
+      var completed = 0, appReady = false, allScriptsReady = false, minimumDone = false, splashClosed = false;
+      var splashStarted = Date.now(), minimumDuration = 2600;
+      var stageEl = document.getElementById('splashStage'), progressEl = document.getElementById('splashProgress'), percentEl = document.getElementById('splashPercent');
+      var labels = ['اوقات شرعی و محاسبات', 'شهرها و موقعیت‌ها', 'محتوا و اطلاعات', 'اتصال امکانات گوشی', 'امکانات و خدمات', 'نمای زنده مسجد', 'راه‌اندازی محیط برنامه', 'اطلاعات تعطیلی مدارس', 'تنظیمات به‌روزرسانی'];
+      function setProgress(value, label) {
+        value = Math.max(0, Math.min(100, Math.round(value)));
+        if (progressEl) progressEl.style.width = value + '%';
+        if (percentEl) percentEl.textContent = value.toLocaleString('fa-IR') + '٪';
+        if (stageEl && label) stageEl.textContent = label;
+      }
+      function splashWeather() {
+        var root = document.getElementById('ofoqSplash'); if (!root) return;
+        var h = new Date().getHours(), m = new Date().getMinutes(), t = h + m / 60;
+        root.dataset.time = (t < 5.5 || t >= 19.5) ? 'night' : ((t < 7 || t >= 17.5) ? 'golden' : 'day');
+        var daylight = Math.max(0, Math.min(1, (t - 6) / 12));
+        var x = 7 + daylight * 86, y = 67 - Math.sin(daylight * Math.PI) * 49;
+        root.style.setProperty('--sun-x', x.toFixed(1) + '%'); root.style.setProperty('--sun-y', y.toFixed(1) + '%');
+        try {
+          var state = JSON.parse(localStorage.getItem('ofoq_feature_state_v1') || '{}');
+          var w = state.weatherCache && state.weatherCache.current, c = w ? Number(w.weather_code) : -1, k = 'clear';
+          if ([71,73,75,77,85,86].includes(c)) k = 'snow';
+          else if ([51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c)) k = 'rain';
+          else if ([45,48].includes(c)) k = 'fog';
+          else if ([1,2,3].includes(c)) k = 'cloud';
+          root.dataset.weather = k;
+        } catch (_) {}
+      }
+      function closeSplashWhenReady() {
+        if (splashClosed || !appReady || !allScriptsReady || !minimumDone) return;
+        splashClosed = true; setProgress(100, 'افق شرعی آماده است');
+        var splash = document.getElementById('ofoqSplash'); if (!splash) return;
+        splash.classList.add('is-leaving');
+        setTimeout(function(){ splash.hidden = true; document.body.classList.add('ofoq-splash-done'); if (window.OfoqAdsBridge && window.OfoqAdsBridge.releaseSplash) window.OfoqAdsBridge.releaseSplash(); }, 560);
+      }
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') return;
+        if (e.target && (e.target.src || e.target.href)) stage = 'خطا در بارگذاری فایل: ' + (e.target.src || e.target.href);
+        else stage = 'خطای اجرای برنامه: ' + (e.message || 'نامشخص');
+        if (stageEl) stageEl.textContent = stage;
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason; if (stageEl) stageEl.textContent = 'برخی اطلاعات با تأخیر بارگذاری شدند';
+      });
+      window.addEventListener('ofoq:ready', function(){ appReady = true; setProgress(96, 'صفحه اصلی و امکانات آماده شدند'); closeSplashWhenReady(); }, {once:true});
       function loadNext(i) {
         if (i >= files.length) {
-          stage = 'اجرای برنامه';
-          return;
+          allScriptsReady = true; setProgress(94, 'تکمیل راه‌اندازی و آماده‌سازی رابط کاربری'); closeSplashWhenReady(); return;
         }
-        stage = 'بارگذاری ' + files[i];
-        var script = document.createElement('script');
-        script.src = files[i];
-        script.onload = function () { loadNext(i + 1); };
-        script.onerror = function () { fail('فایل جاوااسکریپت پیدا نشد یا قابل خواندن نیست: ' + files[i]); };
+        stage = 'بارگذاری ' + files[i]; setProgress(8 + (i / files.length) * 84, 'در حال بارگذاری ' + labels[i] + '…');
+        var script = document.createElement('script'); script.src = files[i];
+        script.onload = function () { completed = i + 1; setProgress(8 + (completed / files.length) * 84, labels[i] + ' آماده شد'); loadNext(i + 1); };
+        script.onerror = function () { if (stageEl) stageEl.textContent = 'بارگذاری ' + files[i] + ' با مشکل روبه‌رو شد'; loadNext(i + 1); };
         document.body.appendChild(script);
       }
-      var splashStarted = Date.now(), appReady = false, splashTimerDone = false;
-      function closeSplashWhenReady() {
-        if (!appReady || !splashTimerDone) return;
-        var splash = document.getElementById('ofoqSplash');
-        if (!splash) return;
-        splash.classList.add('is-leaving');
-        setTimeout(function(){ splash.hidden = true; document.body.classList.add('ofoq-splash-done'); if (window.OfoqAdsBridge && window.OfoqAdsBridge.releaseSplash) window.OfoqAdsBridge.releaseSplash(); }, 380);
-      }
-      window.addEventListener('ofoq:ready', function(){ appReady = true; closeSplashWhenReady(); }, {once:true});
-      setTimeout(function(){ splashTimerDone = true; closeSplashWhenReady(); }, Math.max(0, 5000 - (Date.now() - splashStarted)));
-      window.__OFOQ_BOOT_TIMER = timer;
-      loadNext(0);
+      splashWeather(); setInterval(splashWeather, 30000);
+      setTimeout(function(){ minimumDone = true; closeSplashWhenReady(); }, minimumDuration);
+      timer = setTimeout(function () {
+        if (!window.__OFOQ_APP_STARTED) {
+          if (stageEl) stageEl.textContent = 'راه‌اندازی طول کشیده؛ در حال ادامه بارگذاری…';
+          // Keep the splash visible rather than revealing a partially initialized app.
+        }
+      }, 12000);
+      window.__OFOQ_BOOT_TIMER = timer; loadNext(0);
     })();
   </script>
 </body>
