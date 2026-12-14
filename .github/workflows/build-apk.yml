@@ -1,10 +1,10 @@
-name: Build Ofoq Shari APK (1.8.5.2)
-# Build and verify the 1.8.5.2 APK (same app content and announcement text)
+name: Build Ofoq Shari APK (1.8.8)
+# Build and verify Ofoq Shari 1.8.8
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.5.2-from-1.8.5.1]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.8-from-1.8.5.1]
 
 jobs:
   build:
@@ -134,7 +134,7 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           source = path.read_text(encoding="utf-8")
-          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>1852", source, count=1)
+          source, code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", r"\g<1>1880", source, count=1)
           source, name_count = re.subn(r"""(?m)^(\s*versionName\s+)(['"][^'"]*['"])""", r'\g<1>"1.8.5.2"', source, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Could not set version metadata (versionCode matches={code_count}, versionName matches={name_count})")
@@ -185,6 +185,6 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: AzanGo-release-apk
+          name: Ofoq-Shari-1.8.8-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
