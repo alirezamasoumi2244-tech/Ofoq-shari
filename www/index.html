@@ -7,7 +7,7 @@
   <meta name="app-version" content="1.8.8">
   <title>افق شرعی</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/live-world.css">
+  <link rel="stylesheet" href="css/live-world.css?v=1.8.8.1">
   <style>
     #ofoqSplash{position:fixed;inset:0;z-index:100000;background:#071426;color:#fff;display:block;opacity:1;transition:opacity .55s ease;overflow:hidden}
     #ofoqSplash[hidden]{display:none}
@@ -55,8 +55,9 @@
     (function () {
       'use strict';
       var stage = 'آماده‌سازی صفحه', timer;
+      var version = '1.8.8.1';
       var files = ['js/praytimes.js', 'js/cities.js', 'js/content.js', 'js/native.js',
-        'js/edition-features.js', 'js/live-world.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'];
+        'js/edition-features.js', 'js/live-world.js', 'js/app.js', 'js/school-closures.js', 'js/update-notifier.js'].map(function (file) { return file + '?v=' + version; });
       var completed = 0, appReady = false, allScriptsReady = false, minimumDone = false, splashClosed = false;
       var splashStarted = Date.now(), minimumDuration = 2600;
       var stageEl = document.getElementById('splashStage'), progressEl = document.getElementById('splashProgress'), percentEl = document.getElementById('splashPercent');
