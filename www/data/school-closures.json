@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-18T16:14:57.549595+00:00",
+  "updatedAt": "2026-12-18T20:33:57.345419+00:00",
   "notices": [
     {
       "id": "auto-f111dbcb1c08813706",
@@ -19,6 +19,42 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13261"
+    },
+    {
+      "id": "auto-54e3f0fa37693f9b4d",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اصفهان",
+      "city": "اصفهان",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-18",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش جمعه ۲۷ آذرماه ۱۴۰۵ 🔹 علی فرهادی؛ سخنگوی وزارت آموزش‌وپرورش، شایعه بررسی تداوم آموزش غیرحضوری و برگزاری آنلاین",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13502"
+    },
+    {
+      "id": "auto-9c79323716b0174015",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قم",
+      "city": "قم",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-18",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش جمعه ۲۷ آذرماه ۱۴۰۵ 🔹 علی فرهادی؛ سخنگوی وزارت آموزش‌وپرورش، شایعه بررسی تداوم آموزش غیرحضوری و برگزاری آنلاین",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13502"
     },
     {
       "id": "auto-b0a82052c294d2af34",
@@ -708,7 +744,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 0,
+    "officialChannelNoticeCount": 2,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
