@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-21T15:17:14.214406+00:00",
+  "updatedAt": "2026-12-21T23:00:29.883080+00:00",
   "notices": [
+    {
+      "id": "auto-3bb9879d4d3251689e",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "سمنان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-21",
+      "endAt": "2026-12-21",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش دوشنبه ۳۰ آذر ماه ۱۴۰۵ ‌ 🔷 علی فرهادی، معاون برنامه‌ریزی و توسعه منابع و سخنگوی وزارت آموزش‌وپرورش، از کاهش حد",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13608"
+    },
     {
       "id": "auto-33bcfb2a62e99fead1",
       "type": "school_closure",
@@ -798,7 +816,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 3,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
