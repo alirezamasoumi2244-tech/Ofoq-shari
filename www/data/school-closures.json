@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-24T16:29:41.965122+00:00",
+  "updatedAt": "2026-12-24T21:58:58.187751+00:00",
   "notices": [
+    {
+      "id": "auto-b52b7f3c3d7723049f",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اصفهان",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-24",
+      "endAt": "2026-12-26",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش پنجشنبه ۳ دی‌ماه ۱۴۰۵ 🔷 علی فرهادی، سخنگوی وزارت آموزش‌وپرورش، اعلام کرد آموزش در تمامی مقاطع تحصیلی سراسر کشو",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13686"
+    },
     {
       "id": "auto-3bb9879d4d3251689e",
       "type": "school_closure",
@@ -816,7 +834,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 0,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
