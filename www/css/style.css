@@ -1177,3 +1177,25 @@ body[data-mode="light"] #nav{background:var(--card2)!important;border-color:var(
 .nowruz-badge{align-self:flex-start;white-space:nowrap;padding:7px 10px;border-radius:999px;background:rgba(211,246,223,.16);border:1px solid rgba(220,255,231,.32);color:#e5ffec;font-size:.68rem;backdrop-filter:blur(8px)}
 body[data-mode="light"] .nowruz-hero{box-shadow:0 12px 26px rgba(16,87,61,.16)}
 @media(max-width:360px){.nowruz-hero{min-height:132px;padding:14px}.nowruz-copy strong{font-size:1.02rem}.nowruz-badge{font-size:.62rem;padding:6px 8px}}
+
+/* Seasonal visual polish across the existing 1.8.5.2 screens */
+body[data-mode="dark"]{--amber:#71d7a4;--amber2:#29986c;--amber-soft:rgba(113,215,164,.14);--line:rgba(180,232,202,.13)}
+body[data-mode="light"]{--amber:#268b61;--amber2:#16744e;--amber-soft:rgba(38,139,97,.11);--line:rgba(32,112,77,.13)}
+.hbar{padding:8px 2px 6px}
+.city-pill,.ibtn{border:1px solid var(--line);background:var(--card);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.bar-clock{font-weight:800;letter-spacing:-.04em}
+.date-line{padding:3px 4px 7px;font-size:.82rem}
+.hero2{border:1px solid rgba(113,215,164,.24)!important;border-radius:26px!important;background:radial-gradient(110% 140% at 100% 0%,rgba(113,215,164,.18),transparent 56%),linear-gradient(145deg,var(--card2),var(--card))!important;box-shadow:0 12px 28px rgba(0,0,0,.12)!important}
+.hero2 .focus-name{color:var(--amber)!important;font-weight:800}
+.hero2 .focus-cd{font-variant-numeric:tabular-nums;font-weight:800}
+.qbtn i{border-radius:18px!important;box-shadow:0 5px 15px rgba(0,0,0,.07)}
+.qbtn.main i{background:linear-gradient(145deg,#8de0b4,#2a9b70)!important;color:#073b29!important}
+.tlist,.card,.home-reminders{border-radius:20px!important;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.trow.on{border-color:rgba(113,215,164,.35)!important}
+.goal-track{overflow:hidden;border-radius:999px}
+.goal-fill{background:linear-gradient(90deg,#2b9b70,#8bdfb3)!important;border-radius:999px}
+#nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#nav button.on{border-color:rgba(113,215,164,.22)!important}
+.btn.primary{background:linear-gradient(135deg,#8de0b4,#2a9b70)!important;color:#073b29!important;box-shadow:0 7px 18px rgba(42,155,112,.2)!important}
+body[data-mode="light"] .hero2{background:linear-gradient(145deg,#f3fff7,#e7f6ec)!important}
+body[data-mode="light"] .tlist,body[data-mode="light"] .card,body[data-mode="light"] .home-reminders{box-shadow:0 8px 24px rgba(31,94,65,.06)!important}
