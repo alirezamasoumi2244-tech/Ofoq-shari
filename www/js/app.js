@@ -702,7 +702,7 @@
         '<button class="ibtn" onclick="go(\'settings\')" aria-label="تنظیمات">' + ic('gear') + '</button>' +
       '</header>' +
       '<div class="date-line"><span>' + esc(d.shamsi) + '</span><span class="sep">·</span><span>' + esc(d.qamari) + '</span></div>' +
-      adSlotHtml('adSlotHome') + occHtml + weatherHtml + ramadan +
+      adSlotHtml('adSlotHome') + '<section class="nowruz-hero" aria-label="نوروز ۱۴۰۶"><div class="nowruz-copy"><span class="nowruz-kicker">بهار در راه است</span><strong>به استقبال نوروز ۱۴۰۶</strong><small>لحظه‌های تازه، همراه افق شرعی</small></div><span class="nowruz-badge">نوروز ۱۴۰۶ ✿</span></section>' + occHtml + weatherHtml + ramadan +
       '<section class="hero2">' +
         '<div><div class="focus-label">اذان بعدی</div><div class="focus-name" id="nxName">' + (nx ? SHORT[nx.key] : '—') + '</div>' +
         (streak ? '<div class="focus-streak">پیوستگی ' + fa(streak) + ' روز</div>' : '') + '</div>' +
