@@ -1,7 +1,44 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25T10:29:43.042408+00:00",
+  "updatedAt": "2026-12-25T17:44:35.070495+00:00",
   "notices": [
+    {
+      "id": "auto-77586fef0d35a0bd0a",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "همدان",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-26",
+      "endAt": "2026-12-26",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن مراکز پیش دبستانی و مدارس ابتدایی سراسر استان همدان در نوبت صبح و بعدازظهر، در روز شنبه ۵ دی ماه ۱۴۰۵ 🔹️ در پی دریافت گزارش‌های هواشناس",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13734"
+    },
+    {
+      "id": "auto-e2a50f402354bd2485",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "مرکزی",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-26",
+      "endAt": "2026-12-26",
+      "mode": "غیرحضوری",
+      "title": "🛑 در پی برودت شدید هوا؛ مدارس استان مرکزی فردا شنبه غیرحضوری شدند 🔹️ در پی برودت شدید هوا، فعالیت کلیه مدارس استان مرکزی در تمامی دوره‌های تحصیلی در ن",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13735"
+    },
     {
       "id": "auto-b52b7f3c3d7723049f",
       "type": "school_closure",
@@ -834,7 +871,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
+    "officialChannelNoticeCount": 2,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
