@@ -4,7 +4,7 @@ name: Build Ofoq Shari APK (1.8.5.2)
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.5.2-from-1.8.5.1]
+    branches: [main, master, feature/1.8.5-final-enhancements, fix/1.8.5-black-screen-apk, fix/1.8.5-offline-tehran-calendar, feature/1.8.5.2-from-1.8.5.1, nowruz-1406]
 
 jobs:
   build:
