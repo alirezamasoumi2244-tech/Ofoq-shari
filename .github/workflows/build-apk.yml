@@ -21,7 +21,7 @@ jobs:
 
           OSM_FILE="$RUNNER_TEMP/iran-latest.osm.pbf"
           MIRRORS=(
-            "https://data.bbbike.org/osm/pbf/region/asia/iran.osm.pbf"
+            "https://download.geofabrik.de/asia/iran-latest.osm.pbf"
           )
 
           downloaded=false
