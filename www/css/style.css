@@ -1199,3 +1199,54 @@ body[data-mode="light"]{--amber:#268b61;--amber2:#16744e;--amber-soft:rgba(38,13
 .btn.primary{background:linear-gradient(135deg,#8de0b4,#2a9b70)!important;color:#073b29!important;box-shadow:0 7px 18px rgba(42,155,112,.2)!important}
 body[data-mode="light"] .hero2{background:linear-gradient(145deg,#f3fff7,#e7f6ec)!important}
 body[data-mode="light"] .tlist,body[data-mode="light"] .card,body[data-mode="light"] .home-reminders{box-shadow:0 8px 24px rgba(31,94,65,.06)!important}
+
+
+/* Nowruz 1406 — permanent bright spring interface (no dark mode) */
+:root{
+ color-scheme:light!important;
+ --bg:#f1fbf4;--bg2:#e8f7ed;--card:#ffffff;--card2:#eaf7ee;
+ --line:rgba(38,132,88,.16);--text:#183d2d;--muted:rgba(24,61,45,.68);
+ --amber:#21865d;--amber2:#16724d;--amber-soft:rgba(43,157,105,.11);
+ --rose:#e58b82;--ok:#238b5b;--mint:#45b982;--mint2:#21865d;--mint-soft:rgba(43,157,105,.11);
+}
+html,body{background:#f1fbf4!important;color:#183d2d!important;color-scheme:light!important}
+html{background:radial-gradient(ellipse at 85% 0%,#d9f5e2 0%,transparent 42%),linear-gradient(180deg,#f5fff7 0%,#edf9f1 48%,#f8fcf8 100%)!important}
+body{background:transparent!important}
+body[data-mode],body[data-mode="dark"],body[data-mode="light"]{
+ --bg:#f1fbf4;--bg2:#e8f7ed;--card:#fff;--card2:#eaf7ee;
+ --line:rgba(38,132,88,.16);--text:#183d2d;--muted:rgba(24,61,45,.68);
+ --amber:#21865d;--amber2:#16724d;--amber-soft:rgba(43,157,105,.11);
+ color:#183d2d!important
+}
+#app{position:relative}
+.hero,.next,.list,.card,.form,.mi,.ptime,.dock-btn,.mode-card,.back,.stb{
+ background:#fff!important;color:#183d2d!important;border-color:rgba(38,132,88,.15)!important;
+ box-shadow:0 7px 22px rgba(37,111,75,.07)!important
+}
+.top h1,.card h3,.setup-title,.focus-name,.pt-t,.row b,.mi b{color:#183d2d!important}
+.focus,.hero2{background:linear-gradient(145deg,#e1f8e9 0%,#c9efd8 52%,#f5fff7 100%)!important;border:1px solid #b6e4c8!important;box-shadow:0 14px 34px rgba(35,128,81,.13)!important}
+.focus-name,.focus-cd,.focus-label{color:#176b49!important}
+.ptime.on{background:linear-gradient(145deg,#e0f7e8,#c9efd8)!important;border-color:#82cda0!important}
+.ptime.on .pt-t{color:#176b49!important}
+.dock-btn.main,.btn,.btn.primary{background:linear-gradient(135deg,#83d6a5,#299866)!important;color:#073d28!important;box-shadow:0 7px 18px rgba(42,155,112,.2)!important}
+.btn.alt,.btn.ghost{background:#eef9f1!important;color:#205d40!important}
+#nav{background:rgba(255,255,255,.94)!important;border-color:rgba(38,132,88,.15)!important;box-shadow:0 -5px 20px rgba(35,110,70,.09)!important}
+#nav button{color:#63816f!important}
+#nav button.on{background:#e2f6e9!important;color:#176b49!important}
+.form input,.form select,#cSearch{background:#f7fcf8!important;color:#183d2d!important;border-color:#cfe8d7!important}
+.row,.dua{border-color:rgba(38,132,88,.12)!important}
+.row.hl,.mi.sel,.mode-card.on{background:#e7f7ec!important;border-color:#9bd5ae!important}
+.qibla-arrow{border-bottom-color:#299866!important}
+.nowruz-hero{filter:saturate(1.06);box-shadow:0 14px 30px rgba(28,110,69,.17)!important}
+.nowruz-light-note{background:linear-gradient(110deg,#effbf2,#e0f5e7)!important;border:1px solid #c9ead4!important;border-radius:16px!important}
+.nowruz-light-note em{font-size:1.35rem;color:#21865d}
+body:not(.reduce-motion) #app.enter>*{animation:nowruzRise .48s cubic-bezier(.2,.7,.25,1) both}
+@keyframes nowruzRise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+body:not(.reduce-motion)::before,body:not(.reduce-motion)::after{
+ content:"✿";position:fixed;z-index:2;pointer-events:none;color:rgba(72,170,112,.22);
+ font-size:24px;animation:petalFloat 13s linear infinite;top:-35px;left:8vw
+}
+body:not(.reduce-motion)::after{content:"❀";left:auto;right:9vw;font-size:19px;animation-duration:17s;animation-delay:-7s}
+@keyframes petalFloat{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}12%{opacity:.8}85%{opacity:.65}100%{transform:translate3d(24px,110vh,0) rotate(300deg);opacity:0}}
+body.reduce-motion::before,body.reduce-motion::after{display:none!important}
+#azanScreen{color-scheme:light}

@@ -201,10 +201,11 @@
     document.body.classList.toggle('elder', elder);
     document.body.classList.toggle('hc', !!S.highContrast || elder);
     document.body.dataset.theme = S.theme || 'green';
-    const systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    const effectiveMode = S.themeMode === 'system' ? (systemDark ? 'dark' : 'light') : (S.themeMode || 'system');
-    document.body.dataset.mode = effectiveMode;
-    document.body.classList.toggle('amoled', !!S.amoled && effectiveMode === 'dark');
+    const effectiveMode = 'light';
+    S.themeMode = 'light';
+    S.amoled = false;
+    document.body.dataset.mode = 'light';
+    document.body.classList.remove('amoled');
     document.body.classList.toggle('reduce-motion', !!S.reduceMotion);
     document.body.classList.toggle('compact', !!S.compactHome);
     // Friday class for special styling
@@ -218,7 +219,7 @@
     // elder has its own scale in CSS; normal uses fontScale
     document.documentElement.style.setProperty('--fs', elder ? 1 : (S.fontScale || 1));
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = effectiveMode === 'light' ? '#f4f0e8' : '#140f0a';
+    if (meta) meta.content = '#effaf2';
   }
   const dayStart = (p, offset) => { const c = cityNow(p.tz); return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate()) + (offset || 0) * 86400000; };
 
@@ -1076,10 +1077,7 @@
       '<section class="form"><label>اندازه نوشته (حالت عادی)<select id="fontScale">' +
       scales.map(([v, n]) => '<option value="' + v + '"' + (S.fontScale === v ? ' selected' : '') + '>' + n + '</option>').join('') +
       '</select></label></section>') +
-      '<h2>حالت روشن / تاریک</h2><section class="menu">' +
-      [['system','مطابق تم دستگاه'],['dark','تاریک'],['light','روشن']].map(([id,n]) =>
-        '<button class="mi' + ((S.themeMode || 'system') === id ? ' sel' : '') + '" data-thememode="' + id + '"><span><b>تم ' + n + '</b></span><em>' + ((S.themeMode || 'system') === id ? ic('check') : '') + '</em></button>').join('') +
-      '</section>' +
+      '<div class="mi nowruz-light-note"><span><b>تم بهاری افق شرعی</b><small>رابط کاربری همیشه روشن و هماهنگ با نوروز ۱۴۰۶ است.</small></span><em>☀️</em></div>' +
       '<h2>رنگ تاکید</h2><section class="menu">' +
       [['green','سبز'],['blue','آبی'],['sand','خاکی']].map(([id,n]) =>
         '<button class="mi' + (S.theme === id ? ' sel' : '') + '" data-theme="' + id + '"><span><b>تم ' + n + '</b></span><em>' + (S.theme === id ? ic('check') : '') + '</em></button>').join('') +
@@ -1882,7 +1880,7 @@ function renderFaq() {
       S.highContrast = !S.highContrast; applyUiPrefs(); save(false); renderDisplay();
     }
     if (el.dataset.theme) { S.theme = el.dataset.theme; applyUiPrefs(); save(false); renderDisplay(); }
-    if (el.dataset.thememode) { S.themeMode = el.dataset.thememode; applyUiPrefs(); save(false); renderDisplay(); }
+    if (el.dataset.thememode) { S.themeMode = 'light'; applyUiPrefs(); save(false); renderDisplay(); }
     if (el.dataset.imsak) { S.showImsak = !S.showImsak; save(false); renderDisplay(); }
     if (el.dataset.midn) { S.showMidnight = !S.showMidnight; save(false); renderDisplay(); }
     if (el.dataset.amoled) { S.amoled = !S.amoled; applyUiPrefs(); save(false); renderDisplay(); }
