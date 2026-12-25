@@ -120,6 +120,10 @@ from PIL import Image
 res_root = os.path.join(A, "app/src/main/res")
 # Prefer the known-good PNG. A malformed optional JPG must never break the APK build.
 icon_path = os.path.join(ROOT, "native/res/icon.png")
+if not os.path.isfile(icon_path):
+    uploaded_jpg = os.path.join(ROOT, "icon.jpg")
+    if os.path.isfile(uploaded_jpg):
+        icon_path = uploaded_jpg
 if os.path.isfile(icon_path):
     artwork = Image.open(icon_path).convert("RGBA")
     launcher_sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
