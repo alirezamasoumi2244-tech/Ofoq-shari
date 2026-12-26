@@ -1,7 +1,26 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26T09:56:51.063487+00:00",
+  "updatedAt": "2026-12-26T16:24:14.102409+00:00",
   "notices": [
+    {
+      "id": "auto-6080251eeae066204f",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "البرز",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-27",
+      "endAt": "2026-12-27",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن فعالیت مدارس مقطع ابتدایی استان البرز در روز یکشنبه ۶ دی‌ماه بجز شهرستان طالقان، اشتهارد و بخش آسارا 🔹 بنابر تصمیم کمیته اضطرار آلودگی ",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13760"
+    },
     {
       "id": "auto-77586fef0d35a0bd0a",
       "type": "school_closure",
@@ -985,7 +1004,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 8,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
