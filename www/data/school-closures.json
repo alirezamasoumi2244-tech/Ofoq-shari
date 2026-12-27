@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-27T14:36:14.647541+00:00",
+  "updatedAt": "2026-12-27T19:46:37.935261+00:00",
   "notices": [
     {
       "id": "auto-1d080f4c83f4dda0f6",
@@ -19,6 +19,25 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13808"
+    },
+    {
+      "id": "auto-a254842aa3dab98aef",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "مرکزی",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-28",
+      "endAt": "2026-12-28",
+      "mode": "غیرحضوری",
+      "title": "🛑 در پی ماندگاری آلودگی هوا؛ مدارس ابتدایی شهر اراک و چند روستا فردا دوشنبه ۷ دی ماه غیرحضوری شدند 🔹️ با تصمیم کارگروه شرایط اضطرار آلودگی هوا، در پی ",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13825"
     },
     {
       "id": "auto-6080251eeae066204f",
@@ -1199,7 +1218,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 8,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
