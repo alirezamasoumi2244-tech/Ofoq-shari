@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-27T19:46:37.935261+00:00",
+  "updatedAt": "2026-12-27T23:52:00.271704+00:00",
   "notices": [
     {
       "id": "auto-1d080f4c83f4dda0f6",
@@ -94,6 +94,63 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13783"
+    },
+    {
+      "id": "auto-0bbc1d3a11152df2ee",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "آذربایجان شرقی",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-27",
+      "endAt": "2027-01-20",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش یکشنبه ۶ دی ماه ۱۴۰۵ ‌ 🔷 علی فرهادی، سخنگوی وزارت آموزش‌وپرورش، اعلام کرد آزمون‌های نهایی دی‌ماه طبق برنامه از",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13835"
+    },
+    {
+      "id": "auto-aa3e9b4797db045728",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-27",
+      "endAt": "2027-01-20",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش یکشنبه ۶ دی ماه ۱۴۰۵ ‌ 🔷 علی فرهادی، سخنگوی وزارت آموزش‌وپرورش، اعلام کرد آزمون‌های نهایی دی‌ماه طبق برنامه از",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13835"
+    },
+    {
+      "id": "auto-04d2d5e99bbb987e79",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "مرکزی",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2026-12-27",
+      "endAt": "2027-01-20",
+      "mode": "غیرحضوری",
+      "title": "📋 خبرنامه بسته خبری وزارت آموزش و پرورش یکشنبه ۶ دی ماه ۱۴۰۵ ‌ 🔷 علی فرهادی، سخنگوی وزارت آموزش‌وپرورش، اعلام کرد آزمون‌های نهایی دی‌ماه طبق برنامه از",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13835"
     },
     {
       "id": "auto-77586fef0d35a0bd0a",
@@ -1218,7 +1275,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
+    "officialChannelNoticeCount": 4,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
