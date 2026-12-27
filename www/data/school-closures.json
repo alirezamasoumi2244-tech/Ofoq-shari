@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-27T07:13:53.460642+00:00",
+  "updatedAt": "2026-12-27T14:36:14.647541+00:00",
   "notices": [
+    {
+      "id": "auto-1d080f4c83f4dda0f6",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "آذربایجان شرقی",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی"
+      ],
+      "date": "2026-12-28",
+      "endAt": "2026-12-28",
+      "mode": "غیرحضوری",
+      "title": "🛑 فعالیت غیرحضوری مدارس، لغو امتحانات داخلی و تعطیلی کودکستان‌ها در برخی شهرستان‌های استان آذربایجان شرقی بر اساس مصوبات کارگروه اضطرار آلودگی هوا در ",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13808"
+    },
     {
       "id": "auto-6080251eeae066204f",
       "type": "school_closure",
@@ -1181,7 +1199,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 9,
+    "officialChannelNoticeCount": 8,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
