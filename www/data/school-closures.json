@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-28T06:29:23.527880+00:00",
+  "updatedAt": "2026-12-28T17:47:46.481726+00:00",
   "notices": [
     {
       "id": "auto-1d080f4c83f4dda0f6",
@@ -1275,7 +1275,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 4,
+    "officialChannelNoticeCount": 0,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
