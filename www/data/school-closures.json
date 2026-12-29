@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-28T17:47:46.481726+00:00",
+  "updatedAt": "2026-12-29T01:53:17.993256+00:00",
   "notices": [
+    {
+      "id": "auto-685e1a672bfa46b6f8",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "تهران",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2026-12-29",
+      "endAt": "2026-12-29",
+      "mode": "غیرحضوری",
+      "title": "نشست چهارم میز عدالت آموزشی اندیشکده دانا با موضوع درگیری با تربیت مدرسه‌ای؛ وجه مغفول عدالت توزیعی 🔹 در این نشست، با تمرکز بر سه مفهوم «دستیابی، درگی",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13873"
+    },
     {
       "id": "auto-1d080f4c83f4dda0f6",
       "type": "school_closure",
@@ -1275,7 +1293,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 0,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
