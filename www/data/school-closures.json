@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-29T09:34:12.306846+00:00",
+  "updatedAt": "2026-12-29T17:59:47.260644+00:00",
   "notices": [
     {
       "id": "auto-b48a6a64c4b71e65f7",
@@ -19,6 +19,26 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13882"
+    },
+    {
+      "id": "auto-222f9eac9b9839ee7d",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی",
+        "متوسطه اول"
+      ],
+      "date": "2026-12-30",
+      "endAt": "2026-12-30",
+      "mode": "غیرحضوری",
+      "title": "🛑 فعالیت مدارس ابتدایی استان تهران، فردا چهارشنبه ۹ دی‌ماه به علت آلودگی هوا غیرحضوری شد/ تعطیلی مهدکودک‌ها و مراکز پیش‌دبستانی 🔹 بر اساس مصوبات کارگر",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13917"
     },
     {
       "id": "auto-685e1a672bfa46b6f8",
@@ -1311,7 +1331,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 2,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
