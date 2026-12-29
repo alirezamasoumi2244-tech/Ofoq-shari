@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-29T01:53:17.993256+00:00",
+  "updatedAt": "2026-12-29T09:34:12.306846+00:00",
   "notices": [
+    {
+      "id": "auto-b48a6a64c4b71e65f7",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "فارس",
+      "city": "*",
+      "grades": [
+        "متوسطه اول"
+      ],
+      "date": "2026-12-30",
+      "endAt": "2026-12-30",
+      "mode": "غیرحضوری",
+      "title": "🛑 فعالیت تمامی مدارس سراسر استان فارس در روز چهارشنبه ۹ دی‌ماه ۱۴۰۵ به علت برودت هوا به صورت غیرحضوری خواهد بود و صرفا در این روز آزمون‌های دانش آموزا",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13882"
+    },
     {
       "id": "auto-685e1a672bfa46b6f8",
       "type": "school_closure",
@@ -1293,7 +1311,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
+    "officialChannelNoticeCount": 2,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
