@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-29T17:59:47.260644+00:00",
+  "updatedAt": "2026-12-29T23:37:10.183181+00:00",
   "notices": [
     {
       "id": "auto-b48a6a64c4b71e65f7",
@@ -39,6 +39,24 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13917"
+    },
+    {
+      "id": "auto-cb1928af17113f510b",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "سمنان",
+      "city": "سمنان",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2026-12-30",
+      "endAt": "2026-12-30",
+      "mode": "غیرحضوری",
+      "title": "🛑 مدارس ابتدایی شهرستان سمنان فردا غیرحضوری شد 🔹 آموزش‌وپرورش استان سمنان: به‌دلیل آلودگی هوا، فعالیت مدارس ابتدایی شهرستان سمنان فردا به‌صورت غیرحضور",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13920"
     },
     {
       "id": "auto-685e1a672bfa46b6f8",
@@ -1331,7 +1349,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
+    "officialChannelNoticeCount": 2,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
