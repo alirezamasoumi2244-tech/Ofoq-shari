@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01T08:17:51.094435+00:00",
+  "updatedAt": "2027-01-01T17:23:36.561796+00:00",
   "notices": [
     {
       "id": "auto-3f863c8bc53acd4882",
@@ -19,6 +19,44 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13976"
+    },
+    {
+      "id": "auto-d44196ed13ae1b1a26",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "اردبیل",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2027-01-02",
+      "endAt": "2027-01-02",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن برخی مدارس استان اردبیل در روز شنبه ۱۲ دی‌ماه 🔹 به دلیل بارش برف و برودت هوا نحوه استمرار فعالیت‌های آموزشی در نواحی و مناطق استان اردب",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13979"
+    },
+    {
+      "id": "auto-878c1f49cfa7ffa2d8",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "قزوین",
+      "city": "*",
+      "grades": [
+        "پیش‌دبستانی",
+        "ابتدایی"
+      ],
+      "date": "2027-01-02",
+      "endAt": "2027-01-02",
+      "mode": "غیرحضوری",
+      "title": "🛑 غیرحضوری شدن فعالیت آموزشی مدارس ابتدایی و مراکز پیش‌دبستانی در برخی مناطق استان قزوین 🔹 به اطلاع می‌رساند، به‌دلیل برودت هوا، فعالیت آموزشی تمامی م",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13990"
     },
     {
       "id": "auto-b48a6a64c4b71e65f7",
@@ -1367,7 +1405,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 1,
+    "officialChannelNoticeCount": 3,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
