@@ -1,7 +1,25 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01T00:34:18.339636+00:00",
+  "updatedAt": "2027-01-01T08:17:51.094435+00:00",
   "notices": [
+    {
+      "id": "auto-3f863c8bc53acd4882",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "کرمان",
+      "city": "کرمان",
+      "grades": [
+        "ابتدایی"
+      ],
+      "date": "2027-01-02",
+      "endAt": "2027-01-03",
+      "mode": "غیرحضوری",
+      "title": "🛑 تعطیلی مدارس ابتدایی «شهر کرمان» در روز شنبه ۱۲ دی‌ماه و تمامی مراکز آموزشی در روز یکشنبه ۱۳ دی‌ماه 🔹 همزمان با هفتمین سالگرد شهادت سپهبد شهید حاج‌ق",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/13976"
+    },
     {
       "id": "auto-b48a6a64c4b71e65f7",
       "type": "school_closure",
@@ -1349,7 +1367,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 0,
+    "officialChannelNoticeCount": 1,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
