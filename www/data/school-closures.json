@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01T23:36:27.598746+00:00",
+  "updatedAt": "2027-01-02T06:10:51.370836+00:00",
   "notices": [
     {
       "id": "auto-3f863c8bc53acd4882",
@@ -57,6 +57,24 @@
       "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
       "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
       "sourceUrl": "https://t.me/irimedu/13990"
+    },
+    {
+      "id": "auto-c9a4c52120b968d2aa",
+      "type": "school_closure",
+      "active": true,
+      "verified": true,
+      "province": "تهران",
+      "city": "*",
+      "grades": [
+        "همه مقاطع"
+      ],
+      "date": "2027-01-02",
+      "endAt": "2027-01-02",
+      "mode": "غیرحضوری",
+      "title": "🔴 استاندار تهران از دورکاری ادارات و دستگاه‌های اجرایی مستقر در استان تا اطلاع ثانوی خبر داد 🔹 استاندار تهران از دورکاری ادارات، وزارتخانه‌ها، سازمان‌",
+      "reason": "بر اساس اطلاعیه منتشرشده در منبع رسمی آموزش‌وپرورش.",
+      "sourceName": "مرکز اطلاع‌رسانی وزارت آموزش‌وپرورش (@irimedu)",
+      "sourceUrl": "https://t.me/irimedu/14002"
     },
     {
       "id": "auto-b48a6a64c4b71e65f7",
@@ -1405,7 +1423,7 @@
   "collector": {
     "sourceMode": "official_ministry_telegram",
     "officialChannel": "@irimedu",
-    "officialChannelNoticeCount": 3,
+    "officialChannelNoticeCount": 2,
     "channelError": null,
     "errorCount": 0,
     "checkedPortals": [],
